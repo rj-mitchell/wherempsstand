@@ -9,6 +9,7 @@ from wts_core.adapters.hashing import HashingEmbedder
 
 from hansard import member_summaries as ms
 from hansard.api.app import create_app
+from hansard.api.plaintext import person_text
 from hansard.engine import Engine
 from hansard.people import People
 from hansard.rag.pipeline import Pipeline
@@ -70,16 +71,17 @@ def test_the_members_page_shows_it_and_a_withdrawn_one_goes(site, monkeypatch):
     s, pipe, state, client, people, _ = site
     monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
     other = client.get("/api/people/26361?part=core").json()  # a sitting MP with no summary
-    assert other["summary"] is None and "Since the 2024 election" not in client.get("/people/26361/rupert-lowe").text
+    assert other["summary"] is None and person_text(other, None) == person_text({**other, "summary": None}, None)
+    assert "Since the 2024 election" not in person_text(other, None)
     write(site, only=[JARVIS])
     core = client.get(f"/api/people/{JARVIS}?part=core").json()
     summary = core["summary"]
     assert summary["path"] == f"/b/{summary['briefing_id']}" and summary["text"]
-    page = client.get(f"/people/{JARVIS}/dan-jarvis").text
+    # the page's copy for readers without scripts and for search engines (the built page puts it in its root)
+    page = person_text(core, None)
     assert "<h2>Since the 2024 election</h2>" in page
-    assert "A summary written by AI from Dan Jarvis&#x27;s own words in Hansard, with every citation checked." in page \
-        or "A summary written by AI from Dan Jarvis's own words in Hansard, with every citation checked." in page
-    assert f'href="/b/{summary["briefing_id"]}"' in page
+    assert "A summary written by AI from Dan Jarvis's own words in Hansard, with every citation checked." in page
+    assert f'href="/b/{summary["briefing_id"]}"' in page and "Prepared on " in page
 
     client.app.state.parts.archive.withdraw(summary["briefing_id"], "a test")
     assert ms.for_page(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067") is None

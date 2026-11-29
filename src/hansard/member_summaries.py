@@ -79,7 +79,7 @@ def current(state: StateDB, archive: SavedBriefings, person_id: str) -> dict[str
     """The MP's newest summary still standing (a withdrawn briefing is passed over), or None."""
     with state.connect() as con:
         rows = con.execute("SELECT briefing_id, prepared_at, records_up_to, cost_usd FROM member_summaries "
-                           "WHERE person_id = ? ORDER BY prepared_at DESC", (person_id,)).fetchall()
+                           "WHERE person_id = ? ORDER BY prepared_at DESC, rowid DESC", (person_id,)).fetchall()
     for r in rows:
         b = archive.get(r["briefing_id"])
         if b is not None and b.withdrawn_at is None:
