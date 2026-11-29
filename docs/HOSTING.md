@@ -194,17 +194,10 @@ it up, once:
 
 To stop the server sending, delete the app password at myaccount.google.com/apppasswords.
 
-The same script sends prepared letters, such as the requests in `outreach/` of this and other repositories. They
-go from the account like any other email, so they appear in its Sent folder and replies come to its inbox. A letter
-already sent is skipped, so the command is safe to run twice. `--test-to` sends a test copy instead, which is not
-counted as sent:
-
-```bash
-bash /opt/hansardgpt/deploy/mail.sh send --test-to <address> /opt/hansardgpt/outreach/2026-11/mysociety.txt
-bash /opt/hansardgpt/deploy/mail.sh send /opt/hansardgpt/outreach/2026-11/mysociety.txt
-```
-
-`/var/lib/wheretheystand/sent.log` lists what was sent and when.
+The same script can send a prepared letter (`mail.sh send <file>`, with `--test-to <address>` for a test copy;
+`/var/lib/wheretheystand/sent.log` records what it sends), but since 29 November 2026 letters to outside bodies, such
+as the requests in `outreach/`, are sent by hand from the account instead (`family/LETTERS.md` in the charity's
+repository, "The rule").
 
 ## Cloudflare protection (optional)
 
