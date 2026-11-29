@@ -113,6 +113,7 @@ On the server, from `/opt/hansardgpt/deploy`:
 | See which background jobs are still running (nothing printed means none) | `docker compose exec app sh -c 'for p in /proc/[0-9]*; do tr "\0" " " < $p/cmdline 2>/dev/null; echo; done \| grep "[h]ansard "'` |
 | Check that early day motions can be read from Parliament | `docker compose exec app hansard edms --check` |
 | Rewrite the topic briefings now (about 5p each) | `docker compose exec app hansard topics refresh` (add `--only cost-of-living` for one) |
+| Write the summary on each sitting MP's page (decision 51; about 6 to 9 cents each) | `docker compose run --rm -T app hansard summaries write --sample 10 --max-cost 2` to measure the price, then `docker compose run --rm -T app hansard summaries write --max-cost <limit>`; `hansard summaries list` shows what was written and spent |
 | Add, change or remove a topic | Edit `config/topics.toml` and deploy. Never change a published topic's `slug`: it is its address |
 | Feature a briefing (listed on the Topics page and open to search engines) | The admin page: "Feature" beside a recent briefing |
 | Remove a company role matched to the wrong member | Add a line to `data_static/directorships_exclude.csv` (the file says what goes in each column) and deploy; the role goes at the next update |

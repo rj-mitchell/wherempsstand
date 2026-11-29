@@ -37,6 +37,8 @@ user_app = typer.Typer(no_args_is_help=True, help="Manage invite-only user accou
 app.add_typer(user_app, name="user")
 topics_app = typer.Typer(no_args_is_help=True, help="Topic briefings (config/topics.toml).")
 app.add_typer(topics_app, name="topics")
+summaries_app = typer.Typer(no_args_is_help=True, help="Each sitting MP's summary on their page (decision 51).")
+app.add_typer(summaries_app, name="summaries")
 eval_app = typer.Typer(no_args_is_help=True, help="Score the site against the test set (eval/questions.toml).")
 app.add_typer(eval_app, name="eval")
 
@@ -992,6 +994,47 @@ def topics_refresh(only: list[str] = typer.Option(None, help="just these topics 
     res = refresh_topics(settings, StateDB(settings.state_db), Pipeline(settings), parts,
                          only=only or None, force=force, limit=limit, progress=typer.echo)
     typer.echo(f"{sum(1 for r in res if r['outcome'].startswith('rewritten'))} rewritten")
+
+
+@summaries_app.command("write")
+def summaries_write(max_cost: float = typer.Option(..., help="stop before the run's spending would pass this (USD)"),
+                    sample: int = typer.Option(None, help="only the first so many MPs, to measure the price first"),
+                    only: list[int] = typer.Option(None, help="just these members (their numbers, as in /people/<n>)"),
+                    force: bool = typer.Option(False, help="write again for MPs who have a summary already"),
+                    sources: int = typer.Option(16, help="sources for each summary (a reader's briefing has 24)")):
+    """Write a checked summary for each sitting MP who has none (src/hansard/member_summaries.py). What it spends
+    counts towards neither cap, so it cannot pause readers' briefings; it stops at --max-cost and says what it
+    spent. About 6 to 9 US cents a summary."""
+    from hansard.api.usage import desk
+    from hansard.member_summaries import write_summaries
+    from hansard.people import People
+    from hansard.rag.pipeline import Pipeline
+    from hansard.store.state import StateDB
+    from hansard.store.wts import open_core
+
+    settings = load_settings(**{"answer.summary_sources": sources})
+    _setup_logging()
+    archive = desk(settings, open_core(settings, CLOCK), CLOCK).archive
+    pipeline = Pipeline(settings)
+    people = People(settings, pipeline.engine.resolver, pipeline.today)
+    out = write_summaries(settings, StateDB(settings.state_db), pipeline, people, archive, max_cost_usd=max_cost,
+                          only=only or None, sample=sample, force=force, progress=typer.echo)
+    mean = f", ${out['mean_usd']:.3f} a summary" if out["mean_usd"] is not None else ""
+    typer.echo(f"{out['written']} written of {out['members']} MPs; spent ${out['spent_usd']:.2f}{mean}")
+
+
+@summaries_app.command("list")
+def summaries_list():
+    """Each sitting MP with a summary: when it was prepared, and its cost."""
+    from hansard.store.state import StateDB
+
+    settings = _settings()
+    with StateDB(settings.state_db).connect() as con:
+        rows = con.execute("SELECT person_id, briefing_id, prepared_at, cost_usd FROM member_summaries "
+                           "ORDER BY prepared_at").fetchall()
+    for r in rows:
+        typer.echo(f"{r['person_id']:40} {r['briefing_id']}  {r['prepared_at'][:10]}  ${r['cost_usd'] or 0:.3f}")
+    typer.echo(f"{len(rows)} summaries, ${sum(r['cost_usd'] or 0 for r in rows):.2f} in all")
 
 
 # the test set

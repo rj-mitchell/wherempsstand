@@ -1782,6 +1782,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         seat = page.get("current") or {}
         page["councils"] = councils_for_seat(settings, seat.get("gss_code")) if seat.get("house") == "commons" else []
         page["quoted_in"] = [{k: q[k] for k in ("title", "path", "prepared_at")} for q in quoted_index().get(pid, [])]
+        # a sitting MP's summary, a checked briefing written by hand (decision 51)
+        from hansard.member_summaries import for_page
+
+        page["summary"] = for_page(state, shown(), pid) if seat.get("house") == "commons" else None
         return page
 
     def quoted_index() -> dict[str, list[dict[str, Any]]]:

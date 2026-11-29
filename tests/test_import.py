@@ -35,9 +35,15 @@ def dump(path: Path) -> list[str]:
         con.close()
 
 
+# tables the site has added since tests/golden/old-state.sql was made: opening the database makes them, empty
+ADDED_SINCE = ("member_summaries",)  # decision 51
+
+
 def not_the_packages(lines: list[str]) -> list[str]:
-    """A dump without the shared package's tables (and SQLite's own count of their rows)."""
-    return [line for line in lines if "wts_" not in line and "sqlite_sequence" not in line]
+    """A dump without the shared package's tables (and SQLite's own count of their rows), nor the site's tables
+    added since the old database was made."""
+    return [line for line in lines if "wts_" not in line and "sqlite_sequence" not in line
+            and not any(line.startswith((f"CREATE TABLE {t} ", f'INSERT INTO "{t}"')) for t in ADDED_SINCE)]
 
 
 def rows(path: Path, sql: str, *args) -> list[tuple]:

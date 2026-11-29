@@ -1,0 +1,118 @@
+"""Each sitting MP's summary (decision 51): written by hand through the full pipeline from a fixed question and a
+fixed reading of it, kept as a saved briefing, shown on the member's page, and paid for outside the site's caps."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+from wts_core.adapters.hashing import HashingEmbedder
+
+from hansard import member_summaries as ms
+from hansard.api.app import create_app
+from hansard.api.plaintext import person_text
+from hansard.engine import Engine
+from hansard.people import People
+from hansard.rag.pipeline import Pipeline
+from hansard.store.state import StateDB
+
+from .conftest import model_of
+from .test_rag import TODAY, FakeClient
+
+JARVIS = 25067  # a sitting MP with two subjects in the fixtures' record since the election
+
+
+@pytest.fixture()
+def site(indexed_settings, tmp_path, monkeypatch):
+    monkeypatch.setenv("HANSARD_ADMIN_TOKEN", "s3cret-token")
+    fake = FakeClient()
+    pipe = Pipeline(indexed_settings, Engine(indexed_settings, embedder=HashingEmbedder(64), today=TODAY),
+                    client=model_of(fake), today=TODAY)
+    state = StateDB(tmp_path / "state.sqlite")
+    client = TestClient(create_app(indexed_settings, pipe, state))
+    people = People(indexed_settings, pipe.engine.resolver, TODAY)
+    return indexed_settings, pipe, state, client, people, fake
+
+
+def write(site, **kw):
+    s, pipe, state, client, people, _ = site
+    kw.setdefault("max_cost_usd", 5.0)
+    return ms.write_summaries(s, state, pipe, people, client.app.state.parts.archive, progress=lambda m: None, **kw)
+
+
+def test_a_summary_is_the_mps_own_record_since_the_election_read_by_no_model(site, monkeypatch):
+    s, pipe, state, client, people, fake = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    out = write(site, only=[JARVIS])
+    assert out["written"] == 1 and out["results"][0]["outcome"].startswith("written")
+    assert all("tools" not in c and "output_format" not in c for c in fake.calls)  # no model read the question
+    cur = ms.current(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067")
+    from hansard.api.briefings import get_briefing
+
+    saved = get_briefing(client.app.state.parts.archive, cur["briefing_id"])
+    assert saved["question"] == ("What has Dan Jarvis raised in Parliament since the general election on 4 July 2024? "
+                                 "Start with what matters most in their record.")
+    plan = next(e for e in saved["events"] if e["type"] == "plan")["plan"]
+    assert plan["filters"]["person_ids"] == ["uk.org.publicwhip/person/25067"]
+    assert plan["filters"]["date_from"] == "2024-07-04" and plan["filters"]["houses"] == ["commons"]
+    assert plan["parser"] == "fixed" and "Poisons Act 1972" in plan["search_text"]
+    sources = next(e for e in saved["events"] if e["type"] == "sources")["sources"]
+    speakers = {(x.get("speaker") or {}).get("person_id") for x in sources if x.get("speaker")}
+    assert speakers == {"uk.org.publicwhip/person/25067"}  # their own words only
+    assert all(x["date"] >= "2024-07-04" for x in sources if x.get("date"))
+
+    # a second run leaves it; --force writes a new one, and the newest is shown
+    assert write(site, only=[JARVIS])["results"][0]["outcome"] == "already written"
+    assert write(site, only=[JARVIS], force=True)["written"] == 1
+    assert ms.current(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067")["briefing_id"] != \
+        cur["briefing_id"]
+
+
+def test_the_members_page_shows_it_and_a_withdrawn_one_goes(site, monkeypatch):
+    s, pipe, state, client, people, _ = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    other = client.get("/api/people/26361?part=core").json()  # a sitting MP with no summary
+    assert other["summary"] is None and person_text(other, None) == person_text({**other, "summary": None}, None)
+    assert "Since the 2024 election" not in person_text(other, None)
+    write(site, only=[JARVIS])
+    core = client.get(f"/api/people/{JARVIS}?part=core").json()
+    summary = core["summary"]
+    assert summary["path"] == f"/b/{summary['briefing_id']}" and summary["text"]
+    # the page's copy for readers without scripts and for search engines (the built page puts it in its root)
+    page = person_text(core, None)
+    assert "<h2>Since the 2024 election</h2>" in page
+    assert "A summary written by AI from Dan Jarvis's own words in Hansard, with every citation checked." in page
+    assert f'href="/b/{summary["briefing_id"]}"' in page and "Prepared on " in page
+
+    client.app.state.parts.archive.withdraw(summary["briefing_id"], "a test")
+    assert ms.for_page(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067") is None
+
+
+def test_a_run_stops_at_its_own_limit_and_never_counts_towards_the_caps(site, monkeypatch):
+    s, pipe, state, client, people, _ = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    out = write(site, only=[JARVIS], max_cost_usd=0.1)
+    assert out["written"] == 0 and out["results"][0]["outcome"] == "not written: the run's limit is reached"
+    spending = client.app.state.parts.spending
+    before = spending.spent_since("2000")
+    write(site, only=[JARVIS])
+    assert spending.spent_since("2000") == before  # the run's spending is its own: readers' caps are untouched
+
+
+def test_no_summary_from_too_thin_a_record(site):
+    out = write(site, only=[JARVIS])  # two subjects since the election, fewer than MIN_SUBJECTS
+    assert out["written"] == 0 and "too few for a summary" in out["results"][0]["outcome"]
+
+
+def test_subjects_leave_out_what_the_member_chaired_and_name_a_committees_bill(site):
+    people = site[4]
+    murrison = people.resolve(11132)  # chaired the Westminster Hall debate on residential buildings
+    assert ms.subjects(people, murrison) == []
+    pinkerton = people.resolve(26593)  # spoke in it: the subject without the chair's note
+    assert ms.subjects(people, pinkerton) == ["Residential Buildings: Safety Remediation"]
+    turley = people.resolve(25313)  # a Public Bill Committee's evidence session: the bill, not the heading
+    assert ms.subjects(people, turley) == ["Immigration and Asylum Bill"]
+
+
+def test_only_sitting_mps_and_the_question_in_the_sites_words():
+    assert ms.question_for("A Member").startswith("What has A Member raised in Parliament since the general")
+    assert ms.SINCE.isoformat() == "2024-07-04"
