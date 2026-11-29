@@ -93,7 +93,11 @@ def test_the_week_in_parliament(indexed_settings, tmp_path):
         for c in d["chambers"]:
             for x in c["debates"]:
                 assert x["said"] >= 3 and client.get("/api" + x["path"]).status_code == 200
-    assert client.get("/this-week").status_code == 200
+    this_week = client.get("/this-week")
+    assert this_week.status_code == 200
+    # the same week as its own page, so it names that page as the original (Search Console counted it a copy)
+    week_url = f"http://testserver/weeks/{latest['start']}"
+    assert f'<link rel="canonical" href="{week_url}"' in this_week.text
     assert client.get(f"/weeks/{w['start']}").status_code == 200
     assert client.get("/api/week", params={"start": "1999-01-04"}).status_code == 404
     assert client.get("/weeks/1999-01-04").status_code == 404

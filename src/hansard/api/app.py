@@ -1103,7 +1103,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
                                            description="Parliament did not sit that week.",
                                            url=f"{base}/weeks/{start}", image=None),
                             status_code=404, media_type="text/html")
-        url = f"{base}/this-week" if start is None else f"{base}/weeks/{w['start']}"
+        # /this-week shows the same as the latest week's own page, so it names that page as the original: search
+        # engines list the week once, under the address that stays the same, and don't see a copy (Search Console,
+        # 26 November 2026)
+        url = f"{base}/weeks/{w['start']}"
         span = f"{fmt_date(w['start'])} to {fmt_date(w['end'])}"
         return Response(with_text(page_with_meta(
             page, title=f"In Parliament, week of {fmt_date(w['start'])} | Where MPs Stand",
