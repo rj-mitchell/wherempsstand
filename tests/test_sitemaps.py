@@ -32,6 +32,11 @@ def test_the_index_lists_every_sitemap_and_each_one_made_by_the_site_answers(ind
 def test_the_fixed_pages_are_a_sitemap_of_their_own_and_robots_names_only_the_index():
     pages = (WEB_PUBLIC / "sitemap-pages.xml").read_text(encoding="utf-8")
     assert "<urlset " in pages and "<loc>https://wherempsstand.com/</loc>" in pages
+    # each address once across the sitemaps (the lists of people and topics are in their own), and never /this-week,
+    # which names the latest week's own page as the original
+    locs = re.findall(r"<loc>https://wherempsstand.com([^<]*)</loc>", pages)
+    assert len(locs) == len(set(locs))
+    assert not {"/people", "/people/former", "/topics", "/weeks", "/this-week"} & set(locs)
     assert not (WEB_PUBLIC / "sitemap.xml").exists()  # /sitemap.xml is the index, which the app makes
     robots = (WEB_PUBLIC / "robots.txt").read_text(encoding="utf-8")
     assert re.findall(r"^Sitemap: (.+)$", robots, flags=re.M) == ["https://wherempsstand.com/sitemap.xml"]
