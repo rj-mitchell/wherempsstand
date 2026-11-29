@@ -279,3 +279,22 @@ On a 4-vCPU cloud machine, measured when the archive started in 2010 (it now sta
 
 Embedding the whole archive is a one-off backlog of roughly two days on 4 vCPUs. It runs newest first and resumes
 where it stopped; keyword search covers everything meanwhile.
+
+## Trying another model
+
+To see whether another model writes better briefings, run the test set with it in place of the briefing model
+(`[answer] model`), without changing the site. The command copies the settings into the container's `/tmp`,
+changes that one line in the copy, and points the run at the copy with `HANSARD_CONFIG`; everything else, including
+the model that reads questions, stays as it is. The run is filed under its own configuration id, so `hansard eval
+compare` sets it beside a run with the site as it stands. The model must have a price table in
+`config/settings.toml` (`[usage.models."<name>"]`) first: a test run is not refused without one, but costs the
+model at the file's base prices, so with a dearer model its limit would count too little.
+With the larger model, `claude-opus-5-5`, a run of the whole set costs about $12, twice the briefing model's $6:
+
+```bash
+cd /opt/hansardgpt/deploy
+docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^model = \"claude-sonnet-5-5\"/model = \"claude-opus-5-5\"/" /tmp/trial/settings.toml && grep -q "^model = \"claude-opus-5-5\"" /tmp/trial/settings.toml && HANSARD_CONFIG=/tmp/trial/settings.toml hansard eval run --max-cost 14'
+```
+
+The copy goes when the container does. Nothing the site serves changes: moving the site to another model is a
+change to `config/settings.toml`, made only after the comparison.
