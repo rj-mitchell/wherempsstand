@@ -15,6 +15,7 @@ import { StatementBox, useStatements } from "./components/Statements";
 import { hasVoteKind, VoteKind } from "./components/VoteKind";
 import { type SeatCouncil, SeatCouncils } from "./components/SeatCouncils";
 import { type Quoted, QuotedIn } from "./components/QuotedIn";
+import { MemberSummary, type Summary } from "./components/MemberSummary";
 import { fmtDate } from "./render";
 import type { PartyGroup, VoteType } from "./types";
 
@@ -57,6 +58,7 @@ interface PersonData {
   party_groups?: PartyGroup[]; // party groups and caucuses, with the evidence for each, by Parliament
   councils?: SeatCouncil[]; // a sitting MP's councils, on Where Councils Stand
   quoted_in?: Quoted[]; // the topic briefings that quote them, newest first
+  summary?: Summary | null; // a sitting MP's summary since the general election (decision 51)
   contributions?: Contribution[];
   contributions_more?: boolean;
   voting?: {
@@ -161,6 +163,7 @@ function Person({ number }: { number: string }) {
         {p.first_elected && p.memberships.some((m) => m.house === "commons") && `. First elected ${fmtDate(p.first_elected)}`}.
       </p>
       {p.other_names.length > 0 && <p className="muted small">Also recorded as {p.other_names.join("; ")}.</p>}
+      {p.summary && <MemberSummary name={p.name} summary={p.summary} />}
       <Glance
         p={p}
         activity={activity}

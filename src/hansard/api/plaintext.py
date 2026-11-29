@@ -126,7 +126,7 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
                 recent: list[dict[str, Any]] | None = None) -> str:
     """A member's page. Their latest contributions when they are at hand; otherwise the debates they last spoke in
     (``recent``), which are quick to find."""
-    parts = [f"<h1>{e(core['name'])}</h1>", f"<p>{e(core.get('status') or '')}.</p>"]
+    parts = [f"<h1>{e(core['name'])}</h1>", f"<p>{e(core.get('status') or '')}.</p>", member_summary_text(core)]
     if core.get("memberships"):
         parts.append("<h2>Membership</h2><ul>")
         for m in reversed(core["memberships"]):
@@ -189,6 +189,19 @@ def councils_text(core: dict[str, Any]) -> str:
             + (f'<aside class="sister" aria-label="On {COUNCILS_NAME}"><span class="sister-spine">{spine("councils")}</span><div>'
                f'<p class="sister-name">On {COUNCILS_NAME}</p><ul>{linked}</ul></div></aside>' if linked else "")
             + (f"<p>Also overlapping, with no page on {COUNCILS_NAME}: {e(', '.join(others))}.</p>" if others else ""))
+
+
+def member_summary_text(core: dict[str, Any]) -> str:
+    """A sitting MP's summary, as the member's page shows it (web/src/components/MemberSummary.tsx): its opening,
+    what it is and when it was prepared, and the checked briefing in full at its own address (decision 51)."""
+    m = core.get("summary")
+    if not m:
+        return ""
+    upto = f", from the record up to {e(fmt_date(m['records_up_to']))}" if m.get("records_up_to") else ""
+    return (f"<h2>Since the 2024 election</h2><p>{e(m['text'])}</p>"
+            f"<p>A summary written by AI from {e(core['name'])}'s own words in Hansard, with every citation checked. "
+            f"Prepared on {e(fmt_date(m['prepared_at'][:10]))}{upto}. "
+            f"{_link(m['path'], 'Read the checked briefing')}.</p>")
 
 
 def quoted_in_text(core: dict[str, Any]) -> str:

@@ -35,6 +35,10 @@ These run on the server, which is paid for whatever the use, so extra use costs 
   the sources found have changed. At most 4 are rewritten per update, and none once a daily or monthly cap is
   reached.
 - Featured briefings are free, since they are briefings already written.
+- The summary on each sitting MP's page (decision 51) is written once for all of them, by hand: about 6 to 9 US
+  cents each with 16 sources, so about $40 to $60 for 650 MPs. `hansard summaries write --sample 10 --max-cost 2`
+  measures the price first; `hansard summaries write --max-cost <limit>` writes the rest (MPs who have one are
+  passed over, so a run that stops can be started again). It counts towards neither cap.
 - A full run of the test set with every briefing written (`hansard eval run`) costs about $6 (the first baseline,
   19 November 2026: $5.76, [EVALUATION.md](EVALUATION.md#the-first-baseline-on-the-real-archive-19-november-2026)).
   It stops cleanly at `[eval] max_cost_usd` ($7), and says what it spent.

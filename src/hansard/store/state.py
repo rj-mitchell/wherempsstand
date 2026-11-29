@@ -84,6 +84,17 @@ CREATE TABLE IF NOT EXISTS topic_checks (
     checked_at  TEXT NOT NULL,
     outcome     TEXT NOT NULL
 );
+-- each sitting MP's summary: a checked briefing on what they have raised since the general election, written by
+-- hand with `hansard summaries write` (src/hansard/member_summaries.py); the newest standing one is shown
+CREATE TABLE IF NOT EXISTS member_summaries (
+    person_id     TEXT NOT NULL,
+    briefing_id   TEXT NOT NULL,
+    prepared_at   TEXT NOT NULL,
+    records_up_to TEXT,
+    cost_usd      REAL,
+    written_at    TEXT NOT NULL,
+    PRIMARY KEY (person_id, briefing_id)
+);
 -- briefings chosen by the editor to be listed on /topics and found by search engines
 CREATE TABLE IF NOT EXISTS featured (
     briefing_id  TEXT PRIMARY KEY,

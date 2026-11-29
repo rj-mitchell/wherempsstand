@@ -67,6 +67,7 @@ TRIVIAL_PATTERN = (r"give way|giving way|point of order|i beg to (move|present)|
                    r"rose\s*[-—]|^order[.!]|^(yes|no|thank you)[.!]?$|^i (will|shall) give way")
 TRIVIAL_SQL = "length(trim(text)) < 40 OR (length(trim(text)) < 110 AND regexp_matches(lower(trim(text)), ?))"
 # subjects that say nothing about what a member cares about: the routine of the House
+_CHAIR = re.compile(r"\s*[—-]\s*\[[^\]]*\bin the Chair\]", re.I)  # as hansard.rank.places
 ROUTINE_SUBJECTS = (r"^(engagements|topical questions|business of the house|points? of order|prime minister|"
                     r"oral answers|speaker'?s statement|bills? presented|deferred divisions?|business without debate|"
                     r"royal assent|petitions?|observations|arrangement of business|business|"
@@ -230,10 +231,12 @@ class People:
             out.append(d)
         return out
 
-    def topics(self, person_id: str, limit: int = 6) -> dict[str, Any]:
-        """What they have spoken or asked about most in their last two years in Parliament: the subjects (a debate's
-        own title, or a question's topic) on the most separate days, leaving out the routine ones (Engagements,
-        Business of the House and the like). Counted from the record; no AI."""
+    def topics(self, person_id: str, limit: int = 6, since: date | None = None,
+               min_days: int = 2) -> dict[str, Any]:
+        """What they have spoken or asked about most in their last two years in Parliament (or since ``since``): the
+        subjects (a debate's own title, or a question's topic) on the most separate days, at least ``min_days``,
+        leaving out the routine ones (Engagements, Business of the House and the like). Counted from the record; no
+        AI."""
         if "records" not in self.stores:
             return {"topics": [], "since": None, "until": None}
         xml = self._xml_ids(person_id)
@@ -243,10 +246,13 @@ class People:
         if first is None:
             return {"topics": [], "since": None, "until": None}
         until = min(last, today)
-        since = max(until - timedelta(days=730), first, self.settings.archive_start)
+        since = max(since or until - timedelta(days=730), first, self.settings.archive_start)
         rows = self.con.execute(
             f"""SELECT DISTINCT subject, date FROM (
-                    SELECT date, trim(coalesce(nullif(minor_heading, ''), major_heading)) AS subject
+                    SELECT date, trim(CASE WHEN source = 'standing' AND nullif(bill, '') IS NOT NULL THEN bill
+                                           WHEN regexp_matches(lower(coalesce(minor_heading, '')),
+                                                               '^examination of witness') THEN major_heading
+                                           ELSE coalesce(nullif(minor_heading, ''), major_heading) END) AS subject
                     FROM records WHERE year BETWEEN {int(since.year)} AND {int(until.year)} AND date >= ?
                       AND list_contains(?, xml_person_id) AND NOT ({TRIVIAL_SQL}))
                 WHERE subject IS NOT NULL AND subject <> '' AND NOT regexp_matches(lower(subject), ?)""",
@@ -255,11 +261,22 @@ class People:
         seats = {c.lower() for (c,) in self.con.execute(
             "SELECT DISTINCT constituency FROM ref_memberships WHERE person_id = ? AND constituency IS NOT NULL",
             [person_id]).fetchall()}
+        # Westminster Hall's headings name who chaired ("— [Dr Andrew Murrison in the Chair]"): that is dropped, and
+        # a debate the member chaired is not a subject they raised
+        surnames = {n.split()[-1].lower() for (n,) in self.con.execute(
+            "SELECT name FROM ref_names WHERE person_id = ?", [person_id]).fetchall() if n and n.split()}
         days: dict[str, set] = {}
-        for subject, day in rows:
+        for raw, day in rows:
+            chair = _CHAIR.search(raw)
+            if chair and surnames & set(re.findall(r"[a-z'-]+", chair.group(0).lower())):
+                continue
+            subject = _CHAIR.sub("", raw).strip()
+            if not subject:
+                continue
             head, _, tail = subject.rpartition(": ")
             days.setdefault(head if head and tail.lower() in seats else subject, set()).add(day)
-        ranked = sorted(((s, len(d), max(d)) for s, d in days.items() if len(d) >= 2), key=lambda x: (-x[1], -x[2].toordinal()))
+        ranked = sorted(((s, len(d), max(d)) for s, d in days.items() if len(d) >= min_days),
+                        key=lambda x: (-x[1], -x[2].toordinal()))
         return {"topics": [{"subject": s, "days": n} for s, n, _ in ranked[:limit]],
                 "since": since.isoformat(), "until": until.isoformat()}
 
