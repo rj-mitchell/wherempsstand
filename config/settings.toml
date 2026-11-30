@@ -207,6 +207,11 @@ donate_url = "https://wheretheystand.uk/donate"
 measurement = false
 tag = ""
 
+[summaries]
+# Each sitting MP's summary (docs/DECISIONS.md, 51): whether the member's page shows it. Off until the owner has read
+# a few after a run of `hansard summaries write`; the summaries are written and kept either way, at /b/<id>.
+shown = false
+
 [topics]
 # Topic briefings (/topics): standing questions listed in config/topics.toml, refreshed by the sync.
 enabled = true
