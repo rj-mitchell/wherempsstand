@@ -3,6 +3,8 @@ fixed reading of it, kept as a saved briefing, shown on the member's page, and p
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 from fastapi.testclient import TestClient
 from wts_core.adapters.hashing import HashingEmbedder
@@ -24,6 +26,7 @@ JARVIS = 25067  # a sitting MP with two subjects in the fixtures' record since t
 @pytest.fixture()
 def site(indexed_settings, tmp_path, monkeypatch):
     monkeypatch.setenv("HANSARD_ADMIN_TOKEN", "s3cret-token")
+    indexed_settings = dataclasses.replace(indexed_settings, raw={**indexed_settings.raw, "summaries": {"shown": True}})
     fake = FakeClient()
     pipe = Pipeline(indexed_settings, Engine(indexed_settings, embedder=HashingEmbedder(64), today=TODAY),
                     client=model_of(fake), today=TODAY)
@@ -147,3 +150,19 @@ def test_the_command_writes_with_sixteen_sources_at_low_effort_unless_told(monke
     out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "medium", "--sources", "24"])
     assert out.exit_code == 0 and seen["answer"]["summary_effort"] == "medium" and seen["answer"]["summary_sources"] == 24
     assert CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "max"]).exit_code != 0
+
+
+def test_the_pages_show_no_summary_until_the_owner_says_so(indexed_settings, tmp_path, monkeypatch):
+    """Written and kept, but off the members' pages until [summaries] shown (off as it ships)."""
+    assert indexed_settings.section("summaries").get("shown") is False
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    fake = FakeClient()
+    pipe = Pipeline(indexed_settings, Engine(indexed_settings, embedder=HashingEmbedder(64), today=TODAY),
+                    client=model_of(fake), today=TODAY)
+    state = StateDB(tmp_path / "state.sqlite")
+    client = TestClient(create_app(indexed_settings, pipe, state))
+    people = People(indexed_settings, pipe.engine.resolver, TODAY)
+    out = ms.write_summaries(indexed_settings, state, pipe, people, client.app.state.parts.archive, max_cost_usd=5.0,
+                             only=[JARVIS], progress=lambda m: None)
+    assert out["written"] == 1
+    assert client.get(f"/api/people/{JARVIS}?part=core").json()["summary"] is None

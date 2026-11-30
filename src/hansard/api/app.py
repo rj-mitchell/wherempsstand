@@ -1785,7 +1785,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         # a sitting MP's summary, a checked briefing written by hand (decision 51)
         from hansard.member_summaries import for_page
 
-        page["summary"] = for_page(state, shown(), pid) if seat.get("house") == "commons" else None
+        # shown once the owner has read some ([summaries] shown)
+        visible = bool(settings.section("summaries").get("shown", False)) and seat.get("house") == "commons"
+        page["summary"] = for_page(state, shown(), pid) if visible else None
         return page
 
     def quoted_index() -> dict[str, list[dict[str, Any]]]:
