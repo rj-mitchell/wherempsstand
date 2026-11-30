@@ -355,3 +355,10 @@ the business of the House rather than none or the Cabinet Office's, `last-parlia
 the Treasury's (a portfolio only weights the ranking), and `tory-labour-ppe` ending "the pandemic" at 30 June 2022,
 between dates the test accepts. The other three of the morning's six were read as expected: a question's reading
 varies a little from run to run.
+
+### Questions about named members: two sources each (fixed 1 December 2026)
+
+The first MP summary written on the server (Dan Jarvis, `zddgky3fks`) had 2 sources, and so did `benn-ni` and
+`cameron-china` in the runs of 30 November (`two-people`: 4). The ranking holds each speaker to `max_per_speaker`
+(2), so that a briefing on a subject is not six speeches by one minister; a question that names its speakers now
+shares the places between them instead (`engine.per_speaker_cap`). Questions about a subject are as before.

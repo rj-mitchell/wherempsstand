@@ -144,6 +144,15 @@ def frontbench_clauses(portfolios: list[str]) -> list[str]:
             f"(is_chair = true AND array_has_any(chair_portfolios, {p})))"]
 
 
+def per_speaker_cap(cap: int, limit: int, person_ids: list[str]) -> int:
+    """How many of a briefing's sources one speaker may have. The cap keeps a briefing on a subject from being six
+    speeches by one minister; when the question names its speakers, they are the evidence, and share the places
+    between them (found on 30 November 2026: "What has Hilary Benn said about Northern Ireland?" had 2 sources)."""
+    if not person_ids:
+        return cap
+    return max(cap, -(-limit // len(person_ids)))
+
+
 class Engine:
     def __init__(self, settings: Settings, embedder: Embedder | None = None, today: date | None = None,
                  reranker: Reranker | None | bool = True):
@@ -502,7 +511,8 @@ class Engine:
                                                 s.candidate.date) for s in pool])
             top = select_evidence(pool, profiles, limit, group_by=group_by if group_by in GROUP_BY else "role",
                                   only_groups=filters.groups,
-                                  max_per_speaker=int(r.get("max_per_speaker", 2)),
+                                  max_per_speaker=per_speaker_cap(int(r.get("max_per_speaker", 2)), limit,
+                                                                  filters.person_ids),
                                   min_relevance_ratio=float(r.get("min_relevance_ratio", 0.25)),
                                   min_occasions=int(r.get("min_occasions", 3)),
                                   max_persistent=int(r.get("max_persistent", 4)))
