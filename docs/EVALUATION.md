@@ -298,3 +298,35 @@ docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^mode
 
 The copy goes when the container does. Nothing the site serves changes: moving the site to another model is a
 change to `config/settings.toml`, made only after the comparison.
+
+## The runs of 30 November 2026
+
+The whole set again, before the move to low effort for writing (the owner's plan for the promotional credit of
+December 2026: answer quality first, and speed as part of it). The run is
+`/data/eval/runs/20261130-112235-eval-d4cce4be4568.json` on the server, configuration `d4cce4be4568` (as the site
+stands: `summary_effort` and `query_parse_effort` both "medium").
+
+| Figure | 30 November 2026 |
+|---|---|
+| Questions asked | 66 of 66, every briefing written; no errors, no answers of "no records" |
+| Grounded ratio (mean) | 0.916 |
+| Citations not found in their source | none |
+| Quotations not found word for word | 3 |
+| Sentences with no citation | 82 |
+| Loaded words | 2 |
+| Questions read as expected | 90.9% |
+| Time to the first word | median 5.6 s; 95th percentile 15.7 s |
+| Time to the end | median 16.4 s; 95th percentile 26.5 s |
+| Cost | $5.10, or $0.077 a question |
+
+The six questions read otherwise than expected were each read too narrowly or too broadly: no portfolio for
+`libdem-electoral`, `last-parliament` and `follow-party`; a House set for `benn-ni` and not for `tenure-compare`;
+the dates and the second party of `tory-labour-ppe`. `hansard eval plans` shows how each was read, for a few pence,
+before the reading's instructions are changed.
+
+The slowest to their first word (17 to 20 seconds: `age-compare`, `majority-compare`, `wind`,
+`runner-up-threatened`) are not slow to search: the same searches answered in 1 to 3 seconds on the live site
+(`/api/search`, no model). Their time goes on the model's thinking before it writes: across the set, the time to
+the first word follows the tokens the model writes (correlation 0.41) more than what it reads (0.21). The same day,
+Where Countries Stand's and Where Councils Stand's runs at low effort for writing took four to seven seconds off
+their slowest 5%, with briefings as well grounded or better; this site's run at low effort is the next.

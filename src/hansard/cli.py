@@ -1001,7 +1001,9 @@ def summaries_write(max_cost: float = typer.Option(..., help="stop before the ru
                     sample: int = typer.Option(None, help="only the first so many MPs, to measure the price first"),
                     only: list[int] = typer.Option(None, help="just these members (their numbers, as in /people/<n>)"),
                     force: bool = typer.Option(False, help="write again for MPs who have a summary already"),
-                    sources: int = typer.Option(16, help="sources for each summary (a reader's briefing has 24)")):
+                    sources: int = typer.Option(16, help="sources for each summary (a reader's briefing has 24)"),
+                    effort: str = typer.Option("low", help="how much the model thinks before writing: low, medium or "
+                                                           "high (low: test runs of 30 November 2026)")):
     """Write a checked summary for each sitting MP who has none (src/hansard/member_summaries.py). What it spends
     counts towards neither cap, so it cannot pause readers' briefings; it stops at --max-cost and says what it
     spent. About 6 to 9 US cents a summary."""
@@ -1012,7 +1014,11 @@ def summaries_write(max_cost: float = typer.Option(..., help="stop before the ru
     from hansard.store.state import StateDB
     from hansard.store.wts import open_core
 
-    settings = load_settings(**{"answer.summary_sources": sources})
+    if effort not in ("low", "medium", "high"):
+        raise typer.BadParameter("low, medium or high", param_hint="--effort")
+    # low: on 30 November 2026 the test runs of Where Countries Stand and Where Councils Stand wrote briefings as well
+    # grounded or better at low effort, with the slowest 5% four to seven seconds quicker, for the same cost
+    settings = load_settings(**{"answer.summary_sources": sources, "answer.summary_effort": effort})
     _setup_logging()
     archive = desk(settings, open_core(settings, CLOCK), CLOCK).archive
     pipeline = Pipeline(settings)
