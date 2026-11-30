@@ -116,3 +116,34 @@ def test_subjects_leave_out_what_the_member_chaired_and_name_a_committees_bill(s
 def test_only_sitting_mps_and_the_question_in_the_sites_words():
     assert ms.question_for("A Member").startswith("What has A Member raised in Parliament since the general")
     assert ms.SINCE.isoformat() == "2024-07-04"
+
+
+def test_the_command_writes_with_sixteen_sources_at_low_effort_unless_told(monkeypatch, tmp_path):
+    """What `hansard summaries write` hands the run: its own settings, never the site's as they stand."""
+    from typer.testing import CliRunner
+
+    from hansard import cli
+
+    seen = {}
+
+    def fake_write(settings, *args, **kw):
+        seen["answer"] = dict(settings.answer)
+        seen["max_cost"] = kw["max_cost_usd"]
+        return {"members": 0, "written": 0, "spent_usd": 0.0, "mean_usd": None, "results": []}
+
+    class Nothing:
+        def __init__(self, *a, **k):
+            self.engine = type("E", (), {"resolver": None})()
+            self.today = None
+
+    monkeypatch.setenv("HANSARD_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr("hansard.member_summaries.write_summaries", fake_write)
+    monkeypatch.setattr("hansard.rag.pipeline.Pipeline", Nothing)
+    monkeypatch.setattr("hansard.people.People", Nothing)
+    out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2"])
+    assert out.exit_code == 0, out.output
+    assert seen["answer"]["summary_effort"] == "low" and seen["answer"]["summary_sources"] == 16
+    assert seen["max_cost"] == 2.0
+    out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "medium", "--sources", "24"])
+    assert out.exit_code == 0 and seen["answer"]["summary_effort"] == "medium" and seen["answer"]["summary_sources"] == 24
+    assert CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "max"]).exit_code != 0
