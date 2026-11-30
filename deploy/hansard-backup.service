@@ -19,8 +19,8 @@ OnFailure=alert@%n.service
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/hansardgpt/deploy
-ExecStart=/usr/bin/docker compose run --rm -T app hansard backup --to /backups --keep 14
-ExecStopPost=/usr/bin/docker compose run --rm --no-deps -T app hansard tidy
+ExecStart=/usr/bin/docker compose run --name hansard-backup --rm -T app hansard backup --to /backups --keep 14
+ExecStopPost=/usr/bin/docker compose run --name hansard-backup-tidy --rm --no-deps -T app hansard tidy
 TimeoutStartSec=30min
 # ExecStopPost is timed by this, not by TimeoutStartSec, and systemd's own default is 90 seconds: the housekeeping
 # (which ends by writing the database out afresh) would be killed part-way on a slow night, and what is due to be
@@ -28,3 +28,8 @@ TimeoutStartSec=30min
 # finish.
 TimeoutStopSec=30min
 Nice=10
+# The containers are named, and removed however the unit ends. When systemd gives up on a run (TimeoutStartSec)
+# it stops `docker compose run`, not the container that started, which then runs on unseen: Where Councils Stand's
+# update of 20 November 2026 was still running ten days later, beside every update since. A container left over by
+# its name also stops the next run starting beside it: the unit fails, and the failure alert says so.
+ExecStopPost=-/usr/bin/docker rm -f hansard-backup hansard-backup-tidy

@@ -238,7 +238,9 @@ def test_the_housekeeping_after_the_backup_has_its_own_time_limit_and_every_time
     unit = (DEPLOY / "hansard-backup.service").read_text(encoding="utf-8")
     service = dict(line.split("=", 1) for line in unit.split("[Service]")[1].splitlines()
                    if "=" in line and not line.startswith("#"))
-    assert service["ExecStopPost"].endswith("hansard tidy")
+    stop_posts = [line.split("=", 1)[1] for line in unit.splitlines() if line.startswith("ExecStopPost=")]
+    # the housekeeping, then the removal of the unit's containers (tests/test_units.py)
+    assert stop_posts[0].endswith("hansard tidy") and stop_posts[-1].startswith("-/usr/bin/docker rm -f ")
     # ExecStopPost is timed by TimeoutStopSec, whose default is 90 seconds
     assert service["TimeoutStopSec"] == "30min" == service["TimeoutStartSec"]
     assert sorted(p.stem for p in DEPLOY.glob("hansard-*.timer")) == sorted(
