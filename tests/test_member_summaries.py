@@ -166,3 +166,31 @@ def test_the_pages_show_no_summary_until_the_owner_says_so(indexed_settings, tmp
                              only=[JARVIS], progress=lambda m: None)
     assert out["written"] == 1
     assert client.get(f"/api/people/{JARVIS}?part=core").json()["summary"] is None
+
+
+def test_a_question_about_named_members_is_not_held_to_two_sources_each():
+    """The cap on one speaker's sources keeps a briefing on a subject balanced; a question about named members shares
+    the places between them (30 November 2026: questions about one member had 2 sources)."""
+    from hansard.engine import per_speaker_cap
+
+    assert per_speaker_cap(2, 24, []) == 2
+    assert per_speaker_cap(2, 24, ["a"]) == 24
+    assert per_speaker_cap(2, 24, ["a", "b"]) == 12
+    assert per_speaker_cap(2, 16, ["a", "b", "c"]) == 6
+    assert per_speaker_cap(5, 8, ["a", "b", "c", "d", "e"]) == 5  # never below the configured cap
+
+
+def test_the_search_for_one_member_keeps_more_than_two_of_their_contributions(indexed_settings):
+    from hansard.engine import Engine, Filters
+
+    engine = Engine(indexed_settings, embedder=HashingEmbedder(64), today=TODAY)
+    norris = "uk.org.publicwhip/person/25687"  # six contributions in the fixtures
+    found = engine.search("trial by jury courts", Filters(person_ids=[norris]), limit=12, diversify=True)
+    assert len(found.records) > 2
+    assert {r["speaker"]["person_id"] for r in found.records if r.get("speaker")} == {norris}
+    everyone = engine.search("trial by jury courts", Filters(), limit=12, diversify=True)
+    per = {}
+    for r in everyone.records:
+        pid = (r.get("speaker") or {}).get("person_id")
+        per[pid] = per.get(pid, 0) + 1
+    assert max(per.values()) <= 2  # a subject's briefing is still balanced across speakers
