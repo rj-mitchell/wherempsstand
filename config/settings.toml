@@ -91,7 +91,11 @@ comprehensive_sources = 40
 # the question; closer ones can also take the places of weaker Westminster sources (see src/hansard/rag/blend.py)
 side_sources = 10
 comprehensive_side_sources = 15
-summary_effort = "medium"
+# How much the model thinks before writing a summary briefing: "low" since 1 December 2026 (it was "medium"). The test
+# runs of 30 November 2026 wrote briefings as well grounded or better at low effort, with fewer sentences left
+# without a citation, and quicker (the slowest 5% four to ten seconds sooner to the first word), for the same cost;
+# reading the question stays at medium (query_parse_effort), as low read some questions less well (docs/EVALUATION.md).
+summary_effort = "low"
 comprehensive_effort = "high"
 query_parse_effort = "medium"
 # The model that reads each question and chooses the filters (defaults to the model above). On the 62-question test

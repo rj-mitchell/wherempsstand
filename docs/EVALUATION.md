@@ -330,3 +330,28 @@ The slowest to their first word (17 to 20 seconds: `age-compare`, `majority-comp
 the first word follows the tokens the model writes (correlation 0.41) more than what it reads (0.21). The same day,
 Where Countries Stand's and Where Councils Stand's runs at low effort for writing took four to seven seconds off
 their slowest 5%, with briefings as well grounded or better; this site's run at low effort is the next.
+
+### The confirming run: low effort for writing
+
+Run straight after `hansard eval plans` (below), with `summary_effort` "low" and `query_parse_effort` "medium"
+(configuration `175bc40c68bb`; `/data/eval/runs/20261130-213325-eval-175bc40c68bb.json`), against the morning's run:
+
+| Figure | Medium (morning) | Low for writing |
+|---|---|---|
+| Grounded ratio (mean) | 0.916 | 0.934 |
+| Sentences with no citation | 82 | 66 |
+| Quotations not found word for word | 3 | 3 |
+| Questions read as expected | 90.9% | 93.9% |
+| Time to the first word | median 5.6 s; 95th percentile 15.7 s | median 4.9 s; 95th percentile 11.5 s |
+| Time to the end | median 16.4 s; 95th percentile 26.5 s | median 14.9 s; 95th percentile 22.6 s |
+| Cost | $5.10, or $0.077 a question | $5.01, or $0.076 a question |
+
+Better on every figure, so the site writes at low effort from 1 December 2026 (`[answer] summary_effort`).
+
+`hansard eval plans` (`/data/eval/runs/20261130-213322-plans-claude-haiku-5-5.json`, $0.015 for all 66) read 98.5%
+of questions with every filter right; reading takes 2.0 seconds at the median and 4.3 at most. The three it read
+otherwise are close calls, and the instructions are left as they are: `libdem-electoral` given the portfolio for
+the business of the House rather than none or the Cabinet Office's, `last-parliament` given no portfolio rather than
+the Treasury's (a portfolio only weights the ranking), and `tory-labour-ppe` ending "the pandemic" at 30 June 2022,
+between dates the test accepts. The other three of the morning's six were read as expected: a question's reading
+varies a little from run to run.

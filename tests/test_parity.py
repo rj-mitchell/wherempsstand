@@ -43,11 +43,13 @@ ADDED_MODELS = {"claude-opus-5-5": {"price_input_per_mtok": 4.0, "price_output_p
 # questions' filters right at low (a reading costs a fiftieth of a penny); and the daily spending cap, raised by the owner
 # from $10 to $50, and the monthly cap from $150 to $250, on 19 November 2026; and the most a run of the test set may
 # spend, in a section the move added (so the recordings hold none of it), raised by the owner from $3 to $7 on
-# 19 November 2026 after a full run on the real archive cost $5.76 (docs/EVALUATION.md)
+# 19 November 2026 after a full run on the real archive cost $5.76 (docs/EVALUATION.md); and the effort the model
+# gives a summary briefing, lowered from medium to low on 1 December 2026 after the test runs of 30 November wrote
+# briefings as well grounded or better, and quicker, at low (docs/EVALUATION.md)
 CHANGED_SETTINGS: dict[str, dict[str, tuple[Any, Any]]] = {
     "usage": {"per_visitor_daily_questions": (40, 10), "briefing_estimate_usd": (0.15, 0.30),
               "daily_spend_cap_usd": (10.0, 50.0), "monthly_spend_cap_usd": (150.0, 250.0)},
-    "answer": {"query_parse_effort": ("low", "medium")},
+    "answer": {"query_parse_effort": ("low", "medium"), "summary_effort": ("medium", "low")},
     "eval": {"max_cost_usd": (3.0, 7.0)}}
 
 # The version of the instructions the goldens were recorded with. The question reader's instructions have changed
@@ -120,6 +122,21 @@ def parse_effort_then(value: Any) -> Any:
             parse = dict(call["parse"])
             assert parse["output_config"] == {"effort": "medium"}
             call = {**call, "parse": {**parse, "output_config": {"effort": "low"}}}
+        calls.append(call)
+    return {**value, "calls": calls}
+
+
+def summary_effort_then(value: Any) -> Any:
+    """What was sent, with each summary briefing written at the medium effort it was then (CHANGED_SETTINGS: low
+    now). Every briefing is checked to be at low (a summary) or high (a comprehensive one, unchanged), and only the
+    summaries are changed back."""
+    calls = []
+    for call in value["calls"]:
+        if "stream" in call:
+            stream = dict(call["stream"])
+            assert stream["output_config"] in ({"effort": "low"}, {"effort": "high"})
+            if stream["output_config"] == {"effort": "low"}:
+                call = {**call, "stream": {**stream, "output_config": {"effort": "medium"}}}
         calls.append(call)
     return {**value, "calls": calls}
 
@@ -532,7 +549,8 @@ def test_the_real_pipeline_sends_and_writes_what_it_did(name, indexed_settings, 
         lambda sdk, **usage: real_side(indexed_settings, tmp_path / f"real-{next(n)}", sdk, monkeypatch, **usage),
         only=name), tmp=tmp_path)[name]
     was = REAL[name]
-    now = without_unfinished(parse_effort_then(without_citation_rule(without_research_rule(now))), name)
+    now = without_unfinished(summary_effort_then(parse_effort_then(without_citation_rule(without_research_rule(now)))),
+                             name)
     moved: list[str] = []
     now = claims_then(now, moved)
     if name in FOLLOW_UPS:
