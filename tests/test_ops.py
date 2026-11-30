@@ -407,7 +407,7 @@ def test_the_tidy_says_plainly_when_the_file_could_not_be_written_out_afresh_and
     held.close()
     reader.close()
     unit = (Path(__file__).parents[1] / "deploy" / "hansard-backup.service").read_text()
-    assert "ExecStopPost=/usr/bin/docker compose run --rm --no-deps -T app hansard tidy" in unit
+    assert "ExecStopPost=/usr/bin/docker compose run --name hansard-backup-tidy --rm --no-deps -T app hansard tidy" in unit
     assert "OnFailure=alert@%n.service" in unit
 
 

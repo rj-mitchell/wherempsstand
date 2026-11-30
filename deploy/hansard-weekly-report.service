@@ -12,6 +12,11 @@ Type=oneshot
 WorkingDirectory=/opt/hansardgpt/deploy
 # Exits 1 when a figure is over its threshold ([alerts] in the settings), so the alert email is sent; the report is
 # saved first either way. Until thresholds are set it proposes them from the week's figures and exits 0.
-ExecStart=/usr/bin/docker compose run --rm --no-deps -T app hansard weekly-report
+ExecStart=/usr/bin/docker compose run --name hansard-weekly-report --rm --no-deps -T app hansard weekly-report
 TimeoutStartSec=30min
 Nice=10
+# The containers are named, and removed however the unit ends. When systemd gives up on a run (TimeoutStartSec)
+# it stops `docker compose run`, not the container that started, which then runs on unseen: Where Councils Stand's
+# update of 20 November 2026 was still running ten days later, beside every update since. A container left over by
+# its name also stops the next run starting beside it: the unit fails, and the failure alert says so.
+ExecStopPost=-/usr/bin/docker rm -f hansard-weekly-report
