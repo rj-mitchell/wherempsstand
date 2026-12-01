@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FOOTER, HEADER_LINKS, NAV } from "../nav";
+import { FOOTER, HEADER_LINKS, MENUS, NAV } from "../nav";
 
 /** The links inside a partial's <nav> element. */
 const links = (file: string) => {
@@ -17,13 +17,53 @@ describe("site navigation", () => {
     expect(NAV[0]).toEqual({ href: "/", label: "Ask" });
   });
 
+  it("the menu is Ask, This week and three drop-downs: People, Parliaments, Topics (decision 52)", () => {
+    const html = readFileSync(resolve(__dirname, "../../partials/header.html"), "utf8");
+    expect(MENUS.map((m) => m.label)).toEqual(["People", "Parliaments", "Topics"]);
+    expect([...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1])).toEqual(MENUS.map((m) => m.label));
+    // the drop-downs hold what they held under their longer names
+    expect(MENUS.map((m) => m.items.map((l) => l.href))).toEqual([
+      ["/people", "/donations", "/directorships", "/groups"],
+      ["/bills", "/committees", "/witnesses", "/edms", "/devolved#h-scottish-parliament", "/devolved#h-senedd", "/devolved#h-ni-assembly"],
+      ["/topics", "/compare", "/timeline", "/charts", "/lighter-side"],
+    ]);
+    // nothing about the site itself is in the header: those pages are in the footer or on the About page
+    const header = new Set(HEADER_LINKS.map((l) => l.href));
+    for (const href of ["/about", "/methodology", "/glossary", "/corrections"]) expect(header.has(href), href).toBe(false);
+  });
+
+  it("the header is the family's: the kit's band, brand, menu and phase banner, in the static pages and the app", () => {
+    const html = readFileSync(resolve(__dirname, "../../partials/header.html"), "utf8");
+    const app = readFileSync(resolve(__dirname, "../App.tsx"), "utf8");
+    const kit = readFileSync(resolve(__dirname, "../../public/family/family.css"), "utf8");
+    for (const rule of [".wts-masthead {", ".wts-masthead__inner {", ".wts-masthead__brand {", ".wts-nav {", ".wts-phase {"])
+      expect(kit, rule).toContain(rule);
+    for (const classes of [
+      "masthead-band wts-masthead full-width",
+      "masthead-row wts-masthead__inner",
+      "title-block wts-masthead__brand",
+      "home-link wts-masthead__mark",
+      "wordmark wts-masthead__name",
+      "masthead-actions page-nav wts-nav",
+      "phase-banner wts-phase full-width",
+      "wts-phase__tag",
+    ]) {
+      expect(html, classes).toContain(`class="${classes}"`);
+      expect(app, classes).toContain(`className="${classes}"`);
+    }
+    // the kit decides the menu's size, gaps, current-page mark and phone layout: the site's stylesheet sets none
+    const css = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
+    expect(css).toContain("--wts-band: var(--band);");
+    expect(css).not.toMatch(/\.(masthead-row|title-block|page-nav|phase-tag)\b[^{]*\{/);
+  });
+
   it("the header's name and home link come before its menu, so Tab reaches them first", () => {
     const html = readFileSync(resolve(__dirname, "../../partials/header.html"), "utf8");
     const app = readFileSync(resolve(__dirname, "../App.tsx"), "utf8");
-    expect(html.indexOf('class="title-block"')).toBeGreaterThan(-1);
-    expect(html.indexOf('class="title-block"')).toBeLessThan(html.indexOf('class="masthead-actions'));
-    expect(app.indexOf('className="title-block"')).toBeGreaterThan(-1);
-    expect(app.indexOf('className="title-block"')).toBeLessThan(app.indexOf('className="masthead-actions'));
+    expect(html.indexOf('class="title-block ')).toBeGreaterThan(-1);
+    expect(html.indexOf('class="title-block ')).toBeLessThan(html.indexOf('class="masthead-actions'));
+    expect(app.indexOf('className="title-block ')).toBeGreaterThan(-1);
+    expect(app.indexOf('className="title-block ')).toBeLessThan(app.indexOf('className="masthead-actions'));
   });
 
   it("the footer is the same everywhere and holds at most six pages about the site", () => {

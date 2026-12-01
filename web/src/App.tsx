@@ -646,62 +646,63 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
+      {/* the family's header (the kit's wts-masthead, wts-nav and wts-phase), the same as partials/header.html */}
       <header className="masthead full-width">
-        <div className="masthead-band full-width">
-          <div className="masthead-row">
+        <div className="masthead-band wts-masthead full-width">
+          <div className="masthead-row wts-masthead__inner">
             {/* the name comes first, so Tab reaches the home link before the menu */}
-            <div className="title-block">
+            <div className="title-block wts-masthead__brand">
               {front ? (
-                <Mark />
+                <span className="wts-masthead__mark">
+                  <Mark />
+                </span>
               ) : (
-                <a href="/" className="home-link" aria-label={`${BRAND.name}: home`}>
+                <a href="/" className="home-link wts-masthead__mark" aria-label={`${BRAND.name}: home`}>
                   <Mark />
                 </a>
               )}
               {/* a topic page's own title is its main heading; elsewhere the site's name is */}
-              <div className="name-block">
-                {TOPIC.test(window.location.pathname) ? (
-                  <p className="wordmark">{BRAND.name}</p>
-                ) : (
-                  <h1 className="wordmark">{BRAND.name}</h1>
-                )}
-                <FamilyEndorsement />
-              </div>
+              {TOPIC.test(window.location.pathname) ? (
+                <p className="wordmark wts-masthead__name">{BRAND.name}</p>
+              ) : (
+                <h1 className="wordmark wts-masthead__name">{BRAND.name}</h1>
+              )}
+              <FamilyEndorsement />
             </div>
-            <span className="masthead-actions">
-              <nav className="page-nav" aria-label="Site">
-                {NAV.map((n) => (
-                  <a key={n.href} href={n.href} aria-current={n.href === "/" ? "page" : undefined}>
-                    {n.label}
-                  </a>
-                ))}
-                {MENUS.map((m) => (
-                  <details key={m.label} className="nav-more">
-                    <summary>{m.label}</summary>
-                    <div className="nav-more-list">
-                      {m.items.map((n) => (
-                        <a key={n.href} href={n.href}>
-                          {n.label}
-                        </a>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </nav>
+            <nav className="masthead-actions page-nav wts-nav" aria-label="Site">
+              {NAV.map((n) => (
+                <a key={n.href} href={n.href} aria-current={n.href === "/" ? "page" : undefined}>
+                  {n.label}
+                </a>
+              ))}
+              {MENUS.map((m) => (
+                <details key={m.label} className="nav-more">
+                  <summary>{m.label}</summary>
+                  <div className="nav-more-list">
+                    {m.items.map((n) => (
+                      <a key={n.href} href={n.href}>
+                        {n.label}
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              ))}
               {user && (
-                <button type="button" className="link" onClick={() => void api.logout().then(() => setAuth("out"))}>
+                <button type="button" onClick={() => void api.logout().then(() => setAuth("out"))}>
                   Sign out
                 </button>
               )}
-            </span>
+            </nav>
           </div>
         </div>
-        <p className="phase-banner">
-          <strong className="phase-tag">Beta</strong>{" "}
-          <span>
-            This is a new service and it is still being tested. <a href="/corrections#report">Tell us about a problem</a>.
-          </span>
-        </p>
+        <div className="phase-banner wts-phase full-width">
+          <p>
+            <strong className="wts-phase__tag">Beta</strong>{" "}
+            <span>
+              This is a new service and it is still being tested. <a href="/corrections#report">Tell us about a problem</a>.
+            </span>
+          </p>
+        </div>
       </header>
 
       {supportCount > 0 && meta?.donate_url && (
