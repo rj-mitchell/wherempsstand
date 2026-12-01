@@ -39,7 +39,7 @@ function Page({ id }: { id: string }) {
         {error} <a href="/committees">All committees</a>
       </Failed>
     );
-  if (!c) return <Pending text={TEXT}><p className="muted" role="status">Fetching the committee's inquiries and reports.</p></Pending>;
+  if (!c) return <Pending text={TEXT}><p className="muted" role="status">Fetching the committee’s inquiries and reports.</p></Pending>;
   const current = c.inquiries.filter((i) => !i.close);
   const past = c.inquiries.filter((i) => i.close);
   const list = (items: Committee["inquiries"]) => (
@@ -70,7 +70,7 @@ function Page({ id }: { id: string }) {
       {c.departments && <p>Scrutinises: {c.departments}.</p>}
       <p className="small">
         <a href={c.url} target="_blank" rel="noreferrer">
-          The committee's page on Parliament's website
+          The committee’s page on Parliament’s website
         </a>
         {c.end ? `. This committee ended on ${fmtDate(c.end)}.` : ""}
       </p>

@@ -27,7 +27,7 @@ const BY: [string, string][] = [
   ["party", "By party"],
   ["house", "Commons and Lords"],
   ["nation", "By nation"],
-  ["parliaments", "Across the UK's parliaments"],
+  ["parliaments", "Across the UK’s parliaments"],
 ];
 const EXAMPLES = ["food banks", "artificial intelligence", "onshore wind", "cost of living, energy bills"];
 
@@ -148,15 +148,15 @@ function Charts() {
                 look keener just because it says more.
               </li>
               <li>
-                Rises often follow a bill, an event or a debate on a single day; a small group's rate can jump on a
+                Rises often follow a bill, an event or a debate on a single day; a small group’s rate can jump on a
                 handful of contributions, so check the numbers in the table.
               </li>
               <li>1997 starts in May, at the general election, and the current year is not yet over. The Lords record starts in November 1999, Westminster Hall in 2000 and written questions in 2001, so early years count less of the record.</li>
-              {data.by === "nation" && <li>Nations are those of MPs' seats; members of the Lords have none and are shown separately.</li>}
-              {data.by === "party" && <li>Party is the member's party on the day. Labour includes Labour/Co-operative members.</li>}
+              {data.by === "nation" && <li>Nations are those of MPs’ seats; members of the Lords have none and are shown separately.</li>}
+              {data.by === "party" && <li>Party is the member’s party on the day. Labour includes Labour/Co-operative members.</li>}
               {data.by === "parliaments" && (
                 <li>
-                  The devolved parliaments' records are collected from 1998 (the Northern Ireland Assembly), 1999 (the
+                  The devolved parliaments’ records are collected from 1998 (the Northern Ireland Assembly), 1999 (the
                   Scottish Parliament) and 2016 (the Senedd), older years a little at a time. Compare the rates rather than the counts: the bodies differ greatly in size and
                   sitting time. Many subjects are devolved, so the devolved parliaments may debate them more. See{" "}
                   <a href="/devolved">devolved parliaments</a> to read what was said.

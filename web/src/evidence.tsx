@@ -60,7 +60,7 @@ function Page({ id }: { id: string }) {
       </p>
       <h1>{t.inquiry ?? t.title ?? "Oral evidence"}</h1>
       <p className="intro-text">
-        Oral evidence{t.date ? `, ${fmtDate(t.date)}` : ""}. Witnesses answer the committee's questions; what they
+        Oral evidence{t.date ? `, ${fmtDate(t.date)}` : ""}. Witnesses answer the committee’s questions; what they
         say is their evidence, not a view of Parliament.
       </p>
       <p className="small">
@@ -69,7 +69,7 @@ function Page({ id }: { id: string }) {
           <>
             {", "}
             <a href={t.url} target="_blank" rel="noreferrer">
-              The transcript on Parliament's website
+              The transcript on Parliament’s website
             </a>
           </>
         )}

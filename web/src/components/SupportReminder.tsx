@@ -24,14 +24,14 @@ export function SupportReminder({ count, donateUrl, onClose }: { count: number; 
       <h2 id="support-title">Paying for Where MPs Stand</h2>
       <p>
         You have had {count} new briefings written today. Each one costs the site about 4p to write, and the server
-        that searches Parliament's record since 1997 costs money every month.
+        that searches Parliament’s record since 1997 costs money every month.
       </p>
       <p>
-        There are no adverts, and no money is taken from parties, campaigns or lobbyists, so the site depends on its
-        readers. If it has been useful to you, you can make a donation.
+        There are no adverts. The sites are paid for by the founder and by donations. If this one has been useful to
+        you, you can make a donation.
       </p>
       <p>
-        Where MPs Stand is a Where They Stand project. Donations go through Where They Stand's Donate page, which
+        Where MPs Stand is a Where They Stand project. Donations go through Where They Stand’s Donate page, which
         explains where they go until the charity, which is applying to register, has a bank account of its own.
       </p>
       <div className="support-actions">

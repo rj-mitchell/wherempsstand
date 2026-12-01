@@ -39,7 +39,7 @@ export function searchedText(scope: Settings["scope"]): string {
   if (scope.votes) parts.push("votes");
   if (scope.edms ?? true) parts.push("early day motions");
   if (scope.devolved) parts.push("the Scottish Parliament, the Senedd and the NI Assembly");
-  if (scope.evidence) parts.push("witnesses' evidence to committees");
+  if (scope.evidence) parts.push("witnesses’ evidence to committees");
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
 }
 
@@ -106,12 +106,12 @@ export function EvidenceBar({
       )}
       <EvidenceRow label="Parties" counts={evidence.parties} />
       <EvidenceRow
-        label="MPs' seats"
+        label="MPs’ seats"
         counts={Object.fromEntries(Object.entries(evidence.seat_types).map(([k, n]) => [SEAT_LABEL[k] ?? k, n]))}
       />
       {seats && (
         <>
-          <EvidenceRow label="MPs' terms" counts={relabel(evidence.tenure, TENURE_LABEL, Object.keys(TENURE_LABEL))} />
+          <EvidenceRow label="MPs’ terms" counts={relabel(evidence.tenure, TENURE_LABEL, Object.keys(TENURE_LABEL))} />
           <EvidenceRow
             label="Majority then"
             counts={relabel(evidence.majority_bands, MAJORITY_LABEL, Object.keys(MAJORITY_LABEL))}

@@ -98,7 +98,7 @@ export function Controls({ settings, onChange, minHalfLife }: Props) {
             checked={settings.scope.evidence ?? false}
             onChange={(e) => scope({ evidence: e.target.checked })}
           />
-          Witnesses' evidence to committees
+          Witnesses’ evidence to committees
         </label>
       </fieldset>
     </section>

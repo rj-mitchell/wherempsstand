@@ -40,7 +40,7 @@ function Page({ id }: { id: string }) {
         {error} <a href="/committees">All committees</a>
       </Failed>
     );
-  if (!d) return <Pending text={TEXT}><p className="muted" role="status">Fetching the inquiry's reports and witnesses.</p></Pending>;
+  if (!d) return <Pending text={TEXT}><p className="muted" role="status">Fetching the inquiry’s reports and witnesses.</p></Pending>;
   const question = `What have MPs and peers said about ${d.title.replace(/\.$/, "")}?`;
   return (
     <article>
@@ -62,7 +62,7 @@ function Page({ id }: { id: string }) {
       </p>
       <p className="small">
         <a href={d.url} target="_blank" rel="noreferrer">
-          The inquiry on Parliament's website
+          The inquiry on Parliament’s website
         </a>{" "}
         (written evidence and other papers are there)
       </p>

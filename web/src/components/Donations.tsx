@@ -97,19 +97,19 @@ export function DonationsSection({ donations, name }: { donations: MemberDonatio
         {personal.length > 0
           ? `${totals.personal_count} donation${totals.personal_count === 1 ? "" : "s"} to ${name}, worth ${MONEY.format(totals.personal ?? 0)} in all, ` +
             "are registered with the Electoral Commission"
-          : `No donations to ${name} personally are matched in the Electoral Commission's register`}
+          : `No donations to ${name} personally are matched in the Electoral Commission’s register`}
         {local.length > 0
           ? `, and ${totals.local_count} to their local party, worth ${MONEY.format(totals.local ?? 0)}.`
           : "."}
       </p>
       <p className="muted small">
         Donations over the reporting limit must be reported to the Electoral Commission; it publishes them, with the
-        donor's name. A donation is not a finding of wrongdoing, and does not show that it influenced anything the
+        donor’s name. A donation is not a finding of wrongdoing, and does not show that it influenced anything the
         member said or did. Records are matched to members by name and date, so a few may be missing; each links to
-        the Commission's own record. See <a href="/methodology#donations">how donations are matched</a>. Loans, and
+        the Commission’s own record. See <a href="/methodology#donations">how donations are matched</a>. Loans, and
         donations to parties nationally, are on the{" "}
         <a href="https://search.electoralcommission.org.uk/" rel="noreferrer">
-          Electoral Commission's register
+          Electoral Commission’s register
         </a>
         . Contains Electoral Commission Information © Electoral Commission and/or database right.
       </p>
@@ -135,7 +135,7 @@ export function DonationsSection({ donations, name }: { donations: MemberDonatio
         <details className="interest-category" open={local.length <= LONG}>
           <summary>Donations to their local party ({local.length})</summary>
           <p className="muted small">
-            Given to their party's local organisation in the constituency they represented, while they were its MP:
+            Given to their party’s local organisation in the constituency they represented, while they were its MP:
             not to the MP personally.
           </p>
           <Rows items={local} local />

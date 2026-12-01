@@ -37,13 +37,13 @@ export const KIND_ALIASES: Record<string, string> = {
 /** What is wrong with a statement before it is sent, in words for the person sending it (the server checks again). */
 export function statementProblem(f: { name: string; role: string; item: string; text: string; email: string; link: string }) {
   if (f.name.trim().length < 2) return "Please give the name the statement is from.";
-  if (f.role.trim().length < 2) return "Please give your role, for example \"MP for Leeds Central\".";
+  if (f.role.trim().length < 2) return "Please give your role, for example “MP for Leeds Central”.";
   if (!f.item.trim()) return "Please give the address of the page the statement is about.";
   const words = wordCount(f.text);
   if (words < 5) return "Please write the statement: a sentence or more.";
   if (words > MAX_WORDS) return `A statement can be up to ${MAX_WORDS} words. This one is ${words}.`;
   if (f.link.trim() && !/^https?:\/\/\S+$/i.test(f.link.trim())) return "The link to the record should be a full web address, starting https://.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return "Please give an email address, so we can confirm it's you.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return "Please give an email address, so we can confirm it’s you.";
   return null;
 }
 
@@ -69,7 +69,7 @@ export function itemLabel(path: string): string {
     [/^\/topics\//, "a topic briefing"],
     [/^\/debates\//, "a debate"],
     [/^\/bills\//, "a bill"],
-    [/^\/groups\//, "a group's page"],
+    [/^\/groups\//, "a group’s page"],
     [/^\/edms\//, "an early day motion"],
     [/^\/committees\//, "a committee"],
     [/^\/inquiries\//, "a committee inquiry"],
@@ -180,7 +180,7 @@ export async function showStatementsForPage(main: HTMLElement | null, pathname =
   intro.append("Added by the people or organisations named here, in their own words. ");
   const a = document.createElement("a");
   a.href = NAMED_PAGE;
-  a.textContent = "If you're named on this site";
+  a.textContent = "If you’re named on this site";
   intro.append(a, ".");
   section.append(h, intro, ...found.map((s) => statementElement(s, 3)));
   main.append(section);

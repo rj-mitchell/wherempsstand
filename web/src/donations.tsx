@@ -91,7 +91,7 @@ function OneDonor({ name }: { name: string }) {
       .catch(() => setRows([]));
     document.title = `${name}: donations to MPs | Where MPs Stand`;
   }, [name]);
-  if (!rows) return <p className="muted" role="status">Fetching this donor's donations.</p>;
+  if (!rows) return <p className="muted" role="status">Fetching this donor’s donations.</p>;
   const total = rows.reduce((t, d) => t + (d.value ?? 0), 0);
   const personal = rows.filter((d) => d.kind !== "local_party");
   const local = rows.filter((d) => d.kind === "local_party");
@@ -114,7 +114,7 @@ function OneDonor({ name }: { name: string }) {
       )}
       {local.length > 0 && (
         <>
-          <h3>To MPs' local parties</h3>
+          <h3>To MPs’ local parties</h3>
           <DonationTable items={local} showDonor={false} />
         </>
       )}

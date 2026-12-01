@@ -143,7 +143,7 @@ function Index() {
   if (!bodies)
     return (
       <Pending text={TEXT}>
-        <p className="muted" role="status">Fetching the devolved parliaments' recent sittings.</p>
+        <p className="muted" role="status">Fetching the devolved parliaments’ recent sittings.</p>
       </Pending>
     );
   const empty = bodies.every((b) => !b.speeches);

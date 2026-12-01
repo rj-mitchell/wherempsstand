@@ -74,17 +74,17 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
   useEffect(() => {
     fetch(`/api/groups/${encodeURIComponent(parliament)}/${encodeURIComponent(slug)}`)
       .then(async (r) => {
-        if (!r.ok) throw new Error(r.status === 404 ? "There is no group at this address." : "The group's page did not load. Reload the page to try again.");
+        if (!r.ok) throw new Error(r.status === 404 ? "There is no group at this address." : "The group’s page did not load. Reload the page to try again.");
         return r.json() as Promise<Group>;
       })
       .then((d) => {
         setG(d);
         document.title = `${shorten(d.title, 60)} | Where MPs Stand`;
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The group's page did not load. Reload the page to try again."));
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The group’s page did not load. Reload the page to try again."));
   }, [parliament, slug]);
   if (error) return <Failed text={TEXT}>{error} <a href="/groups">All groups</a></Failed>;
-  if (!g) return <Pending text={TEXT}><p className="muted" role="status">Fetching the group's officers, members and benefits.</p></Pending>;
+  if (!g) return <Pending text={TEXT}><p className="muted" role="status">Fetching the group’s officers, members and benefits.</p></Pending>;
   const officers = g.members.filter((m) => m.is_officer);
   const members = g.members.filter((m) => !m.is_officer);
   const linked = members.filter((m) => m.member);
@@ -102,7 +102,7 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
         {g.website && (
           <>
             <a href={g.website} rel="noreferrer">
-              The group's website
+              The group’s website
             </a>
             {", "}
           </>
@@ -194,7 +194,7 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
       )}
       <p className="muted small">
         From the Register of All-Party Parliamentary Groups{g.as_of ? `, as at ${fmtDate(g.as_of)}` : ""}, via{" "}
-        <a href={g.dataset}>mySociety's APPG dataset</a> (CC BY 4.0). Belonging to a group is not an endorsement of its
+        <a href={g.dataset}>mySociety’s APPG dataset</a> (CC BY 4.0). Belonging to a group is not an endorsement of its
         funders.
       </p>
     </article>

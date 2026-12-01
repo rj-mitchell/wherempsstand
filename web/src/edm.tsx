@@ -91,7 +91,7 @@ function Edm({ id }: { id: string }) {
       {e.text && <blockquote className="edm-text">{e.text}</blockquote>}
       <p className="small">
         <a href={e.official_url} target="_blank" rel="noreferrer">
-          The motion on Parliament's website
+          The motion on Parliament’s website
         </a>
       </p>
 
@@ -163,7 +163,7 @@ function Edm({ id }: { id: string }) {
         </>
       )}
       <p className="muted small">
-        From the UK Parliament early day motions service. Party is each member's party on the day they signed.
+        From the UK Parliament early day motions service. Party is each member’s party on the day they signed.
         Ministers, whips and the Speaker do not sign early day motions by convention.
       </p>
     </article>

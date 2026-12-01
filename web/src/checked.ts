@@ -170,7 +170,7 @@ export function slipOf(s: SourceCard): Slip {
       house: "Oral evidence", when: date, who: w?.name ?? null,
       tail: [w?.role, w?.organisation].filter(Boolean).join(", "),
       heading: [s.committee, s.inquiry].filter(Boolean).join(": ") || null,
-      href: official ?? s.url, label: official ? "Read the session on Parliament's website" : "Read the transcript",
+      href: official ?? s.url, label: official ? "Read the session on Parliament’s website" : "Read the transcript",
     };
   }
   if (s.kind === "devolved") {
@@ -185,7 +185,7 @@ export function slipOf(s: SourceCard): Slip {
     return {
       house: "Early day motions", when: [date, s.uin ? `EDM ${s.uin}` : ""].filter(Boolean).join(", "),
       who: s.sponsor?.name ?? null, tail: s.sponsor?.party ?? "", heading: s.edm_title ?? null,
-      href: official ?? s.url, label: official ? "Read it on Parliament's early day motions site" : "Read the motion",
+      href: official ?? s.url, label: official ? "Read it on Parliament’s early day motions site" : "Read the motion",
     };
   }
   if (s.kind === "division") {
@@ -202,7 +202,7 @@ export function slipOf(s: SourceCard): Slip {
     house: s.chamber, when: [date, where].filter(Boolean).join(", "), who: sp?.name ?? s.speaker_name_raw ?? null,
     tail: [sp?.party, seat].filter(Boolean).join(", "), heading: s.heading ? showHeading(s.heading) : null,
     href: official ?? s.twfy_url ?? s.url,
-    label: official ? (s.colnum ? "Read it in Hansard" : "Read it on Parliament's website") : "Read it on TheyWorkForYou",
+    label: official ? (s.colnum ? "Read it in Hansard" : "Read it on Parliament’s website") : "Read it on TheyWorkForYou",
   };
 }
 

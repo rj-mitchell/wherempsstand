@@ -199,7 +199,7 @@ def member_summary_text(core: dict[str, Any]) -> str:
         return ""
     upto = f", from the record up to {e(fmt_date(m['records_up_to']))}" if m.get("records_up_to") else ""
     return (f"<h2>Since the 2024 election</h2><p>{e(m['text'])}</p>"
-            f"<p>A summary written by AI from {e(core['name'])}'s own words in Hansard, with every citation checked. "
+            f"<p>A summary written by AI from {e(core['name'])}’s own words in Hansard, with every citation checked. "
             f"Prepared on {e(fmt_date(m['prepared_at'][:10]))}{upto}. "
             f"{_link(m['path'], 'Read the checked briefing')}.</p>")
 

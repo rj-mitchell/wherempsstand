@@ -10,7 +10,8 @@ import { KIND_ALIASES, MAX_WORDS, NAMED_PAGE, showStatementsForPage, statementPr
 
 void api.hit(window.location.pathname, document.referrer);
 
-// "Support this site" links stay hidden until a donations page is configured on the server
+// A link to the Donate page goes where the server's settings say ([site] donate_url); text marked data-donate-text
+// stays hidden until one is set
 async function showDonate() {
   const links = document.querySelectorAll<HTMLAnchorElement>("a[data-donate]");
   if (!links.length) return;
@@ -123,7 +124,7 @@ async function showCorrections(el: HTMLElement) {
     const { corrections } = (await resp.json()) as { corrections: Correction[] };
     if (!corrections.length) {
       const p = document.createElement("p");
-      p.textContent = "No corrections so far.";
+      p.textContent = "None so far.";
       el.replaceChildren(p);
       return;
     }
@@ -159,6 +160,19 @@ function presetReport(form: HTMLFormElement, search: string) {
     window.location.replace(`${NAMED_PAGE}#statement-form`);
     return;
   }
+  // "A statement in your own words" is one of the family's five choices, but statements have their own form (the
+  // sender's identity is checked): choosing it shows the way there in place of this form's fields
+  const statementNote = document.getElementById("report-statement");
+  const showKind = () => {
+    const statement = form.querySelector<HTMLInputElement>("input[name=kind]:checked")?.value === "statement";
+    for (const el of Array.from(form.children) as HTMLElement[]) {
+      if (el.tagName === "FIELDSET") continue;
+      if (el === statementNote) el.hidden = !statement;
+      else if (el.id !== "report-error") el.hidden = statement;
+      else if (statement) el.hidden = true;
+    }
+  };
+  for (const radio of form.querySelectorAll<HTMLInputElement>("input[name=kind]")) radio.addEventListener("change", showKind);
   const kind = KIND_ALIASES[asked];
   const radio = kind ? form.querySelector<HTMLInputElement>(`input[name=kind][value="${kind}"]`) : null;
   if (radio) radio.checked = true;
@@ -172,6 +186,7 @@ if (reportForm) presetReport(reportForm, window.location.search);
 reportForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const data = new FormData(reportForm);
+  if (data.get("kind") === "statement") return; // statements go through their own form, which the page points to
   const errorEl = document.getElementById("report-error")!;
   const message = String(data.get("message") ?? "").trim();
   if (message.length < 10) {

@@ -17,7 +17,7 @@ export function MemberSummary({ name, summary }: { name: string; summary: Summar
       <h2 id="h-summary">Since the 2024 election</h2>
       <p>{summary.text}</p>
       <p className="muted small">
-        A summary written by AI from {name}'s own words in Hansard, with every citation checked. Prepared on{" "}
+        A summary written by AI from {name}’s own words in Hansard, with every citation checked. Prepared on{" "}
         {fmtDate(summary.prepared_at.slice(0, 10))}
         {summary.records_up_to && `, from the record up to ${fmtDate(summary.records_up_to)}`}.{" "}
         <a href={summary.path}>Read the checked briefing</a>.

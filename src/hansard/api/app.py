@@ -1261,7 +1261,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         name = LEGISLATURES[leg]["name"]
         return Response(with_text(page_with_meta(page, title=f"{name}, {fmt_date(rows[0]['date'])} | Where MPs Stand",
                                                  description=f"What was said in the {name} on {fmt_date(rows[0]['date'])}, "
-                                                             "as recorded in its official report, with each member's "
+                                                             "as recorded in its official report, with each member’s "
                                                              "party and seat.",
                                                  url=f"{base}/devolved/{leg}/{key}", image=None, noindex=False),
                                   readable(lambda: devolved_day_text(devolved_day(leg, key)))),
@@ -1382,7 +1382,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         else:
             title = d["title"]
             desc = (f"{d['title']}: an inquiry by the " + " and ".join(x["name"] for x in d["committees"]) +
-                    ", with its reports, the Government's responses and who gave evidence.")
+                    ", with its reports, the Government’s responses and who gave evidence.")
         if kind == "inquiry":  # which sessions have a transcript here, to link to
             have = get_evidence().available()
             d = {**d, "sessions": [{**x, "transcript": x["id"] in have} for x in d["sessions"]]}
@@ -1945,7 +1945,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         when = f"{MONTHS[int(month[5:]) - 1]} {month[:4]}"
         return archive_page("edms", request, f"/edms/month/{month}", f"Early day motions tabled in {when}",
                             f"The {len(rows):,} early day motions tabled in the House of Commons in {when}: each "
-                            "motion's text and who signed it.", f"Early day motions tabled in {when}",
+                            "motion’s text and who signed it.", f"Early day motions tabled in {when}",
                             f"The {len(rows):,} motions tabled in {when}, in the order they were tabled.",
                             lambda: edms_list_text(edm_rows(rows), edm_months()))
 

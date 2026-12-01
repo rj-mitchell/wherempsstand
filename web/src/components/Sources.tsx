@@ -384,7 +384,7 @@ export function SourceDrawer({
 
         {source.ranking && (
           <details className="ranking">
-            <summary>This source's ranking</summary>
+            <summary>This source’s ranking</summary>
             <dl>
               <dt>Relevance</dt>
               <dd>
@@ -497,7 +497,7 @@ function DivisionDetail({ source }: { source: SourceCard }) {
           </tbody>
         </table>
       )}
-      <h3>Voted against their own party's majority</h3>
+      <h3>Voted against their own party’s majority</h3>
       {source.rebels && source.rebels.length > 0 ? (
         <ul>
           {source.rebels.map((r, i) => (
@@ -545,7 +545,7 @@ function EdmDetail({ source, quotes }: { source: SourceCard; quotes: string[] })
           <a href={source.url}>Who signed, on this site</a>
           {source.official_url && (
             <a href={source.official_url} target="_blank" rel="noreferrer" data-wts-conversion="source_opened">
-              Parliament's early day motions site
+              Parliament’s early day motions site
             </a>
           )}
         </dd>
@@ -634,7 +634,7 @@ function EvidenceDetail({ source, quotes }: { source: SourceCard; quotes: string
           <a href={source.url}>The whole transcript on this site</a>
           {source.official_url && (
             <a href={source.official_url} target="_blank" rel="noreferrer" data-wts-conversion="source_opened">
-              The session on Parliament's website
+              The session on Parliament’s website
             </a>
           )}
         </dd>
