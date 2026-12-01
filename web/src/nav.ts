@@ -18,7 +18,7 @@ export const NAV: NavLink[] = [
 
 export const MENUS: NavMenu[] = [
   {
-    label: "MPs and peers",
+    label: "People",
     items: [
       { href: "/people", label: "Find an MP or peer" },
       { href: "/donations", label: "Donations" },
@@ -39,7 +39,7 @@ export const MENUS: NavMenu[] = [
     ],
   },
   {
-    label: "Topics and tools",
+    label: "Topics",
     items: [
       { href: "/topics", label: "Topics" },
       { href: "/compare", label: "Compare" },

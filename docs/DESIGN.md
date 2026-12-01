@@ -8,8 +8,14 @@ styles are in `web/src/styles.css`; the kit's shared tokens, fonts, endorsement 
 
 - White pages with light grey panels. The briefing, source cards, the settings panel, forms and the footer shelf sit
   on panels (`--panel`); the page itself is `--paper`.
-- A solid band of Commons green across the top of every page, holding the site's mark, its name, the family
-  endorsement and the menu in white. Under it, a GOV.UK-style phase banner says the service is in beta.
+- The family's header (the kit's `wts-masthead`, `wts-nav` and `wts-phase`, kit 2.4.1; decision 52): a solid band
+  of Commons green across the top of every page, holding the site's mark, its name, the family endorsement and the
+  menu in white, and under it the phase banner, a grey strip that says the service is in beta. The menu is Ask, This
+  week and three drop-downs (People, Parliaments, Topics), at 17px on a computer and 16px on a phone, where it is
+  one line under the name from 360px wide and wraps to a second line on narrower screens. The kit sets the sizes,
+  the gaps, the current page's mark and the phone layout. The site's stylesheet adds only the drop-downs: each is a
+  `<details>` with its list as a panel under the name, closed by Escape, a click elsewhere or another menu opening
+  (`web/src/navMore.ts`), and the menu a page is in is marked as the kit marks the current page.
 - Every part of a page lines up to one column, the same width as the header band and the footer (the kit's 72rem
   with its gutter). Running text is held to about two-thirds of that (`--measure`), left-aligned; panels, tables,
   grids and lists of sources use the full column.
@@ -20,7 +26,7 @@ styles are in `web/src/styles.css`; the kit's shared tokens, fonts, endorsement 
   the question box is pinned to the foot of the screen.
 - One marker for every fold-out (`<details>`): a triangle in the accent colour that turns down when it is open (the
   turn is animated only for people who have not asked for reduced motion). The header's menus and the Export menu
-  keep their ▾.
+  keep their ▾ (the header's is drawn, not a character, so that it is the same width with any fonts).
 - Colour only where it carries meaning: the House, a citation, a warning.
 
 The site's mark is the bound record, open: handwriting and a pen on the left page, the same words found by search on
@@ -62,6 +68,8 @@ collapsed sources, and a forced-colours mode.
 Where MPs Stand carries the same family elements as every Where They Stand site, from the charity's family kit,
 copied into `web/public/family/` by the kit's `sync.mjs`:
 
+- the header (new in kit 2.4.0): the band in the site's cloth (`--wts-band`), the mark, the name, the menu and the phase
+  banner, on the kit's classes in `web/partials/header.html` and `web/src/App.tsx` (Layout, above);
 - the endorsement under the site's name in the header band: the site's spine and "A Where They Stand project",
   linking to wheretheystand.uk;
 - the family shelf at the foot of every page: the charity, its status, wheretheystand.uk, the Donate page, and every

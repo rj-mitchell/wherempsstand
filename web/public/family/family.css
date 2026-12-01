@@ -1,4 +1,5 @@
-/* Where They Stand family kit: shared tokens, the endorsement, the footer shelf and the measurement banner.
+/* Where They Stand family kit: shared tokens, the endorsement, the header and its menu, the footer shelf and the
+   measurement banner.
    Generated into each site by sync.mjs. Edit family/kit/family.css, not the copies.
    Every class and custom property is prefixed wts- so nothing clashes with a site's own styles. */
 
@@ -282,6 +283,65 @@
     inset-block: calc((100% - var(--wts-target)) / 2);
     inset-inline: -0.25rem;
   }
+}
+
+/* The header (kit 2.4.0): the site's cloth as a band across the page, the mark, the name and the endorsement on
+   the left, the menu on the right, and the phase banner as a grey strip under the band. A site gives the band its
+   cloth with --wts-band (its --wts-cloth-<id>) and keeps its own column: the inner element is the site's wrap.
+   The menu (GLOSSARY.md, "Header links"): at most five links, the site's main tasks first and About last, at 17px
+   on a computer and 16px on a phone; on a phone it is one line under the name where it fits, and wraps to a
+   second line where it does not, never running off the edge. */
+.wts-masthead { background: var(--wts-band, var(--wts-ink)); color: var(--wts-on-cloth); }
+/* the band's colour on every link in it, visited, hovered and pressed too, over a site's own link colours (2.4.1) */
+.wts-masthead :is(a, a:link, a:visited, a:hover, a:active) { color: inherit; }
+.wts-masthead :focus-visible { outline-color: var(--wts-on-cloth); }
+.wts-masthead__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem 2rem; padding-block: 0.75rem; }
+.wts-masthead__brand { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "mark name" "mark endorse";
+  align-items: center; justify-items: start; column-gap: 0.75rem; }
+.wts-masthead__mark { grid-area: mark; display: block; inline-size: 52px; block-size: 52px; text-decoration: none; }
+.wts-masthead__mark > * { inline-size: 100%; block-size: 100%; }
+.wts-masthead__name { grid-area: name; font-family: var(--wts-serif); font-size: 1.75rem; font-weight: 600;
+  line-height: 1.1; text-decoration: none; }
+.wts-masthead__brand .wts-endorse { grid-area: endorse; font-size: 0.9375rem; }
+@media (hover: hover) and (pointer: fine) {
+  .wts-masthead__name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+}
+
+.wts-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0; padding: 0; list-style: none;
+  font-family: var(--wts-sans); font-size: 1.0625rem; line-height: 1.2; }
+.wts-nav li { display: contents; }
+.wts-nav :is(a, button, summary) { display: inline-flex; align-items: center; justify-content: center; gap: 0.25em;
+  min-block-size: var(--wts-target); min-inline-size: var(--wts-target-min);
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.wts-nav [aria-current="page"] { font-weight: 600; text-decoration-thickness: 3px; }
+
+@media (max-width: 40rem) {
+  /* room between the name and the menu for the menu's focus ring (2.4.1) */
+  .wts-masthead__inner { gap: 0.5rem 1rem; padding-block: 0.75rem 0.25rem; }
+  .wts-masthead__brand { flex: 1 1 100%; }
+  .wts-masthead__mark { inline-size: 44px; block-size: 44px; }
+  .wts-masthead__name { font-size: 1.5rem; }
+  .wts-nav { flex: 1 1 100%; gap: 0 1rem; font-size: 1rem; }
+}
+/* closer on narrow phones, so four short links stay on one line at 375 and 360 (2.4.1) */
+@media (max-width: 24.5rem) {
+  .wts-nav { gap: 0 0.75rem; }
+}
+@media (max-width: 23rem) {
+  .wts-nav { gap: 0 0.5rem; }
+}
+
+.wts-phase { background: var(--wts-paper); color: var(--wts-ink); font-family: var(--wts-sans); font-size: 0.9375rem; }
+/* margin-block only, so a site's column class on the sentence keeps its own inline margins (2.4.1) */
+.wts-phase p { margin-block: 0; padding-block: 0.5rem; }
+.wts-phase__tag { display: inline-block; margin-inline-end: 0.5em; padding: 0 0.45em 0.05em; border: 1px solid transparent;
+  border-radius: 3px; background: var(--wts-ink); color: var(--wts-paper-light); font-weight: 600; }
+
+@media (forced-colors: active) {
+  .wts-masthead { border-block-end: 1px solid CanvasText; }
+  .wts-phase__tag { border-color: CanvasText; }
 }
 
 @media (prefers-contrast: more) {

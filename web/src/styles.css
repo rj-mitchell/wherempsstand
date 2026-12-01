@@ -83,6 +83,8 @@ button,
   --cloth-lords: light-dark(oklch(36% 0.1 22), oklch(42% 0.1 22));
   --on-cloth: var(--wts-on-cloth);
   --band: var(--wts-cloth-mps);
+  /* the kit's header band (wts-masthead) is this site's cloth */
+  --wts-band: var(--band);
 
   --accent: var(--commons);
   --accent-strong: color-mix(in oklch, var(--accent), var(--ink) 35%);
@@ -430,61 +432,20 @@ legend,
   color: var(--ink-soft);
 }
 
-/* masthead: the name, the endorsement and the menu on a band of Commons green, then the phase banner */
+/* The header: the family's (the kit's wts-masthead, wts-nav and wts-phase, kit 2.4.1; decision 52). The kit sets the
+   band, the mark, the name, the endorsement, the menu, its phone layout and the phase banner; the band takes Commons
+   green from --wts-band (tokens, above). What follows is only this site's own: its name as a paragraph or the home
+   page's heading, the spine's outline, and the menu's three drop-downs ("The header's drop-down menus", below). */
 
-.masthead-band {
-  background: var(--band);
-  color: var(--on-cloth);
-  --wts-focus: currentColor;
-}
-
-.masthead-band :focus-visible {
-  outline-color: currentColor;
-}
-
-.masthead-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2xs) var(--space-m);
-  padding-block: var(--space-xs);
-}
-
-.title-block {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.title-block .mark {
-  block-size: 2.75rem;
-  inline-size: auto;
-}
-
-.name-block {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 0.2rem;
-}
-
-.wordmark,
-.wts-headings .wordmark {
+/* the name is a paragraph, or the main heading on the home page: the kit sets its type */
+.wordmark {
   margin: 0;
-  font-family: var(--serif);
-  font-size: var(--step-2);
-  font-weight: 600;
-  line-height: 1.1;
   color: inherit;
 }
 
+/* the endorsement's wrapper is not a box of its own, so the kit places the endorsement under the name */
 .family-endorse {
-  line-height: 1;
-}
-
-.family-endorse .wts-endorse {
-  min-block-size: 1.5rem;
+  display: contents;
 }
 
 /* the spine is the band's own green, so it is outlined to stand out from it */
@@ -492,65 +453,12 @@ legend,
   outline: 1px solid color-mix(in srgb, var(--on-cloth) 55%, transparent);
 }
 
-.masthead .page-nav a,
-.masthead .nav-more > summary {
-  color: var(--on-cloth);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.masthead .page-nav > a[aria-current="page"],
-.masthead .nav-more.current > summary {
-  color: var(--on-cloth);
-  font-weight: 600;
-  text-decoration-thickness: 3px;
-}
-
+/* this site's links thicken under a mouse, and so do the menu's (the kit keeps them the band's colour) */
 @media (hover: hover) and (pointer: fine) {
-  .masthead .page-nav > a:hover,
-  .masthead .nav-more > summary:hover {
-    color: var(--on-cloth);
+  .wts-nav > :is(a, button):not([aria-current="page"]):hover,
+  .wts-nav .nav-more:not(.current) > summary:hover {
     text-decoration-thickness: 2px;
   }
-}
-
-.masthead-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  font-size: var(--step-0);
-}
-
-.masthead-actions > button.link {
-  color: var(--on-cloth);
-}
-
-.masthead .page-nav .nav-more-list a {
-  color: var(--accent);
-  font-weight: 400;
-}
-
-/* GOV.UK-style phase banner: the service is in beta */
-.phase-banner {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-xs);
-  padding-block: var(--space-xs);
-  border-block-end: 1px solid var(--rule);
-  font-size: var(--step--1);
-  color: var(--ink-soft);
-}
-
-.phase-tag {
-  flex: none;
-  padding: 0.05em 0.45em 0.1em;
-  border-radius: var(--radius-small);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--step--1);
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .banner {
@@ -2266,34 +2174,6 @@ legend,
 
 /* static pages: methodology, status and the like */
 
-.page-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-s);
-}
-
-.page-nav a {
-  color: var(--ink-soft);
-}
-
-.page-nav a[aria-current="page"] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .page-nav a:hover {
-    color: var(--accent);
-  }
-}
-
-.home-link {
-  display: block;
-  flex: none;
-  color: inherit;
-}
-
 .prose {
   display: flex;
   flex-direction: column;
@@ -3674,103 +3554,99 @@ main:focus {
   color: var(--ink-soft);
 }
 
-/* the header's "More" menu: the ways to browse the record */
+/* The header's drop-down menus (People, Parliaments, Topics): each a details element in the kit's menu. The kit
+   styles a menu's name as it does a link, and gives the name and every link in its list the family's 44px row; the
+   site adds the ▾, the mark on the menu the page is in, and the list as a panel of the page's paper under the name. */
 .nav-more {
   position: relative;
 }
 
+/* the ▾ beside a menu's name is drawn, not a character, whose width would depend on the reader's own fonts: the
+   five names are one line on a 360px or 375px phone with 6px or more to spare */
 .nav-more > summary {
-  cursor: pointer;
-  color: var(--ink-soft);
-  list-style: none;
-}
-
-.nav-more > summary::-webkit-details-marker {
-  display: none;
+  gap: 0.15em;
 }
 
 .nav-more > summary::after {
-  content: "▾" / "";
-  margin-inline-start: 0.25em;
+  content: "";
+  flex: none;
+  inline-size: 0.4em;
+  block-size: 0.3em;
+  margin-block-start: 0.15em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
+@media (forced-colors: active) {
+  .nav-more > summary::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+/* the menu the page is in, marked as the kit marks the current page */
 .nav-more.current > summary {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.nav-more-list a {
-  padding-block: 0.15em; /* each item 24px tall or more with a mouse; touch screens get 32px below */
+  font-weight: 600;
+  text-decoration-thickness: 3px;
 }
 
 .nav-more-list {
   position: absolute;
-  inset-block-start: calc(100% + var(--space-2xs));
+  inset-block-start: 100%;
   inset-inline-end: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  align-items: start;
   min-inline-size: 13rem;
   max-inline-size: calc(100vw - 2rem);
+  /* room for the focus ring of the first and last links */
   padding: var(--space-xs) var(--space-s);
   background: var(--paper);
+  color: var(--ink);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
   text-align: start;
 }
 
+/* on the panel the links are the page's green, not the band's white, and so is the focus ring */
+.wts-nav .nav-more-list a {
+  color: var(--accent);
+}
+
+.wts-masthead .nav-more-list :focus-visible {
+  outline-color: currentColor;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .nav-more > summary:hover {
-    color: var(--accent);
+  .wts-nav .nav-more-list a:hover {
+    color: var(--accent-strong);
+  }
+
+  .wts-nav .nav-more-list a:not([aria-current="page"]):hover {
+    text-decoration-thickness: 2px;
   }
 }
 
-/* on a phone the menu takes its own lines under the name, and an open menu spans the width of the column, so it
-   stays on screen wherever its name sits */
+/* on a phone an open menu spans the width of the column, so it stays on screen wherever its name sits */
 @media (max-width: 40rem) {
-  .masthead-row {
-    padding-block-end: var(--space-2xs);
-  }
-
-  .masthead-actions,
-  .masthead-actions.page-nav,
-  .masthead-actions > .page-nav {
+  .wts-nav {
     position: relative;
-    flex-wrap: wrap;
-    gap: 0 var(--space-s);
-    inline-size: 100%;
   }
 
-  .masthead-actions {
-    font-size: var(--step--1);
-  }
-
-  .masthead-actions .nav-more {
+  .wts-nav .nav-more {
     position: static;
   }
 
-  .masthead-actions .nav-more-list {
+  .wts-nav .nav-more-list {
     inset-inline: 0;
     min-inline-size: 0;
     max-inline-size: none;
   }
 }
 
-/* the header's links and menu names: 24px tall with a mouse, each centred on the line so they sit level */
-.page-nav > a,
-.nav-more > summary {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 1.5rem;
-}
-
-/* on touch screens, menu and footer links get a comfortable tap area (32px tall) */
+/* on touch screens, footer links get a comfortable tap area (32px tall) */
 @media (pointer: coarse) {
-  .page-nav a,
-  .nav-more > summary,
-  .nav-more-list a,
   .footer-nav a {
     display: inline-flex;
     align-items: center;
