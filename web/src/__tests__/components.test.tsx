@@ -140,7 +140,7 @@ describe("answer view", () => {
     };
     const { container } = render(<AnswerView turn={turnOf(flagged)} onCite={vi.fn()} />);
     expect(container.querySelector(".loaded")?.textContent).toBe("admitted");
-    expect(screen.getByText(/1 judgemental word in the briefing's own voice/)).toBeInTheDocument();
+    expect(screen.getByText(/1 judgemental word in the briefing’s own voice/)).toBeInTheDocument();
   });
 });
 
@@ -260,7 +260,7 @@ describe("source drawer", () => {
     expect(screen.getByText("Chief Executive, Passenger Watch")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Rail fares" })).toHaveAttribute("href", "/inquiries/900");
     expect(screen.getByText("faster than wages").tagName).toBe("MARK");
-    expect(screen.getByText(/not the committee's view or Parliament's/)).toBeInTheDocument();
+    expect(screen.getByText(/not the committee’s view or Parliament’s/)).toBeInTheDocument();
   });
 });
 

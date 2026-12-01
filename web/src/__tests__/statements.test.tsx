@@ -118,7 +118,7 @@ describe("sending a statement", () => {
 
   it("the page has the form, with a trap field for spam bots, and the response times", () => {
     const html = readFileSync(resolve(__dirname, "../../named.html"), "utf8");
-    expect(html).toContain("<h1>If you're named</h1>");
+    expect(html).toContain("<h1>If you’re named</h1>");
     expect(html).toContain("We reply within 5 working days, and decide within 20 working days.");
     // the family's three routes, as headings (the charity's family/GLOSSARY.md, "Corrections and the right of reply")
     for (const route of ["<h3 id=\"wrong\">Errors</h3>", "<h3 id=\"unfair\">Unfair descriptions</h3>", "<h3 id=\"own-words\">Statements in your own words</h3>"])
@@ -133,12 +133,21 @@ describe("the report form", () => {
   it("keeps the values the server knows, and takes the routes' short names in ?kind=", () => {
     const html = readFileSync(resolve(__dirname, "../../corrections.html"), "utf8");
     const values = [...html.matchAll(/name="kind" value="(\w+)"/g)].map((m) => m[1]);
-    expect(values).toEqual(["correction", "complaint", "takedown", "general"]);
+    // the family's five choices, in its order (family/GLOSSARY.md, "The Corrections page"); a statement has its own
+    // form, so that choice points there and is never sent
+    expect(values).toEqual(["correction", "complaint", "statement", "takedown", "general"]);
+    for (const label of ["An error", "An unfair description", "A statement in your own words", "Remove a private person’s details", "Something else"])
+      expect(html).toMatch(new RegExp(`name="kind" value="\\w+"( checked)? /> ${label}[:<]`));
+    expect(html).toContain("<legend>What is wrong?</legend>");
+    expect(html).toContain(">Send report</button>");
+    expect(html).toContain("Thank you. We have your report.");
+    expect(html).toContain("<title>Corrections | Where MPs Stand</title>");
+    expect(html).toContain("<h1>Corrections</h1>");
     for (const v of Object.values(KIND_ALIASES)) expect(values).toContain(v);
     expect(KIND_ALIASES.wrong).toBe("correction");
     expect(KIND_ALIASES.unfair).toBe("complaint");
     expect(KIND_ALIASES.takedown).toBe("takedown");
     expect(html).toContain("We reply within 5 working days, and decide within 20 working days.");
-    expect(html).toContain('<a href="/named">If you\'re named on this site</a>');
+    expect(html).toContain('<a href="/named">If you’re named on this site</a>');
   });
 });

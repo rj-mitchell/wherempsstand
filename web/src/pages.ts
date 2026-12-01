@@ -176,6 +176,7 @@ function presetReport(form: HTMLFormElement, search: string) {
   const kind = KIND_ALIASES[asked];
   const radio = kind ? form.querySelector<HTMLInputElement>(`input[name=kind][value="${kind}"]`) : null;
   if (radio) radio.checked = true;
+  showKind(); // also when the browser restores a choice made before the page was reloaded
   const page = params.get("page");
   const address = form.querySelector<HTMLInputElement>("input[name=briefing]");
   if (page && address && !address.value && /^(\/|https:\/\/(www\.)?wherempsstand\.com\/)/.test(page))

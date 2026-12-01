@@ -2,13 +2,14 @@
 
 Where MPs Stand writes short, sourced briefings on what the UK Parliament has said about a subject, grouped by who
 said it, and publishes pages built directly from the parliamentary record for every MP and peer, debate, bill and
-vote since 1997. Every point in a briefing links to the Hansard record it comes from. It is a project of
-[Where They Stand](https://wheretheystand.uk), which is applying to register as a charity in England and Wales.
+vote since 1997. Every point in a briefing links to the Hansard record it comes from. It is a
+[Where They Stand](https://wheretheystand.uk) project. Where They Stand is applying to register as a charity in England
+and Wales.
 
 Live site: [wherempsstand.com](https://wherempsstand.com). Status: beta, open to everyone and in regular use; the
 record is updated twice a day.
 
-Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament, and does not use
+Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament. It does not use
 Parliament's logo or the crowned portcullis.
 
 ## Features
@@ -16,7 +17,7 @@ Parliament's logo or the crowned portcullis.
 A reader asks a question in their own words, such as "What have northern Labour MPs said about HS2?". The site reads
 it into filters (dates, Houses, parties, regions, speakers, roles and seat details), shown as chips the reader can
 change. It then chooses evidence across ministers, the opposition, committee chairs, backbenchers in city, town and
-rural seats, and peers, and an AI model writes a briefing from those sources alone. Each citation and quotation is
+rural seats, and peers, and AI writes a briefing from those sources alone. Each citation and quotation is
 checked word for word against the record, and statements that no source supports are flagged. If nothing relevant
 is found, the site says "No records found." and no briefing is written.
 

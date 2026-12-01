@@ -83,7 +83,7 @@ def test_the_members_page_shows_it_and_a_withdrawn_one_goes(site, monkeypatch):
     # the page's copy for readers without scripts and for search engines (the built page puts it in its root)
     page = person_text(core, None)
     assert "<h2>Since the 2024 election</h2>" in page
-    assert "A summary written by AI from Dan Jarvis's own words in Hansard, with every citation checked." in page
+    assert "A summary written by AI from Dan Jarvis’s own words in Hansard, with every citation checked." in page
     assert f'href="/b/{summary["briefing_id"]}"' in page and "Prepared on " in page
 
     client.app.state.parts.archive.withdraw(summary["briefing_id"], "a test")

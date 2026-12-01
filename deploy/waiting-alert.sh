@@ -60,7 +60,7 @@ except Exception:
   bash "$DIR/deploy/mail.sh" alert "$name: $what" <<EOF
 $name has $what waiting for you.
 
-Waiting now: $reports report$( (( reports == 1 )) || echo s) from readers (corrections, problems with a briefing, and requests from people named), and $statements statement$( (( statements == 1 )) || echo s) under the right of reply. The oldest has waited $oldest working day$( (( oldest == 1 )) || echo s). The sites promise a reply within five working days.
+Waiting now: $reports report$( (( reports == 1 )) || echo s) from readers (corrections, problems with a briefing, and requests from people named), and $statements statement$( (( statements == 1 )) || echo s) under the right of reply. The oldest has waited $oldest working day$( (( oldest == 1 )) || echo s). The sites promise a reply within 5 working days.
 
 To read them, on the server:
   cd $deploy && docker compose run --rm -T app $cli waiting
