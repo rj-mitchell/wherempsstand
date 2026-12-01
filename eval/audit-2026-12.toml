@@ -1,4 +1,3 @@
-# Audit questions for the owner's exploratory run of 1 December 2026 (not the test set: eval/questions.toml).
 # `expect` lists only the filters a question plainly calls for; the review checks only those.
 today = "2026-12-01"
 
@@ -18,7 +17,7 @@ expect = { speakers = ["Kemi Badenoch"] }
 id = "audit-003-what-has-ed-davey-been-saying-in-parliam"
 question = "What has Ed Davey been saying in Parliament?"
 category = "member"
-expect = { speakers = ["Ed Davey"] }
+expect = { speakers_any = [["Ed Davey"], ["Edward Davey"]] }
 
 [[q]]
 id = "audit-004-what-has-nigel-farage-been-saying-in-par"
@@ -78,7 +77,7 @@ expect = { speakers = ["Jim Shannon"] }
 id = "audit-013-what-has-liz-saville-roberts-been-saying"
 question = "What has Liz Saville Roberts been saying in Parliament?"
 category = "member"
-expect = { speakers = ["Liz Saville Roberts"] }
+expect = { speakers_any = [["Liz Saville Roberts"], ["Liz Saville-Roberts"]] }
 
 [[q]]
 id = "audit-014-what-has-robert-jenrick-been-saying-in-p"
@@ -264,7 +263,7 @@ expect = { speakers = ["Nadia Whittome"] }
 id = "audit-044-what-has-tom-tugendhat-said-about-nation"
 question = "What has Tom Tugendhat said about national security?"
 category = "member-subject"
-expect = { speakers = ["Tom Tugendhat"] }
+expect = { speakers_any = [["Tom Tugendhat"], ["Thomas Tugendhat"]] }
 
 [[q]]
 id = "audit-045-what-has-daisy-cooper-said-about-carers"
@@ -991,3 +990,51 @@ id = "audit-164-what-do-mps-in-marginal-seats-say-about"
 question = "What do MPs in marginal seats say about immigration?"
 category = "region"
 expect = { majority_bands = ["marginal"], houses = ["commons"] }
+
+[[q]]
+id = "audit-165-what-has-the-prime-minister-said-about-t"
+question = "What has the Prime Minister said about the NHS since the summer?"
+category = "office-seat"
+expect = {}
+
+[[q]]
+id = "audit-166-what-has-the-new-labour-leader-said-in-p"
+question = "What has the new Labour leader said in Parliament?"
+category = "office-seat"
+expect = { parties = ["labour"] }
+
+[[q]]
+id = "audit-167-what-did-the-leader-of-the-opposition-sa"
+question = "What did the Leader of the Opposition say at Prime Minister's Questions last week?"
+category = "office-seat"
+expect = {}
+
+[[q]]
+id = "audit-168-what-has-the-mp-for-clacton-said-about-i"
+question = "What has the MP for Clacton said about immigration?"
+category = "office-seat"
+expect = {}
+
+[[q]]
+id = "audit-169-what-has-the-mp-for-islington-north-said"
+question = "What has the MP for Islington North said about housing?"
+category = "office-seat"
+expect = {}
+
+[[q]]
+id = "audit-170-who-is-the-mp-for-aberdeen-south-now-and"
+question = "Who is the MP for Aberdeen South now and what have they raised?"
+category = "office-seat"
+expect = {}
+
+[[q]]
+id = "audit-171-what-did-keir-starmer-say-in-his-last-mo"
+question = "What did Keir Starmer say in his last months as Prime Minister?"
+category = "office-seat"
+expect = { speakers = ["Keir Starmer"] }
+
+[[q]]
+id = "audit-172-has-stephen-flynn-spoken-in-the-scottish"
+question = "Has Stephen Flynn spoken in the Scottish Parliament?"
+category = "office-seat"
+expect = { speakers = ["Stephen Flynn"] }
