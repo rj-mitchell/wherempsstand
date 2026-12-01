@@ -362,3 +362,13 @@ The first MP summary written on the server (Dan Jarvis, `zddgky3fks`) had 2 sour
 `cameron-china` in the runs of 30 November (`two-people`: 4). The ranking holds each speaker to `max_per_speaker`
 (2), so that a briefing on a subject is not six speeches by one minister; a question that names its speakers now
 shares the places between them instead (`engine.per_speaker_cap`). Questions about a subject are as before.
+
+## The audit run of December 2026
+
+Once, with the owner's promotional credit: realistic questions of the kinds the test set covers least (a named
+member with or without a subject, two members compared, peers, bills, votes, recent weeks, the devolved
+parliaments, committees, vague and misspelt questions, loaded questions, follow-ups, questions the record cannot
+answer, regions), 164 of them in `eval/audit-2026-12.toml`, put to the real pipeline with every briefing kept, for
+review. Its `expect` lists only what a question plainly asks for, and only that is checked; the file is not the test
+set. Where Countries Stand and Where Councils Stand have their own. `deploy/audit-2026-12.sh` runs all three on the
+server, after the test set again here (for the fix to questions about named members, above), and packs the results.
