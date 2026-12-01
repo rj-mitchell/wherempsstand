@@ -1850,15 +1850,13 @@ legend,
   font-weight: 600;
 }
 
-/* on a phone the two choices sit side by side, without their notes */
+/* on a phone the choices wrap closer together, each with its note */
 @media (width < 30rem) {
   .answer-kind {
     gap: var(--space-2xs) var(--space-s);
   }
 
-  .answer-kind .muted {
-    display: none;
-  }
+  /* the notes stay, (AI) and (no AI): whether AI is used is the point of the choice (the owner, 1 December 2026) */
 }
 
 /* under a briefing the pinned box stays short: the choice sits on one tight line */
