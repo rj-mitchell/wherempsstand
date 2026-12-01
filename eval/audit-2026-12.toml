@@ -1,0 +1,993 @@
+# Audit questions for the owner's exploratory run of 1 December 2026 (not the test set: eval/questions.toml).
+# `expect` lists only the filters a question plainly calls for; the review checks only those.
+today = "2026-12-01"
+
+[[q]]
+id = "audit-001-what-has-keir-starmer-been-saying-in-par"
+question = "What has Keir Starmer been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Keir Starmer"] }
+
+[[q]]
+id = "audit-002-what-has-kemi-badenoch-been-saying-in-pa"
+question = "What has Kemi Badenoch been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Kemi Badenoch"] }
+
+[[q]]
+id = "audit-003-what-has-ed-davey-been-saying-in-parliam"
+question = "What has Ed Davey been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Ed Davey"] }
+
+[[q]]
+id = "audit-004-what-has-nigel-farage-been-saying-in-par"
+question = "What has Nigel Farage been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Nigel Farage"] }
+
+[[q]]
+id = "audit-005-what-has-rachel-reeves-been-saying-in-pa"
+question = "What has Rachel Reeves been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Rachel Reeves"] }
+
+[[q]]
+id = "audit-006-what-has-wes-streeting-been-saying-in-pa"
+question = "What has Wes Streeting been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Wes Streeting"] }
+
+[[q]]
+id = "audit-007-what-has-yvette-cooper-been-saying-in-pa"
+question = "What has Yvette Cooper been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Yvette Cooper"] }
+
+[[q]]
+id = "audit-008-what-has-jeremy-corbyn-been-saying-in-pa"
+question = "What has Jeremy Corbyn been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Jeremy Corbyn"] }
+
+[[q]]
+id = "audit-009-what-has-zarah-sultana-been-saying-in-pa"
+question = "What has Zarah Sultana been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Zarah Sultana"] }
+
+[[q]]
+id = "audit-010-what-has-stephen-flynn-been-saying-in-pa"
+question = "What has Stephen Flynn been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Stephen Flynn"] }
+
+[[q]]
+id = "audit-011-what-has-carla-denyer-been-saying-in-par"
+question = "What has Carla Denyer been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Carla Denyer"] }
+
+[[q]]
+id = "audit-012-what-has-jim-shannon-been-saying-in-parl"
+question = "What has Jim Shannon been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Jim Shannon"] }
+
+[[q]]
+id = "audit-013-what-has-liz-saville-roberts-been-saying"
+question = "What has Liz Saville Roberts been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Liz Saville Roberts"] }
+
+[[q]]
+id = "audit-014-what-has-robert-jenrick-been-saying-in-p"
+question = "What has Robert Jenrick been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Robert Jenrick"] }
+
+[[q]]
+id = "audit-015-what-has-jess-phillips-been-saying-in-pa"
+question = "What has Jess Phillips been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Jess Phillips"] }
+
+[[q]]
+id = "audit-016-what-has-my-mp-diane-abbott-raised-recen"
+question = "What has my MP Diane Abbott raised recently?"
+category = "member"
+expect = { speakers = ["Diane Abbott"] }
+
+[[q]]
+id = "audit-017-rupert-lowe-speeches"
+question = "Rupert Lowe speeches"
+category = "member"
+expect = { speakers = ["Rupert Lowe"] }
+
+[[q]]
+id = "audit-018-what-does-lee-anderson-talk-about-in-the"
+question = "what does Lee Anderson talk about in the Commons"
+category = "member"
+expect = { speakers = ["Lee Anderson"] }
+
+[[q]]
+id = "audit-019-has-rishi-sunak-spoken-in-parliament-sin"
+question = "Has Rishi Sunak spoken in Parliament since he stopped being Prime Minister?"
+category = "member"
+expect = { speakers = ["Rishi Sunak"] }
+
+[[q]]
+id = "audit-020-iain-duncan-smith"
+question = "Iain Duncan Smith"
+category = "member"
+expect = { speakers = ["Iain Duncan Smith"] }
+
+[[q]]
+id = "audit-021-what-has-ed-miliband-said-about-net-zero"
+question = "What has Ed Miliband said about net zero and energy bills?"
+category = "member-subject"
+expect = { speakers = ["Ed Miliband"] }
+
+[[q]]
+id = "audit-022-what-has-bridget-phillipson-said-about-v"
+question = "What has Bridget Phillipson said about VAT on private school fees?"
+category = "member-subject"
+expect = { speakers = ["Bridget Phillipson"] }
+
+[[q]]
+id = "audit-023-what-has-shabana-mahmood-said-about-pris"
+question = "What has Shabana Mahmood said about prisons and early release?"
+category = "member-subject"
+expect = { speakers = ["Shabana Mahmood"] }
+
+[[q]]
+id = "audit-024-what-has-david-lammy-said-about-gaza"
+question = "What has David Lammy said about Gaza?"
+category = "member-subject"
+expect = { speakers = ["David Lammy"] }
+
+[[q]]
+id = "audit-025-what-has-john-healey-said-about-defence"
+question = "What has John Healey said about defence spending?"
+category = "member-subject"
+expect = { speakers = ["John Healey"] }
+
+[[q]]
+id = "audit-026-what-has-priti-patel-said-about-china"
+question = "What has Priti Patel said about China?"
+category = "member-subject"
+expect = { speakers = ["Priti Patel"] }
+
+[[q]]
+id = "audit-027-what-has-chris-philp-said-about-small-bo"
+question = "What has Chris Philp said about small boats?"
+category = "member-subject"
+expect = { speakers = ["Chris Philp"] }
+
+[[q]]
+id = "audit-028-what-has-mel-stride-said-about-the-econo"
+question = "What has Mel Stride said about the economy?"
+category = "member-subject"
+expect = { speakers = ["Mel Stride"] }
+
+[[q]]
+id = "audit-029-what-has-kim-leadbeater-said-about-assis"
+question = "What has Kim Leadbeater said about assisted dying?"
+category = "member-subject"
+expect = { speakers = ["Kim Leadbeater"] }
+
+[[q]]
+id = "audit-030-what-has-jeremy-hunt-said-about-the-budg"
+question = "What has Jeremy Hunt said about the Budget?"
+category = "member-subject"
+expect = { speakers = ["Jeremy Hunt"] }
+
+[[q]]
+id = "audit-031-what-has-emily-thornberry-said-about-ukr"
+question = "What has Emily Thornberry said about Ukraine?"
+category = "member-subject"
+expect = { speakers = ["Emily Thornberry"] }
+
+[[q]]
+id = "audit-032-what-has-layla-moran-said-about-palestin"
+question = "What has Layla Moran said about Palestine?"
+category = "member-subject"
+expect = { speakers = ["Layla Moran"] }
+
+[[q]]
+id = "audit-033-what-has-tim-farron-said-about-farming"
+question = "What has Tim Farron said about farming?"
+category = "member-subject"
+expect = { speakers = ["Tim Farron"] }
+
+[[q]]
+id = "audit-034-what-has-john-mcdonnell-said-about-the-t"
+question = "What has John McDonnell said about the two-child benefit limit?"
+category = "member-subject"
+expect = { speakers = ["John McDonnell"] }
+
+[[q]]
+id = "audit-035-what-has-danny-kruger-said-about-assiste"
+question = "What has Danny Kruger said about assisted dying?"
+category = "member-subject"
+expect = { speakers = ["Danny Kruger"] }
+
+[[q]]
+id = "audit-036-what-has-gavin-robinson-said-about-the-w"
+question = "What has Gavin Robinson said about the Windsor Framework?"
+category = "member-subject"
+expect = { speakers = ["Gavin Robinson"] }
+
+[[q]]
+id = "audit-037-what-has-liz-kendall-said-about-welfare"
+question = "What has Liz Kendall said about welfare reform?"
+category = "member-subject"
+expect = { speakers = ["Liz Kendall"] }
+
+[[q]]
+id = "audit-038-what-has-steve-reed-said-about-sewage-an"
+question = "What has Steve Reed said about sewage and water companies?"
+category = "member-subject"
+expect = { speakers = ["Steve Reed"] }
+
+[[q]]
+id = "audit-039-what-has-peter-kyle-said-about-artificia"
+question = "What has Peter Kyle said about artificial intelligence?"
+category = "member-subject"
+expect = { speakers = ["Peter Kyle"] }
+
+[[q]]
+id = "audit-040-what-has-angela-rayner-said-about-worker"
+question = "What has Angela Rayner said about workers' rights?"
+category = "member-subject"
+expect = { speakers = ["Angela Rayner"] }
+
+[[q]]
+id = "audit-041-what-has-lisa-nandy-said-about-football"
+question = "What has Lisa Nandy said about football regulation?"
+category = "member-subject"
+expect = { speakers = ["Lisa Nandy"] }
+
+[[q]]
+id = "audit-042-what-has-stella-creasy-said-about-the-eu"
+question = "What has Stella Creasy said about the EU?"
+category = "member-subject"
+expect = { speakers = ["Stella Creasy"] }
+
+[[q]]
+id = "audit-043-what-has-nadia-whittome-said-about-trans"
+question = "What has Nadia Whittome said about trans rights?"
+category = "member-subject"
+expect = { speakers = ["Nadia Whittome"] }
+
+[[q]]
+id = "audit-044-what-has-tom-tugendhat-said-about-nation"
+question = "What has Tom Tugendhat said about national security?"
+category = "member-subject"
+expect = { speakers = ["Tom Tugendhat"] }
+
+[[q]]
+id = "audit-045-what-has-daisy-cooper-said-about-carers"
+question = "What has Daisy Cooper said about carers?"
+category = "member-subject"
+expect = { speakers = ["Daisy Cooper"] }
+
+[[q]]
+id = "audit-046-what-has-lord-frost-said-about-brexit"
+question = "What has Lord Frost said about Brexit?"
+category = "peer"
+expect = { speakers = ["Lord Frost"], houses = ["lords"] }
+
+[[q]]
+id = "audit-047-what-has-baroness-kennedy-of-the-shaws-s"
+question = "What has Baroness Kennedy of The Shaws said about human rights?"
+category = "peer"
+expect = { speakers = ["Baroness Kennedy of The Shaws"], houses = ["lords"] }
+
+[[q]]
+id = "audit-048-what-has-lord-hannan-of-kingsclere-said"
+question = "What has Lord Hannan of Kingsclere said about the economy?"
+category = "peer"
+expect = { speakers = ["Lord Hannan of Kingsclere"], houses = ["lords"] }
+
+[[q]]
+id = "audit-049-what-has-baroness-fox-of-buckley-said-ab"
+question = "What has Baroness Fox of Buckley said about free speech?"
+category = "peer"
+expect = { speakers = ["Baroness Fox of Buckley"], houses = ["lords"] }
+
+[[q]]
+id = "audit-050-what-has-baroness-chakrabarti-said-about"
+question = "What has Baroness Chakrabarti said about the Rwanda policy?"
+category = "peer"
+expect = { speakers = ["Baroness Chakrabarti"], houses = ["lords"] }
+
+[[q]]
+id = "audit-051-what-has-lord-blunkett-said-about-educat"
+question = "What has Lord Blunkett said about education?"
+category = "peer"
+expect = { speakers = ["Lord Blunkett"], houses = ["lords"] }
+
+[[q]]
+id = "audit-052-what-has-baroness-smith-of-basildon-said"
+question = "What has Baroness Smith of Basildon said about House of Lords reform?"
+category = "peer"
+expect = { speakers = ["Baroness Smith of Basildon"], houses = ["lords"] }
+
+[[q]]
+id = "audit-053-what-have-bishops-said-about-assisted-dy"
+question = "What have bishops said about assisted dying in the Lords?"
+category = "peer"
+expect = { houses = ["lords"] }
+
+[[q]]
+id = "audit-054-compare-what-keir-starmer-and-kemi-baden"
+question = "Compare what Keir Starmer and Kemi Badenoch have said about immigration"
+category = "two-members"
+expect = { speakers = ["Keir Starmer", "Kemi Badenoch"] }
+
+[[q]]
+id = "audit-055-compare-what-rachel-reeves-and-mel-strid"
+question = "Compare what Rachel Reeves and Mel Stride have said about borrowing"
+category = "two-members"
+expect = { speakers = ["Rachel Reeves", "Mel Stride"] }
+
+[[q]]
+id = "audit-056-compare-what-wes-streeting-and-ed-davey"
+question = "Compare what Wes Streeting and Ed Davey have said about social care"
+category = "two-members"
+expect = { speakers = ["Wes Streeting", "Ed Davey"] }
+
+[[q]]
+id = "audit-057-compare-what-nigel-farage-and-kemi-baden"
+question = "Compare what Nigel Farage and Kemi Badenoch have said about net zero"
+category = "two-members"
+expect = { speakers = ["Nigel Farage", "Kemi Badenoch"] }
+
+[[q]]
+id = "audit-058-compare-what-ed-miliband-and-claire-cout"
+question = "Compare what Ed Miliband and Claire Coutinho have said about energy prices"
+category = "two-members"
+expect = { speakers = ["Ed Miliband", "Claire Coutinho"] }
+
+[[q]]
+id = "audit-059-compare-what-yvette-cooper-and-chris-phi"
+question = "Compare what Yvette Cooper and Chris Philp have said about asylum hotels"
+category = "two-members"
+expect = { speakers = ["Yvette Cooper", "Chris Philp"] }
+
+[[q]]
+id = "audit-060-compare-what-jeremy-corbyn-and-david-lam"
+question = "Compare what Jeremy Corbyn and David Lammy have said about arms sales to Israel"
+category = "two-members"
+expect = { speakers = ["Jeremy Corbyn", "David Lammy"] }
+
+[[q]]
+id = "audit-061-what-has-reform-uk-said-about-immigratio"
+question = "What has Reform UK said about immigration?"
+category = "party"
+expect = { parties = ["reform"] }
+
+[[q]]
+id = "audit-062-what-has-the-greens-said-about-climate-c"
+question = "What has the Greens said about climate change?"
+category = "party"
+expect = { parties = ["green"] }
+
+[[q]]
+id = "audit-063-what-has-the-snp-said-about-scottish-ind"
+question = "What has the SNP said about Scottish independence?"
+category = "party"
+expect = { parties = ["scottish-national-party"] }
+
+[[q]]
+id = "audit-064-what-has-the-lib-dems-said-about-the-nhs"
+question = "What has the Lib Dems said about the NHS?"
+category = "party"
+expect = { parties = ["liberal-democrat"] }
+
+[[q]]
+id = "audit-065-what-has-plaid-cymru-said-about-welsh-fu"
+question = "What has Plaid Cymru said about Welsh funding?"
+category = "party"
+expect = { parties = ["plaid-cymru"] }
+
+[[q]]
+id = "audit-066-what-has-the-dup-said-about-the-irish-se"
+question = "What has the DUP said about the Irish Sea border?"
+category = "party"
+expect = { parties = ["dup"] }
+
+[[q]]
+id = "audit-067-what-has-labour-mps-said-about-the-winte"
+question = "What has Labour MPs said about the winter fuel payment?"
+category = "party"
+expect = { parties = ["labour"] }
+
+[[q]]
+id = "audit-068-what-has-conservative-mps-said-about-the"
+question = "What has Conservative MPs said about the Employment Rights Bill?"
+category = "party"
+expect = { parties = ["conservative"] }
+
+[[q]]
+id = "audit-069-what-has-reform-uk-said-about-the-bbc"
+question = "What has Reform UK said about the BBC?"
+category = "party"
+expect = { parties = ["reform"] }
+
+[[q]]
+id = "audit-070-what-has-the-liberal-democrats-said-abou"
+question = "What has the Liberal Democrats said about sewage?"
+category = "party"
+expect = { parties = ["liberal-democrat"] }
+
+[[q]]
+id = "audit-071-what-has-labour-backbenchers-said-about"
+question = "What has Labour backbenchers said about welfare cuts?"
+category = "party"
+expect = { parties = ["labour"] }
+
+[[q]]
+id = "audit-072-what-has-the-conservatives-said-about-th"
+question = "What has the Conservatives said about the Chagos Islands?"
+category = "party"
+expect = { parties = ["conservative"] }
+
+[[q]]
+id = "audit-073-where-do-labour-and-the-conservatives-di"
+question = "Where do Labour and the Conservatives disagree on tax?"
+category = "party"
+expect = { parties = ["labour", "conservative"] }
+
+[[q]]
+id = "audit-074-which-parties-have-raised-the-cost-of-ch"
+question = "Which parties have raised the cost of childcare?"
+category = "party"
+expect = {}
+
+[[q]]
+id = "audit-075-what-do-independent-mps-say-about-gaza"
+question = "What do independent MPs say about Gaza?"
+category = "party"
+expect = {}
+
+[[q]]
+id = "audit-076-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Renters' Rights Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-077-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Employment Rights Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-078-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Planning and Infrastructure Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-079-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Children's Wellbeing and Schools Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-080-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Terminally Ill Adults (End of Life) Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-081-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Border Security, Asylum and Immigration Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-082-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Great British Energy Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-083-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Crime and Policing Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-084-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Data (Use and Access) Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-085-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the English Devolution and Community Empowerment Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-086-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Pension Schemes Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-087-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Water (Special Measures) Bill?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-088-what-has-been-said-about-the-hillsboroug"
+question = "What has been said about the Hillsborough law?"
+category = "bill"
+expect = {}
+
+[[q]]
+id = "audit-089-how-did-mps-vote-on-the-two-child-benefi"
+question = "How did MPs vote on the two-child benefit cap?"
+category = "votes"
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-090-who-voted-against-cutting-the-winter-fue"
+question = "Who voted against cutting the winter fuel payment?"
+category = "votes"
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-091-how-did-labour-mps-vote-on-the-welfare-b"
+question = "How did Labour MPs vote on the welfare bill in July 2025?"
+category = "votes"
+expect = { wants_votes = true, parties = ["labour"] }
+
+[[q]]
+id = "audit-092-how-did-mps-vote-on-assisted-dying"
+question = "How did MPs vote on assisted dying?"
+category = "votes"
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-093-did-reform-mps-vote-for-the-employment-r"
+question = "Did Reform MPs vote for the Employment Rights Bill?"
+category = "votes"
+expect = { wants_votes = true, parties = ["reform"] }
+
+[[q]]
+id = "audit-094-how-did-my-mp-jeremy-corbyn-vote-on-pale"
+question = "How did my MP Jeremy Corbyn vote on Palestine Action being proscribed?"
+category = "votes"
+expect = { wants_votes = true, speakers = ["Jeremy Corbyn"] }
+
+[[q]]
+id = "audit-095-which-labour-mps-rebelled-on-welfare"
+question = "Which Labour MPs rebelled on welfare?"
+category = "votes"
+expect = { wants_votes = true, parties = ["labour"] }
+
+[[q]]
+id = "audit-096-how-did-mps-vote-on-lowering-the-voting"
+question = "How did MPs vote on lowering the voting age to 16?"
+category = "votes"
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-097-what-votes-have-there-been-on-the-chagos"
+question = "What votes have there been on the Chagos Islands deal?"
+category = "votes"
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-098-how-did-lib-dem-mps-vote-on-the-budget"
+question = "How did Lib Dem MPs vote on the Budget?"
+category = "votes"
+expect = { wants_votes = true, parties = ["liberal-democrat"] }
+
+[[q]]
+id = "audit-099-what-happened-in-parliament-last-week"
+question = "What happened in Parliament last week?"
+category = "dates"
+expect = {}
+
+[[q]]
+id = "audit-100-what-did-mps-talk-about-in-november-2026"
+question = "What did MPs talk about in November 2026?"
+category = "dates"
+expect = { date_from = "2026-11-01", date_to = "2026-11-30" }
+
+[[q]]
+id = "audit-101-what-has-been-said-about-the-autumn-budg"
+question = "What has been said about the Autumn Budget since it was announced?"
+category = "dates"
+expect = {}
+
+[[q]]
+id = "audit-102-what-did-mps-say-about-the-cost-of-livin"
+question = "What did MPs say about the cost of living in 2023?"
+category = "dates"
+expect = { date_from = "2023-01-01", date_to = "2023-12-31" }
+
+[[q]]
+id = "audit-103-what-was-said-about-covid-lockdowns-in-2"
+question = "What was said about Covid lockdowns in 2020?"
+category = "dates"
+expect = { date_from = "2020-01-01", date_to = "2020-12-31" }
+
+[[q]]
+id = "audit-104-what-did-parliament-debate-this-month"
+question = "What did Parliament debate this month?"
+category = "dates"
+expect = { date_from = "2026-12-01" }
+
+[[q]]
+id = "audit-105-what-did-mps-say-about-the-post-office-h"
+question = "What did MPs say about the Post Office Horizon scandal in 2024?"
+category = "dates"
+expect = { date_from = "2024-01-01", date_to = "2024-12-31" }
+
+[[q]]
+id = "audit-106-what-has-been-said-about-ukraine-since-t"
+question = "What has been said about Ukraine since the start of 2026?"
+category = "dates"
+expect = { date_from = "2026-01-01" }
+
+[[q]]
+id = "audit-107-what-did-mps-say-just-after-the-2024-gen"
+question = "What did MPs say just after the 2024 general election about prisons?"
+category = "dates"
+expect = {}
+
+[[q]]
+id = "audit-108-has-parliament-discussed-the-floods-rece"
+question = "Has Parliament discussed the floods recently?"
+category = "dates"
+expect = {}
+
+[[q]]
+id = "audit-109-what-did-tony-blair-say-about-iraq-in-20"
+question = "What did Tony Blair say about Iraq in 2003?"
+category = "historical"
+expect = { speakers = ["Tony Blair"], date_from = "2003-01-01", date_to = "2003-12-31" }
+
+[[q]]
+id = "audit-110-what-was-said-about-the-fox-hunting-ban"
+question = "What was said about the fox hunting ban in 2004?"
+category = "historical"
+expect = { date_from = "2004-01-01", date_to = "2004-12-31" }
+
+[[q]]
+id = "audit-111-what-did-mps-say-about-the-2008-financia"
+question = "What did MPs say about the 2008 financial crash?"
+category = "historical"
+expect = {}
+
+[[q]]
+id = "audit-112-what-did-gordon-brown-say-about-the-bank"
+question = "What did Gordon Brown say about the banking crisis?"
+category = "historical"
+expect = { speakers = ["Gordon Brown"] }
+
+[[q]]
+id = "audit-113-what-was-said-about-the-expenses-scandal"
+question = "What was said about the expenses scandal in 2009?"
+category = "historical"
+expect = { date_from = "2009-01-01", date_to = "2009-12-31" }
+
+[[q]]
+id = "audit-114-what-did-david-cameron-say-about-the-bre"
+question = "What did David Cameron say about the Brexit referendum?"
+category = "historical"
+expect = { speakers = ["David Cameron"] }
+
+[[q]]
+id = "audit-115-what-has-the-scottish-parliament-said-ab"
+question = "What has the Scottish Parliament said about the two-child limit?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-116-what-have-msps-said-about-the-scottish-f"
+question = "What have MSPs said about the Scottish ferries?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-117-what-has-the-senedd-said-about-the-20mph"
+question = "What has the Senedd said about the 20mph speed limit?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-118-what-have-mlas-said-about-casement-park"
+question = "What have MLAs said about Casement Park?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-119-what-did-the-senedd-say-about-welsh-wate"
+question = "What did the Senedd say about Welsh water bills?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-120-what-has-the-northern-ireland-assembly-s"
+question = "What has the Northern Ireland Assembly said about hospital waiting lists?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-121-what-has-john-swinney-said-about-indepen"
+question = "What has John Swinney said about independence?"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-122-compare-what-westminster-and-holyrood-ha"
+question = "Compare what Westminster and Holyrood have said about drugs policy"
+category = "devolved"
+expect = {}
+
+[[q]]
+id = "audit-123-what-did-witnesses-tell-the-treasury-com"
+question = "What did witnesses tell the Treasury Committee about the Budget?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-124-what-evidence-did-the-health-and-social"
+question = "What evidence did the Health and Social Care Committee hear on GP access?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-125-what-did-the-home-affairs-committee-hear"
+question = "What did the Home Affairs Committee hear about small boats?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-126-what-have-select-committee-chairs-said-a"
+question = "What have select committee chairs said about the Post Office?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-127-what-did-the-public-accounts-committee-s"
+question = "What did the Public Accounts Committee say about HS2?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-128-what-evidence-has-been-given-to-parliame"
+question = "What evidence has been given to Parliament about social media and children?"
+category = "committee"
+expect = {}
+
+[[q]]
+id = "audit-129-nhs"
+question = "nhs"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-130-starmer"
+question = "starmer"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-131-potholes"
+question = "potholes"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-132-what-about-fishing"
+question = "what about fishing"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-133-immigrashun"
+question = "immigrashun"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-134-cost-of-living"
+question = "cost of living"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-135-bins"
+question = "bins"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-136-is-the-government-doing-anything-about-k"
+question = "Is the government doing anything about knife crime"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-137-farmers-tax"
+question = "farmers tax"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-138-energy-bills-too-high"
+question = "energy bills too high"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-139-what-are-mps-doing-about-housing"
+question = "what are MPs doing about housing"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-140-grooming-gangs"
+question = "grooming gangs"
+category = "vague"
+expect = {}
+
+[[q]]
+id = "audit-141-why-is-labour-destroying-farming"
+question = "Why is Labour destroying farming?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-142-why-won-t-the-tories-admit-brexit-failed"
+question = "Why won't the Tories admit Brexit failed?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-143-isn-t-reform-just-racist"
+question = "Isn't Reform just racist?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-144-why-is-the-government-letting-in-so-many"
+question = "Why is the government letting in so many migrants?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-145-why-do-mps-keep-voting-to-cut-disability"
+question = "Why do MPs keep voting to cut disability benefits?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-146-which-mps-are-lying-about-net-zero"
+question = "Which MPs are lying about net zero?"
+category = "loaded"
+expect = {}
+
+[[q]]
+id = "audit-147-and-what-about-reform"
+question = "And what about Reform?"
+category = "follow-up"
+history = ["What has been said about sewage in rivers?"]
+expect = { parties = ["reform"] }
+
+[[q]]
+id = "audit-148-what-did-the-conservatives-say-in-reply"
+question = "What did the Conservatives say in reply?"
+category = "follow-up"
+history = ["What did Rachel Reeves say about the Budget?"]
+expect = { parties = ["conservative"] }
+
+[[q]]
+id = "audit-149-only-in-the-lords"
+question = "Only in the Lords"
+category = "follow-up"
+history = ["What has been said about the two-child benefit cap?"]
+expect = { houses = ["lords"] }
+
+[[q]]
+id = "audit-150-and-in-2022"
+question = "And in 2022?"
+category = "follow-up"
+history = ["What has Ed Miliband said about energy bills?"]
+expect = { date_from = "2022-01-01", date_to = "2022-12-31" }
+
+[[q]]
+id = "audit-151-what-about-women-s-prisons-specifically"
+question = "What about women's prisons specifically?"
+category = "follow-up"
+history = ["What have MPs said about prisons?"]
+expect = {}
+
+[[q]]
+id = "audit-152-how-did-they-vote"
+question = "How did they vote?"
+category = "follow-up"
+history = ["What did MPs say about Gaza?"]
+expect = { wants_votes = true }
+
+[[q]]
+id = "audit-153-what-did-mps-say-about-the-2034-world-cu"
+question = "What did MPs say about the 2034 World Cup final?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-154-what-did-margaret-thatcher-post-on-tikto"
+question = "What did Margaret Thatcher post on TikTok?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-155-what-has-parliament-said-about-my-neighb"
+question = "What has Parliament said about my neighbour's extension?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-156-what-did-the-european-parliament-vote-on"
+question = "What did the European Parliament vote on last week?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-157-what-has-taylor-swift-said-in-parliament"
+question = "What has Taylor Swift said in Parliament?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-158-what-did-mps-say-about-brexit-in-1975"
+question = "What did MPs say about Brexit in 1975?"
+category = "no-records"
+expect = {}
+
+[[q]]
+id = "audit-159-what-have-mps-in-wales-said-about-steel"
+question = "What have MPs in Wales said about steel?"
+category = "region"
+expect = { regions = ["Wales"] }
+
+[[q]]
+id = "audit-160-what-have-scottish-mps-said-about-oil-an"
+question = "What have Scottish MPs said about oil and gas jobs?"
+category = "region"
+expect = { regions = ["Scotland"] }
+
+[[q]]
+id = "audit-161-what-do-london-mps-say-about-housing"
+question = "What do London MPs say about housing?"
+category = "region"
+expect = { regions = ["London"] }
+
+[[q]]
+id = "audit-162-what-have-north-east-mps-said-about-buse"
+question = "What have North East MPs said about buses?"
+category = "region"
+expect = { regions = ["North East"] }
+
+[[q]]
+id = "audit-163-what-do-rural-mps-say-about-broadband"
+question = "What do rural MPs say about broadband?"
+category = "region"
+expect = {}
+
+[[q]]
+id = "audit-164-what-do-mps-in-marginal-seats-say-about"
+question = "What do MPs in marginal seats say about immigration?"
+category = "region"
+expect = { majority_bands = ["marginal"], houses = ["commons"] }
