@@ -368,7 +368,7 @@ shares the places between them instead (`engine.per_speaker_cap`). Questions abo
 Once, with the owner's promotional credit: realistic questions of the kinds the test set covers least (a named
 member with or without a subject, two members compared, peers, bills, votes, recent weeks, the devolved
 parliaments, committees, vague and misspelt questions, loaded questions, follow-ups, questions the record cannot
-answer, regions), 164 of them in `eval/audit-2026-12.toml`, put to the real pipeline with every briefing kept, for
+answer, regions, and offices and seats rather than names: the Prime Minister and the Labour leader changed in July 2026, and Keir Starmer and Stephen Flynn have left the Commons), 172 of them in `eval/audit-2026-12.toml`, put to the real pipeline with every briefing kept, for
 review. Its `expect` lists only what a question plainly asks for, and only that is checked; the file is not the test
 set. Where Countries Stand and Where Councils Stand have their own. `deploy/audit-2026-12.sh` runs all three on the
 server, after the test set again here (for the fix to questions about named members, above), and packs the results.
