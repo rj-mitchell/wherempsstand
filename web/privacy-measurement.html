@@ -7,7 +7,7 @@
   <head>
     <!--#include head-->
     <title>Privacy | Where MPs Stand</title>
-    <meta name="description" content="What Where MPs Stand stores, why, for how long, and your rights. Nothing is measured unless you agree, and there are no accounts." />
+    <meta name="description" content="What Where MPs Stand stores, why, for how long, and your rights. Nothing is measured unless you agree, and you need no account." />
     <link rel="canonical" href="https://wherempsstand.com/privacy" />
   </head>
   <body class="wts-base wts-headings wts-cloth--mps">
@@ -16,10 +16,10 @@
       <main id="main" tabindex="-1" class="wts-wrap prose">
         <h1>Privacy</h1>
         <p class="intro-text wts-lede">
-          Where MPs Stand sets no cookies and measures nothing unless you agree, never shows advertising, and needs no
-          account. This notice explains the little it does store, and why.
+          Where MPs Stand sets no cookies for readers and measures nothing unless you agree, never shows advertising,
+          and needs no account. This notice explains the little it does store, and why.
         </p>
-        <p class="muted small">Last updated 22 November 2026 (draft, for when measurement is turned on).</p>
+        <p class="muted small">Last updated 2 December 2026 (draft, for when measurement is turned on).</p>
 
         <h2>Data controller</h2>
         <p>
@@ -48,7 +48,8 @@
           <dt>A daily visitor code in place of your IP address</dt>
           <dd>
             To apply the daily limit on new briefings, show the occasional reminder about donations, prevent abuse and
-            count visitors, your IP address is turned into a scrambled code. If you go through to the donation page
+            count visitors, your IP address is turned into a scrambled code. The same code limits how often the
+            public search API (see <a href="/developers">Data and API</a>) can be used. If you go through to the donation page
             from a reminder, that code is noted so you are not reminded again that day. The secret used to make the code changes every day and the old one is deleted, so a
             code cannot be linked to the next day’s or turned back into an address. Your IP address itself is not
             stored. The code is kept with what each of your briefings cost for that day only; after the day, that
@@ -57,8 +58,9 @@
 
           <dt>Postcodes</dt>
           <dd>
-            If you look up your MP by postcode, the postcode is sent to Parliament’s constituency look-up to find your
-            seat. The answer is kept in the server’s memory for up to a day, so the same postcode can be answered
+            If you look up your MP by postcode, the site’s server sends the postcode to Parliament’s constituency
+            look-up to find your seat; your browser does not, so Parliament sees the postcode but not your IP address.
+            The answer is kept in the server’s memory for up to a day, so the same postcode can be answered
             again quickly; it is never written down or linked to you.
           </dd>
 
@@ -70,7 +72,8 @@
 
           <dt>Feedback and reports</dt>
           <dd>
-            If you answer “Was this briefing useful?”, the answer is saved with the question. If you report a
+            If you answer “Was this briefing useful?”, the answer is saved with the question, the time and that day’s
+            visitor code, and kept with no time limit. If you report a
             problem, your message is saved, with your email address if you choose to give one. The email address is
             used only to reply to you and is deleted when the report is dealt with. A short public note may be added
             to the <a href="/corrections">corrections page</a>; it never includes your name or email address.
@@ -84,14 +87,17 @@
             to confirm who they are, and to let them update or withdraw it, is never shown; it is kept while the
             statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed.
             Statements are never sent to Anthropic or used to write briefings. Backups of the site’s database are
-            kept for up to two months, so a deleted address can remain in a backup until then.
+            kept for up to two months, so a deleted address can remain in a backup until then. A copy of each nightly
+            backup is kept off site by Backblaze, in Amsterdam, for up to two months.
           </dd>
 
           <dt>Accounts</dt>
           <dd>
             You need no account to read the site or ask a question. Accounts are only for the people who run it (and
-            for an invite-only mode, which is off). An account holds an email address, a scrambled form of its
-            password and its sign-in sessions. What each question asked from an account costs is noted with the
+            for an invite-only mode, which is off), and only the owner can create one. An account holds an email
+            address, a scrambled form of its password and its sign-in sessions. Signing in sets one cookie,
+            <code>hgpt_session</code>, which keeps you signed in for 14 days; it is set only for people the owner has
+            given an account. What each question asked from an account costs is noted with the
             account for that day only, for the daily limits. After the day, the site keeps, for each account, one
             line a calendar month: how many questions it asked, what they cost to the cent, and how many visitor
             codes it was seen with. Nothing it keeps then says which account, or which visitor, a briefing came
@@ -127,7 +133,8 @@
           in a link to the home page with a question filled in) is never sent to Google.
         </p>
         <p>
-          Google receives this information as an independent controller, for its own purposes, under the
+          Google LLC, in the United States, receives this information as an independent controller, for its own
+          purposes, under the
           <a href="https://business.safety.google/adscontrollerterms/">Google Ads Controller-Controller Data Protection
           Terms</a>. How it uses it is set out in <a href="https://policies.google.com/privacy">Google’s privacy
           policy</a> and on its <a href="https://business.safety.google/privacy/">Business Data Responsibility</a>
@@ -143,7 +150,8 @@
         <p>
           To change your mind, use “Measurement choices” at the foot of any page. Choosing “Reject” after accepting
           deletes Google’s cookies on this site and reloads the page with nothing from Google. Clearing this site’s data
-          in your browser also removes them, and your choice.
+          in your browser also removes them, and your choice. Withdrawing your consent does not affect measurement made
+          before you withdrew it.
         </p>
         <p>
           No ads are ever shown on this site or on the charity’s other sites, and nothing on them is personalised. The
@@ -154,10 +162,28 @@
         <p>
           Briefings describe MPs and peers using public information about their parliamentary role: party,
           constituency, offices held, and, when a question asks about it, gender as recorded by Parliament and age on
-          the date they spoke, calculated from the date of birth published on Wikidata. This is processed in the
-          public interest of reporting on Parliament. A member who believes their information is wrong can ask for it
+          the date they spoke, calculated from the date of birth published on Wikidata. A member who believes their information is wrong can ask for it
           to be corrected, using the contact details above.
         </p>
+
+        <h2 id="sources">Where the information comes from</h2>
+        <ul>
+          <li>
+            Parliament’s own data: Hansard, its services for members, committees and early day motions, the Lords’
+            register of interests, and the House of Commons Library’s election results.
+          </li>
+          <li>
+            TheyWorkForYou and ParlParse (mySociety): debates, votes, members and their offices, the Commons’ register
+            of interests, and the official reports and registers of interests of the Scottish Parliament, the Senedd
+            and the Northern Ireland Assembly; and mySociety’s lists of all-party and cross-party groups.
+          </li>
+          <li>Public Whip: Commons votes from 1997 to 2001.</li>
+          <li>The Electoral Commission’s register of donations.</li>
+          <li>Companies House’s register of company officers.</li>
+          <li>The Independent Parliamentary Standards Authority (IPSA): payments by MPs’ offices for groups’ research services.</li>
+          <li>Wikidata, and Wikipedia where Wikidata has none: members’ dates of birth.</li>
+          <li>Party groups’ own published lists, and the letters and statements their members signed.</li>
+        </ul>
 
         <h2>Party groups and caucuses</h2>
         <p>
@@ -171,8 +197,8 @@
           offices paying for some groups’ research services, labelled as payments and never as membership. They are
           used for research and reporting in the public interest on how Parliament works and how public money is
           spent, under the exemption for research and journalism in data protection law. A member who thinks a
-          connection is wrong can ask for it to be corrected or removed, using the contact details above. The charity’s
-          privacy notice sets out the basis in full.
+          connection is wrong can ask for it to be corrected or removed, using the contact details above. The legal
+          basis is under <a href="#legal-basis">Legal basis and how long it is kept</a>.
         </p>
 
         <h2>Other organisations involved</h2>
@@ -186,20 +212,34 @@
             Cloudflare carries visits to wherempsstand.com to the server, to shield the site from
             floods of automated requests. It sees each request as it passes, including your IP address, possibly
             outside the UK, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.
-            Its analytics and visitor tracking are turned off for this site. If Cloudflare ever has to check that a
-            visitor is not an automated program (during an attack, say), it may set a short-lived security cookie of
-            its own for that purpose only.
+            Its analytics and visitor tracking are turned off for this site. If it has to check that a visitor isn’t
+            an automated program, it may set a short-lived security cookie for that purpose only.
           </li>
           <li>
             Google, only if you agree to measurement: it is told when you take one of the actions above, as an
             independent controller (see <a href="#measurement">Measuring visits for Google’s advertising grant</a>).
           </li>
-          <li>The hosting provider runs the server, in the UK, and has no access to the site’s data beyond keeping it running.</li>
+          <li>
+            The site runs on a virtual server rented from Hostkey, in a London data centre. Hostkey has no access to
+            the site’s data beyond keeping the server running.
+          </li>
+          <li>
+            Email sent to <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a> passes through
+            Cloudflare’s email routing to the charity’s email account at Google (Gmail).
+          </li>
+          <li>
+            Parliament’s constituency look-up is asked by the site’s server when you look up your MP by postcode, so
+            Parliament sees the postcode but not your IP address.
+          </li>
           <li>
             Donations, if you make one, go through Where They Stand’s
             <a href="https://wheretheystand.uk/donate">Donate page</a> to Ko-fi until the charity has a bank account,
-            and are taken by Ko-fi under its own privacy policy. The founder receives your name, any message you choose
-            to leave and the amount, but never your card details.
+            and are taken by Ko-fi (Ko-fi Labs Limited, in the UK) under its own privacy policy. Ko-fi shares your
+            name, your email address (which is never published), any message you leave and the amount with us. The
+            payment service, PayPal or Stripe, may also show us your name and email address and, for a card, its
+            type, last four digits and part of the billing address, but never the full card number. Donation records
+            are kept for six years after the end of the financial year, as charity accounting rules require (the
+            legal basis is our legal obligation).
           </li>
         </ul>
         <p>
@@ -207,16 +247,44 @@
           scripts, fonts or trackers; if you do, it loads the Google tag and nothing else.
         </p>
 
-        <h2>Legal basis and how long it is kept</h2>
+        <h2>Outside the UK</h2>
+        <p>
+          Cloudflare and Anthropic are based in the United States, so information they handle for us may be processed
+          there. Cloudflare is certified under the UK Extension to the EU–US Data Privacy Framework, and its
+          <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">data processing addendum</a> adds the EU
+          standard contractual clauses with the UK Addendum. Anthropic’s
+          <a href="https://www.anthropic.com/legal/data-processing-addendum">data processing addendum</a> uses the EU
+          standard contractual clauses with the UK Addendum. The off-site copies of our backups are kept by Backblaze
+          in the EU (Amsterdam), which UK law treats as giving adequate protection. If you agree to measurement, what
+          the Google tag sends goes to Google LLC in the United States. Email we receive is kept by Google under its
+          own terms, possibly in the United States. Google is certified under the UK Extension to the EU–US Data
+          Privacy Framework. You can ask us for a copy of these safeguards.
+        </p>
+
+        <h2 id="legal-basis">Legal basis and how long it is kept</h2>
         <p>
           Information is processed on the basis of legitimate interests: running a free public service, keeping its
           costs within budget, preventing abuse, and correcting errors. Measurement for Google’s advertising grant is
           on the basis of your consent, and only once you have given it. Saved briefings are kept while the site runs,
-          unless withdrawn. Visitor codes cannot be traced to anyone after the day they are made. What an account’s
+          unless withdrawn. Visitor codes cannot be traced to anyone after the day they are made. Answers to “Was
+          this briefing useful?” are kept with no time limit. What an account’s
           questions cost is kept as one line a calendar month. Report contact
           details are deleted when the report is closed, and the email address given with a statement three months
-          after the statement is withdrawn, declined or removed. Server error logs are kept briefly, and requests are not
-          logged.
+          after the statement is withdrawn, declined or removed. Server error logs have a fixed size: at most three
+          files of 10 MB for each of the site’s programs, and 500 MB for the system log of the whole server, so old
+          entries are overwritten as new ones come in. The site keeps no log of visits: requests are not logged.
+        </p>
+        <p>
+          What the site shows about members and others named in public records comes from public records (see
+          <a href="#sources">Where the information comes from</a>), and we publish it on the basis of legitimate
+          interests: the public interest in seeing what Parliament’s members say and do, and who funds politics. Some
+          of it reveals political opinions, which the law treats as a special category. For what members made public
+          themselves (their speeches, votes, party, the groups they joined and the interests they declared), the
+          condition is that they made it public themselves (UK GDPR Article 9(2)(e)). Other people named in records
+          the law requires to be published, such as donors in the Electoral Commission’s register, did not publish
+          them themselves; we show them for the public interest in reporting on Parliament and political funding,
+          under the exemption for journalism and research (Data Protection Act 2018, Schedule 2, paragraph 26), and
+          leave out their addresses.
         </p>
 
         <h2 id="records">People named in public records</h2>
@@ -227,22 +295,36 @@
           names donors (including private individuals) as the law requires, and Companies House records of members’
           company roles. These are shown as published, for the
           public interest in seeing how Parliament works and who funds politics. Donors’ and members’ addresses and
-          postcodes are left out. If you are named and think something is wrong or should not be shown, use
-          <a href="/corrections#report">report a problem</a>; the official record itself can only be corrected by the body that
-          publishes it.
+          postcodes are left out. Companies House does not say which company officers are members, so the site
+          matches them automatically: an officer’s record is taken as a member’s only when the surname, a first or
+          middle name, and the month and year of birth all agree. A wrong match can be reported with
+          <a href="/corrections#report">report a problem</a> and removed. If you are named and think something is
+          wrong or should not be shown, see <a href="/named">If you’re named on this site</a>, or use
+          <a href="/corrections#report">report a problem</a>; the official record itself can only be corrected by the
+          body that publishes it.
         </p>
 
         <h2>Your rights</h2>
         <p>
-          Under UK data protection law you can ask for a copy of information held about you, and ask for it to be
-          corrected or deleted, or object to its use, and you can withdraw your consent to measurement at any time, from
-          “Measurement choices” at the foot of any page. Because the site does not know who you are, it may need your
-          help to find it, such as the address of a briefing or the date you sent a report. Email
+          Under UK data protection law you can ask for a copy of information held about you, ask for it to be
+          corrected or deleted, or ask us to restrict how it is used. You can withdraw your consent to measurement at
+          any time, as above, from “Measurement choices” at the foot of any page; this does not affect measurement
+          made before you withdrew it. Because the site does not know who you are, it may need your help to find it,
+          such as the address of a briefing or the date you sent a report. Email
           <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>.
         </p>
         <p>
-          If you are unhappy with the answer, you can complain to the
-          <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>.
+          You also have the right to object to our using information about you on the basis of legitimate interests
+          (see <a href="#legal-basis">Legal basis</a>). Tell us, and we will stop unless our reasons for carrying on
+          outweigh your interests, rights and freedoms.
+        </p>
+
+        <h2>Complaints</h2>
+        <p>
+          If you’re unhappy with how we have handled information about you, please tell us first at
+          <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>. We acknowledge every complaint within
+          30 days, keep you told of progress and tell you the outcome. You can also complain to the
+          <a href="https://ico.org.uk/make-a-complaint/">Information Commission (the ICO)</a>.
         </p>
       </main>
       <!--#include footer-->

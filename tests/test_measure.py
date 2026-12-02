@@ -33,7 +33,9 @@ from .test_api import make_app
 WEB = REPO_ROOT / "web"
 TAG = "AW-123456789"
 KIT_CSP = json.loads((WEB / "public" / "family" / "measure-csp.json").read_text())
-GOOGLE = re.compile(r"google|doubleclick", re.I)
+# what of Google only the measurement notice has: the tag, its cookies and its terms (today's notice names Google only
+# as the home of the charity's email, docs/DECISIONS.md, 57)
+GOOGLE = re.compile(r"googletagmanager|doubleclick|_gcl_|Google tag|Ad Grants|business\.safety\.google", re.I)
 PAGES = ["/", "/about", "/methodology", "/corrections", "/named", "/privacy", "/accessibility", "/terms",
          "/no-such-page"]
 
@@ -51,7 +53,7 @@ def built(html: str) -> str:
 def finished(html: str) -> str:
     """The measurement notice as the owner finishes it before turning measurement on."""
     return html.replace("NNNNNNN", "1234567").replace(
-        "Last updated 22 November 2026 (draft, for when measurement is turned on).", "Last updated 1 March 2027.")
+        "Last updated 2 December 2026 (draft, for when measurement is turned on).", "Last updated 1 March 2027.")
 
 
 @pytest.fixture
@@ -109,7 +111,7 @@ def test_off_every_page_is_the_built_file_byte_for_byte_and_no_policy_is_sent(si
         assert "content-security-policy" not in r.headers, path
         assert not re.search(r"measure\.js|data-wts-measure-open|Measurement choices", r.text), path
     privacy = client.get("/privacy").text
-    assert "This site uses no cookies, advertising or tracking, and needs no account." in privacy
+    assert "This site sets no cookies for readers, uses no advertising or tracking, and needs no account." in " ".join(privacy.split())
     assert 'id="measurement"' not in privacy and not GOOGLE.search(privacy)
     # the measurement notice is never at an address of its own
     for path in ("/privacy-measurement", "/privacy-measurement.html"):
@@ -162,7 +164,10 @@ def test_on_the_privacy_notice_is_the_measurement_version(site, dist):
                   "Nothing is loaded from Google until you choose",
                   "only the path is sent, never anything after a “?” or a “#”, so a question in a page’s address", "No ads are ever shown",
                   "nothing on them is personalised", "registered in England and Wales (charity number 1234567)",
-                  "Last updated 1 March 2027.", '<link rel="canonical" href="https://wherempsstand.com/privacy" />'):
+                  "Last updated 1 March 2027.", '<link rel="canonical" href="https://wherempsstand.com/privacy" />',
+                  "Google LLC, in the United States", "“_gcl_”", "local storage, not in a cookie",
+                  "this does not affect measurement\n          made before you withdrew it",
+                  "Google is certified under the UK Extension"):
         assert words in html, words
     # and still never at an address of its own
     assert client.get("/privacy-measurement").status_code == 404
