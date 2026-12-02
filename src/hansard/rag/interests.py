@@ -27,9 +27,9 @@ from hansard.people import person_number
 
 log = logging.getLogger(__name__)
 
-COMMONS_REGISTER = "Register of Members' Financial Interests"
-LORDS_REGISTER = "Register of Lords' Interests"
-DONATIONS_REGISTER = "Electoral Commission's register of donations"
+COMMONS_REGISTER = "Register of Members’ Financial Interests"
+LORDS_REGISTER = "Register of Lords’ Interests"
+DONATIONS_REGISTER = "Electoral Commission’s register of donations"
 
 # one-off entries (dated by when they were registered): relevant for a year, as the House's own rule on declaring has it
 _ONE_OFF_COMMONS = re.compile(r"^(1\.1|2|3|4|5)\b")

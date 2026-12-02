@@ -55,3 +55,12 @@ def shorten(text: str, limit: int) -> str:
         cut = cut.rsplit(" ", 1)[0]
     cut = cut.rstrip(" ,;:—–-")
     return cut + "…"
+
+
+def curly(text: str) -> str:
+    """A label made from the record, with the curly apostrophes and quotation marks of the site's page text:
+    "Speaker's Committee" -> "Speaker’s Committee", "Members' Interests" -> "Members’ Interests", a "quoted" word ->
+    a “quoted” word. Only for labels: quoted record text keeps its marks, to match the source word for word."""
+    text = re.sub(r"(?<=\w)'(?=\w)", "’", text)
+    text = re.sub(r"(?<=s)'(?=[\s,.;:)]|$)", "’", text)
+    return re.sub(r'"([^"]*)"', r"“\1”", text)

@@ -69,7 +69,7 @@ def test_a_statement_is_stored_as_pending_and_not_shown(site):
     ({"text": " ".join(["word"] * (MAX_WORDS + 1))}, "up to 150 words"),
     ({"text": "Too short."}, "a sentence or more"),
     ({"item": "https://example.org/b/abcdefghjk"}, "address of the page"),
-    ({"item": "/about"}, "isn't a page a statement can sit beside"),
+    ({"item": "/about"}, "isn’t a page a statement can sit beside"),
     ({"link": "javascript:alert(1)"}, "full web address"),
     ({"email": "not an email"}, "email address"),
     ({"role": " x "}, "their role"),
@@ -87,7 +87,7 @@ def test_a_statement_is_only_accepted_beside_an_item_that_exists(site):
     gone = client.post("/api/statements", json=statement(item="/b/abcdefghjk"))  # a well-formed address, no briefing
     assert gone.status_code == 400 and "There is no briefing at that address" in gone.json()["detail"]
     nobody = client.post("/api/statements", json=statement(item="https://wherempsstand.com/people/99999999/no-one"))
-    assert nobody.status_code == 400 and "There is no member's page at that address" in nobody.json()["detail"]
+    assert nobody.status_code == 400 and "There is no member’s page at that address" in nobody.json()["detail"]
     assert list_statements(client) == []
     assert client.post("/api/statements", json=statement(item=f"/b/{bid}")).status_code == 200
     assert client.post("/api/statements", json=statement(item=f"/people/{BENN}")).status_code == 200

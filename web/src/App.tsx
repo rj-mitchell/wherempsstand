@@ -540,7 +540,6 @@ export default function App() {
       />
     </>
   );
-  const front = turns.length === 0 && window.location.pathname === "/";
   const drawerTurn = drawer ? turns.find((t) => t.id === drawer.turn) : undefined;
   const drawerSource = drawerTurn?.sources.find((s) => s.n === drawer?.h.source) ?? null;
 
@@ -604,7 +603,7 @@ export default function App() {
                   setSettings({ ...settings, mode: "comprehensive" });
                 }}
               />
-              Chronological briefing <span className="wts-ask__note">(AI, longer)</span>
+              Detailed briefing <span className="wts-ask__note">(AI, longer)</span>
             </label>
             <label className="wts-choice">
               <input type="radio" name="kind" checked={sourcesOnly} onChange={() => setSourcesOnly(true)} />
@@ -650,22 +649,21 @@ export default function App() {
       <header className="masthead">
         <div className="masthead-band wts-masthead">
           <div className="masthead-row wts-wrap wts-masthead__inner">
-            {/* the name comes first, so Tab reaches the home link before the menu */}
+            {/* the name comes first, so Tab reaches the home link before the menu. The mark and the name both link
+                home, as on every family site; the name is the link a keyboard and a screen reader meet (decision 56) */}
             <div className="title-block wts-masthead__brand">
-              {front ? (
-                <span className="wts-masthead__mark">
-                  <Mark />
-                </span>
-              ) : (
-                <a href="/" className="home-link wts-masthead__mark" aria-label={`${BRAND.name}: home`}>
-                  <Mark />
-                </a>
-              )}
+              <a href="/" className="home-link wts-masthead__mark" tabIndex={-1} aria-hidden="true">
+                <Mark />
+              </a>
               {/* a topic page's own title is its main heading; elsewhere the site's name is */}
               {TOPIC.test(window.location.pathname) ? (
-                <p className="wordmark wts-masthead__name">{BRAND.name}</p>
+                <a href="/" className="wordmark wts-masthead__name">
+                  {BRAND.name}
+                </a>
               ) : (
-                <h1 className="wordmark wts-masthead__name">{BRAND.name}</h1>
+                <h1 className="wordmark wts-masthead__name">
+                  <a href="/">{BRAND.name}</a>
+                </h1>
               )}
               <FamilyEndorsement />
             </div>

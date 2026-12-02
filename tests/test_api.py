@@ -394,11 +394,11 @@ def _app_with_dist(indexed_settings, tmp_path, monkeypatch=None):
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text(
-        '<!doctype html><html><head><title>Where MPs Stand</title>'
+        '<!doctype html><html><head><title>Where MPs Stand: what MPs and peers have said and done in Parliament</title>'
         '<meta property="og:site_name" content="Where MPs Stand">'
         '<meta property="og:locale" content="en_GB">'
         '<meta name="twitter:card" content="summary_large_image">'
-        '<meta property="og:title" content="Where MPs Stand" />'
+        '<meta property="og:title" content="Where MPs Stand: what MPs and peers have said and done in Parliament" />'
         '<meta property="og:image" content="https://wherempsstand.com/family/card.png">'
         '<link rel="canonical" href="https://wherempsstand.com/" /></head><body>app</body></html>')
     s = dataclasses.replace(indexed_settings, raw={

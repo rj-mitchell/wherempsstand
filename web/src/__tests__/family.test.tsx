@@ -109,6 +109,34 @@ describe("the Where They Stand family binding", () => {
     expect(about).not.toMatch(/Donations policy|donations from readers|£500/);
   });
 
+  it("follows the owner's decisions of 2 December 2026 in the glossary (decision 56)", () => {
+    // the home page's title: the name, a colon and what the site does
+    expect(read("index.html")).toContain("<title>Where MPs Stand: what MPs and peers have said and done in Parliament</title>");
+    // the Terms' liability sentence, the same on every site
+    expect(read("terms.html").replace(/\s+/g, " ")).toContain(
+      "To the extent the law allows, Where They Stand is not liable for any loss arising from use of, or reliance on, the site or its briefings.",
+    );
+    // Methodology's section on staying fair to every party is "Impartiality", and its old address still lands there
+    const method = read("methodology.html");
+    expect(method).toContain('<span id="neutrality"></span>\n        <h2 id="impartiality">Impartiality</h2>');
+    expect(method).not.toMatch(/Neutrality|href="#neutrality"/);
+    // the press page is "Press", as its link, title and heading
+    expect(read("press.html")).toContain("<title>Press | Where MPs Stand</title>");
+    expect(read("press.html")).toContain("<h1>Press</h1>");
+    expect(read("about.html")).toContain('<a href="/press">Press</a>');
+    // the kinds of briefing beside the question box
+    const app = read("src/App.tsx");
+    expect(app).toContain("Detailed briefing <span");
+    expect(app).not.toContain("Chronological");
+    // the mark links home as the name does; only the name is met by Tab and screen readers
+    const header = read("partials/header.html");
+    expect(header).toContain('<a href="/" class="home-link wts-masthead__mark" tabindex="-1" aria-hidden="true">');
+    expect(header).toContain('<a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>');
+    expect(app).toContain('<a href="/" className="home-link wts-masthead__mark" tabIndex={-1} aria-hidden="true">');
+    // About opens with one paragraph saying what the site is, before its first heading after the title
+    expect(read("about.html")).toMatch(/<h1>About<\/h1>\s*<p class="intro-text wts-lede">/);
+  });
+
   it("browsers that ask for the icons at the root get the kit's", () => {
     for (const f of ["favicon.ico", "apple-touch-icon.png"]) {
       expect(readFileSync(join(web, "public", f)).equals(readFileSync(join(web, "public/family", f))), f).toBe(true);

@@ -80,7 +80,7 @@ def test_check_keeps_only_real_matches():
     assert [(f["source"], f["name"], [i["summary"] for i in f["items"]]) for f in flags] == [
         (1, "Member 1", ["Betting & Gaming Council - £1,920.00"]),
         (3, "Member 3", ["Non-executive Director, Ofcom"])]
-    assert flags[0]["link"] == "/people/1#h-interests" and flags[1]["register"] == "Register of Lords' Interests"
+    assert flags[0]["link"] == "/people/1#h-interests" and flags[1]["register"] == "Register of Lords’ Interests"
 
 
 def test_an_answer_with_nothing_in_it_means_no_matches_and_is_still_counted_for_what_it_cost():

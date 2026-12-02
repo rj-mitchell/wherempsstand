@@ -43,8 +43,8 @@ log = logging.getLogger(__name__)
 GROUPS_FILE = STATIC_DIR / "groups" / "groups.json"
 END = date(9999, 12, 31)
 KINDS = ("members", "signatories", "ipsa", "declared")
-KIND_LABEL = {"members": "listed by the group", "signatories": "signed the group's letter or statement",
-              "ipsa": "paid for the group's research service (IPSA records)", "declared": "said so in Parliament"}
+KIND_LABEL = {"members": "listed by the group", "signatories": "signed the group’s letter or statement",
+              "ipsa": "paid for the group’s research service (IPSA records)", "declared": "said so in Parliament"}
 # the parties whose members a group's self-declarations are accepted from (independents too: members who lost or gave
 # up the whip often stay in their group)
 PARTY_IDS = {"Labour": {"labour", "labourco-operative", "independent-labour"},

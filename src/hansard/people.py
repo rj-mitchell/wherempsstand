@@ -334,7 +334,7 @@ class People:
         return {"votes": total, "rebellions": rebellions, "free_vote_differences": free_votes,
                 "since": first.isoformat() if first else None,
                 "until": last.isoformat() if last else None, "recent_rebellions": recent_rebellions,
-                "method": "A rebellion is a vote against the majority of the member's own party in that division, "
+                "method": "A rebellion is a vote against the majority of the member’s own party in that division, "
                           "using their party on the day. Some divisions are free votes, where parties set no line, so "
                           "voting differently from colleagues there breaks no whip. Members without a party whip are "
                           "not counted, and absences are not recorded."}

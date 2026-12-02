@@ -17,9 +17,9 @@ describe("site navigation", () => {
     expect(NAV[0]).toEqual({ href: "/", label: "Ask" });
   });
 
-  it("the menu is Ask, This week and three drop-downs: People, Parliaments, Topics (decision 52)", () => {
+  it("the menu is Ask, This week and three drop-downs: People, Parliaments, Explore (decisions 52 and 56)", () => {
     const html = readFileSync(resolve(__dirname, "../../partials/header.html"), "utf8");
-    expect(MENUS.map((m) => m.label)).toEqual(["People", "Parliaments", "Topics"]);
+    expect(MENUS.map((m) => m.label)).toEqual(["People", "Parliaments", "Explore"]);
     expect([...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1])).toEqual(MENUS.map((m) => m.label));
     // the drop-downs hold what they held under their longer names
     expect(MENUS.map((m) => m.items.map((l) => l.href))).toEqual([
