@@ -1,6 +1,6 @@
 # Design
 
-The visual design of Where MPs Stand, which follows version 2.5.0 of the Where They Stand family kit (decision 54).
+The visual design of Where MPs Stand, which follows version 2.5.1 of the Where They Stand family kit (decisions 54 and 55).
 The site's own styles are in `web/src/styles.css`; the kit's shared tokens, fonts, page, controls, header, footer and
 briefing parts are in `web/public/family/`.
 

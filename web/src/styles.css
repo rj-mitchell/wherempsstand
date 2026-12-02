@@ -141,11 +141,6 @@ p {
   margin-block: 0;
 }
 
-/* a list with a class of its own (steps, chips, ruled lists) spaces its items itself, not with the kit's base */
-:where(ul[class], ol[class]) > :where(li + li) {
-  margin-block-start: 0;
-}
-
 mark {
   background: var(--mark);
   color: inherit;
