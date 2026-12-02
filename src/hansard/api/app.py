@@ -309,11 +309,6 @@ def structured(*items: dict[str, Any]) -> dict[str, Any]:
     return {"@context": "https://schema.org", "@graph": list(items)}
 
 
-# the charity, as the family's footer names it (web/public/family/shelf.html)
-PUBLISHER = {"@type": "Organization", "@id": "https://wheretheystand.uk/#org", "name": "Where They Stand",
-             "url": "https://wheretheystand.uk/"}
-
-
 def server_timing(timings: dict[str, float]) -> str:
     """'keyword;dur=812.4, meaning;dur=40.1': how long each stage took, readable in the browser's network panel."""
     return ", ".join(f"{k};dur={v * 1000:.1f}" for k, v in timings.items())
@@ -2498,16 +2493,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     if dist.exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
-        @app.get("/", include_in_schema=False)
-        def home(request: Request):
-            """The home page, with what search engines are told about the site as a whole: its name and who
-            publishes it (schema.org WebSite, on this page only; the same file is the frame of topic and briefing
-            pages, which carry their own)."""
-            base = str(request.base_url).rstrip("/")
-            site = {"@context": "https://schema.org", "@type": "WebSite", "@id": f"{base}/#website",
-                    "name": "Where MPs Stand", "url": f"{base}/", "inLanguage": "en-GB", "publisher": PUBLISHER}
-            tag = '<script type="application/ld+json">' + json.dumps(site).replace("</", "<\\/") + "</script>"
-            return html((dist / "index.html").read_text().replace("</head>", f"  {tag}\n  </head>", 1))
+        # What search engines are told about the site as a whole, its name and who publishes it (schema.org
+        # WebSite and the charity as its publisher), is the family kit's publisher.html, in every page's head
+        # (web/partials/head.html; kit 2.5.0). The server adds nothing to the home page.
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):

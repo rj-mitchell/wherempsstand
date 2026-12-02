@@ -395,6 +395,9 @@ def _app_with_dist(indexed_settings, tmp_path, monkeypatch=None):
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text(
         '<!doctype html><html><head><title>Where MPs Stand</title>'
+        '<meta property="og:site_name" content="Where MPs Stand">'
+        '<meta property="og:locale" content="en_GB">'
+        '<meta name="twitter:card" content="summary_large_image">'
         '<meta property="og:title" content="Where MPs Stand" />'
         '<meta property="og:image" content="https://wherempsstand.com/family/card.png">'
         '<link rel="canonical" href="https://wherempsstand.com/" /></head><body>app</body></html>')
@@ -917,7 +920,11 @@ def test_a_saved_briefing_is_headed_in_the_sites_words_not_the_readers(indexed_s
     head = page.split("</head>")[0]
     assert "liars" not in head and "trial by jury" not in head  # title, previews and description alike
     assert f"<title>Briefing from Hansard, {when} | Where MPs Stand</title>" in head
-    assert '<meta name="twitter:card" content="summary_large_image" />' in head
+    # the preview tags every page shares are the family kit's (head.html), kept once; the page's own are written
+    for shared in ('<meta property="og:site_name" content="Where MPs Stand">', '<meta property="og:locale" content="en_GB">',
+                   '<meta name="twitter:card" content="summary_large_image">'):
+        assert head.count(shared) == 1, shared
+    assert head.count("og:site_name") == head.count("twitter:card") == 1
     assert f'<meta name="description" content="A briefing written by AI from the Hansard record, with every source ' \
            f'it draws on. Prepared {when}' in head
     # the page itself shows the question, labelled as a reader's (web/src/App.tsx; plaintext.briefing_text)

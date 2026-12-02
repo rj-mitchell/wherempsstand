@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -33,7 +33,9 @@ describe("the Where They Stand family binding", () => {
   });
 
   it("is on every page: the head, the endorsement, the footer shelf and the family's headings", () => {
-    expect(read("partials/head.html")).toContain("<!--#include family/head-->");
+    expect(read("partials/head.html")).toContain("<!--#include family/head-->\n<!--#include family/publisher-->");
+    // the link-preview tags every page shares, the manifest and the font preloads are the kit's (kit 2.5.0)
+    expect(read("partials/head.html")).not.toMatch(/og:site_name|og:locale|twitter:card|rel="manifest"|rel="preload"/);
     expect(read("partials/header.html")).toContain('<div class="family-endorse"><!--#include family/endorsement--></div>');
     expect(read("partials/footer.html")).toContain('<div class="family-shelf"><!--#include family/shelf--></div>');
     expect(pages.length).toBeGreaterThan(30);
@@ -109,9 +111,11 @@ describe("the Where They Stand family binding", () => {
     for (const f of ["favicon.ico", "apple-touch-icon.png"]) {
       expect(readFileSync(join(web, "public", f)).equals(readFileSync(join(web, "public/family", f))), f).toBe(true);
     }
-    const manifest = JSON.parse(read("public/manifest.webmanifest")) as { theme_color: string; icons: { src: string }[] };
+    // the web manifest is the kit's (head.html links /family/site.webmanifest): white, in Commons green, no copy here
+    expect(existsSync(join(web, "public", "manifest.webmanifest"))).toBe(false);
+    const manifest = JSON.parse(read("public/family/site.webmanifest")) as { theme_color: string; background_color: string };
     expect(manifest.theme_color.toLowerCase()).toBe("#1d4535");
-    expect(manifest.icons.every((i) => i.src.startsWith("/family/"))).toBe(true);
+    expect(manifest.background_color.toLowerCase()).toBe("#ffffff");
   });
 
   it("knows each sister site by its name, address and spine", () => {
