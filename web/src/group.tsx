@@ -95,7 +95,7 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
         <a href={`/groups${g.parliament === "uk" ? "" : `?parliament=${g.parliament}`}`}>Groups</a>, {g.parliament_name}
       </p>
       <h1>{g.title}</h1>
-      {g.purpose && <p className="intro-text">{g.purpose}</p>}
+      {g.purpose && <p className="intro-text wts-lede">{g.purpose}</p>}
       <p className="small">
         {g.category && <>{g.category}. </>}
         {g.agm && <>Last annual general meeting {fmtDate(g.agm)}. </>}

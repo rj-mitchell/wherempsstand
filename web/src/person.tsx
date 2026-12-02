@@ -157,7 +157,7 @@ function Person({ number }: { number: string }) {
     <article>
       <p className="page-context">{p.current?.house === "lords" ? "House of Lords" : p.current ? "House of Commons" : "Former member"}</p>
       <h1>{p.name}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         {p.status}
         {p.age != null && `. Age ${p.age_approximate ? "about " : ""}${p.age}`}
         {p.first_elected && p.memberships.some((m) => m.house === "commons") && `. First elected ${fmtDate(p.first_elected)}`}.
@@ -184,13 +184,13 @@ function Person({ number }: { number: string }) {
       >
         <label htmlFor="topic">Ask what {p.name} has said about a topic</label>
         <div className="ask-row">
-          <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="for example housing" />
-          <button type="submit" className="primary">
+          <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="for example housing" className="wts-field" />
+          <button type="submit" className="wts-button">
             Ask
           </button>
           <button
             type="button"
-            className="secondary"
+            className="wts-button wts-button--secondary"
             onClick={() => (topic.trim() ? setShown(topic.trim()) : document.getElementById("topic")?.focus())}
           >
             Timeline
@@ -617,7 +617,7 @@ function Contributions({ number, first, more }: { number: number; first: Contrib
       </ol>
       {(shown < items.length || hasMore) && (
         <p>
-          <button type="button" className="secondary" onClick={() => void showMore()} disabled={busy}>
+          <button type="button" className="wts-button wts-button--secondary" onClick={() => void showMore()} disabled={busy}>
             {busy ? "Fetching more contributions" : "Show more contributions"}
           </button>
         </p>

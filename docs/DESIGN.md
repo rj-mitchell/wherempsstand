@@ -1,14 +1,14 @@
 # Design
 
-The visual design of Where MPs Stand, which follows version 2.0 of the Where They Stand family kit. The site's own
-styles are in `web/src/styles.css`; the kit's shared tokens, fonts, endorsement and footer shelf are in
-`web/public/family/`.
+The visual design of Where MPs Stand, which follows version 2.5.0 of the Where They Stand family kit (decision 54).
+The site's own styles are in `web/src/styles.css`; the kit's shared tokens, fonts, page, controls, header, footer and
+briefing parts are in `web/public/family/`.
 
 ## Layout
 
 - White pages with light grey panels. The briefing, source cards, the settings panel, forms and the footer shelf sit
   on panels (`--panel`); the page itself is `--paper`.
-- The family's header (the kit's `wts-masthead`, `wts-nav` and `wts-phase`, kit 2.4.1; decision 52): a solid band
+- The family's header (the kit's `wts-masthead`, `wts-nav` and `wts-phase`, since kit 2.4.1; decision 52): a solid band
   of Commons green across the top of every page, holding the site's mark, its name, the family endorsement and the
   menu in white, and under it the phase banner, a grey strip that says the service is in beta. The menu is Ask, This
   week and three drop-downs (People, Parliaments, Topics), at 17px on a computer and 16px on a phone, where it is
@@ -17,7 +17,7 @@ styles are in `web/src/styles.css`; the kit's shared tokens, fonts, endorsement 
   `<details>` with its list as a panel under the name, closed by Escape, a click elsewhere or another menu opening
   (`web/src/navMore.ts`), and the menu a page is in is marked as the kit marks the current page.
 - Every part of a page lines up to one column, the same width as the header band and the footer (the kit's 72rem
-  with its gutter). Running text is held to about two-thirds of that (`--measure`), left-aligned; panels, tables,
+  with its gutter). Running text is held to the kit's reading width (`--measure` is `--wts-reading`, 46rem), left-aligned; panels, tables,
   grids and lists of sources use the full column.
 - Nearly square corners: panels have none (`--radius` is 0), and buttons, fields, tags and citation numbers have a
   small radius (`--radius-small`, 3px).
@@ -54,12 +54,13 @@ Countries Stand do: filled for aye, outlined for no, hatched for abstained, alwa
 Charts draw each series with a different marker shape as well as a colour, so they can be read without colour.
 
 Headings are in Source Serif 4 and everything else in Source Sans 3, both under the SIL Open Font Licence and both
-served from the site itself: Source Sans 3 from the kit's `fonts.css`, and Source Serif 4 from
-`@fontsource-variable/source-serif-4`, which the kit's styles are pointed at (`--wts-serif` on `body`). Nothing is
-loaded from Google. Labels and headings are in sentence case at normal letter spacing.
+served from the site itself by the kit's `fonts.css`, the same files as on every Where They Stand site (since kit
+2.5.0; before, the site carried its own copy of Source Serif 4 with the optical-size axis). Nothing is loaded from
+Google. Labels and headings are in sentence case at normal letter spacing.
 
 Dark mode follows the system setting. The CSS uses logical properties, colour tokens that hold both the light and
-dark values (`light-dark()`), one fluid scale for type and space, hover styles only where a mouse is present,
+dark values (`light-dark()`), the kit's fluid type scale (the site's `--step-*` and `--space-*` name the kit's
+sizes), hover styles only where a mouse is present,
 visible focus rings, animation only for people who have not asked for reduced motion, a print stylesheet that opens
 collapsed sources, and a forced-colours mode.
 
@@ -76,10 +77,16 @@ copied into `web/public/family/` by the kit's `sync.mjs`:
   project's spine with a link to each;
 - the favicon, theme colour and link card: the site's open-book mark on its Commons green tile, and the theme
   colour `#1D4535`. The kit's `head.html` replaces the site's own icon links and theme colour, so there is one set;
-  the web manifest points at the same icons, and `/favicon.ico` and `/apple-touch-icon.png` are copies of the kit's.
+  the kit's web manifest (`/family/site.webmanifest`) points at the same icons, and `/favicon.ico` and `/apple-touch-icon.png` are copies of the kit's.
   Every page without an image of its own shares the kit's link card (`/family/card.png`); a saved briefing and each
   topic page have their own ("Share cards", below);
-- the kit's tokens, fonts and focus ring, and Source Serif 4 for headings through `class="wts-headings"` on `<body>`.
+- the kit's tokens, fonts and focus ring, and Source Serif 4 for headings through `class="wts-headings"` on `<body>`;
+- since kit 2.5.0 (decision 54), the page and its controls: `wts-base wts-cloth--mps` on `<body>`, `wts-wrap` for the
+  column, `wts-lede` for each page's opening sentence, `wts-skip`, `wts-visually-hidden`, `wts-button` (and
+  `--secondary`), `wts-field`, `wts-label` and `wts-choice` on every form; the footer (`wts-foot`, from the kit's
+  `footer.html`, with the site's licence paragraph from `web/partials/notices.html` in its notices slot); and the
+  briefing's parts: the question box (`wts-ask`), the briefing and its record column (`wts-briefing`, 24rem), the
+  source cards (`wts-sources`, `wts-source`), judgemental words (`wts-loaded`) and the run-up (`is-pending`);
 - the kit's consent banner and Google tag loader, `measure.js`, and the hosts the content security policy adds for
   it, `measure-csp.json`, both unused while measurement for Google Ad Grants is off, as it ships (decision 50). On,
   the server adds `measure.js` to every page's head as it sends it, with "Measurement choices" after the footer's

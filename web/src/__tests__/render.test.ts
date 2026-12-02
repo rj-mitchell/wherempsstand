@@ -64,7 +64,8 @@ describe("answer rendering", () => {
     expect(html).toContain("Not found word for word</span><span class=\"wts-vh\"> (quotation not found word for word in source 1)</span>");
     expect(html).toContain('<span class="wts-quote wts-quote--checked" data-seg="0" data-source="1">\u201ca matter for the whole House\u201d');
     expect(html).toContain("(quotation, found word for word in source 1)");
-    expect(html).toContain('<span class="loaded"');
+    expect(html).toContain('<span class="wts-loaded"');
+    expect(html).toContain('<span class="wts-vh"> (flagged as a judgemental word)</span></span>');
   });
 
   it("sanitises model output", () => {

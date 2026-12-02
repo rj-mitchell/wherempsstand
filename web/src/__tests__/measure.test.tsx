@@ -54,13 +54,14 @@ describe("the footer", () => {
     withMeasureScript();
     expect(measuring()).toBe(true);
     const { container } = render(<SiteFooter />);
-    const line = container.querySelector(".footer > p.measure-choices");
-    expect(line?.previousElementSibling?.matches("p.licence")).toBe(true);
+    const line = container.querySelector(".wts-foot__inner > p.wts-foot__notices:last-child");
+    expect(line?.previousElementSibling?.matches("p.wts-foot__notices")).toBe(true);
+    expect(line?.previousElementSibling?.textContent).toContain("The code is under AGPL-3.0");
     const link = line?.querySelector("a");
     expect(link?.getAttribute("href")).toBe("/privacy#measurement");
     expect(link?.hasAttribute("data-wts-measure-open")).toBe(true);
     expect(link?.textContent).toBe("Measurement choices");
-    expect(container.querySelectorAll(".footer-nav a")).toHaveLength(6);
+    expect(container.querySelectorAll(".wts-foot__links a")).toHaveLength(6);
   });
 });
 

@@ -19,9 +19,9 @@ def _client(indexed_settings, tmp_path) -> TestClient:
     (dist / "assets").mkdir(parents=True)
     head = "<!doctype html><html><head><title>T</title></head><body>"
     for name, inner in {"index": '<div id="root"></div>',
-                        "bills": '<h1>Bills</h1><p class="intro-text">Every bill.</p>'
+                        "bills": '<h1>Bills</h1><p class="intro-text wts-lede">Every bill.</p>'
                                  '<div id="bills-live" aria-live="polite"><p class="muted">Fetching.</p></div>',
-                        "people": '<h1>MPs and peers</h1><p class="intro-text">Each member.</p>'
+                        "people": '<h1>MPs and peers</h1><p class="intro-text wts-lede">Each member.</p>'
                                   '<div id="people-live" aria-live="polite"><p class="muted">Fetching.</p></div>',
                         "topics": '<h1>Topic briefings</h1>'
                                   '<div id="topics-live" aria-live="polite"><p class="muted">Fetching.</p></div>',
@@ -147,15 +147,25 @@ def _data(page: str) -> list[dict]:
     return [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
 
 
-def test_structured_data_names_the_site_on_its_home_page_and_the_trail_above_each_page(indexed_settings, tmp_path):
-    client = _client(indexed_settings, tmp_path)
-    (site,) = _data(client.get("/").text)
-    assert site["@type"] == "WebSite" and site["name"] == "Where MPs Stand" and site["url"] == "http://testserver/"
-    assert site["publisher"] == {"@type": "Organization", "@id": "https://wheretheystand.uk/#org",
-                                 "name": "Where They Stand", "url": "https://wheretheystand.uk/"}
+def test_structured_data_names_the_site_and_its_publisher_and_the_trail_above_each_page(indexed_settings, tmp_path):
+    import json
+
+    from hansard.config import REPO_ROOT
+
+    # the site and the charity that publishes it are the family kit's publisher.html, in every page's head (kit
+    # 2.5.0): the server adds no description of the site of its own, on the home page or any other
+    web = REPO_ROOT / "web"
+    assert "<!--#include family/publisher-->" in (web / "partials" / "head.html").read_text()
+    (site,) = _data((web / "public" / "family" / "publisher.html").read_text())
+    org, website = site["@graph"]
+    assert org == json.loads((web / "public" / "family" / "publisher.json").read_text())["@graph"][0]
+    assert org == {"@type": "Organization", "@id": "https://wheretheystand.uk/#org", "name": "Where They Stand",
+                   "url": "https://wheretheystand.uk/"}
+    assert website["@type"] == "WebSite" and website["name"] == "Where MPs Stand"
+    assert website["url"] == "https://wherempsstand.com/" and website["publisher"] == {"@id": org["@id"]}
     assert "SearchAction" not in str(site)
-    topics = client.get("/topics/cost-of-living")  # the same frame as the home page: not the site's description
-    assert all(d.get("@type") != "WebSite" for d in _data(topics.text))
+    client = _client(indexed_settings, tmp_path)
+    assert _data(client.get("/").text) == []
 
     m = client.get("/api/people").json()["people"][0]
     (graph,) = _data(client.get(f"/people/{m['number']}/{m['slug']}").text)

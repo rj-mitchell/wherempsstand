@@ -161,9 +161,9 @@ export function renderAnswer(md: string, words: BriefingWords = {}): string {
         return `${rest[1] ? '<span class="wts-nosource__tag">No source</span>' : ""}<span class="wts-vh"> (${why})</span></span>`;
       }
       case "L":
-        return '<span class="loaded" title="A judgemental word in the briefing’s own voice, not a quotation">';
+        return '<span class="wts-loaded" title="A judgemental word in the briefing’s own voice, not a quotation">';
       case "/L":
-        return "</span>";
+        return '<span class="wts-vh"> (flagged as a judgemental word)</span></span>';
       default:
         return "";
     }

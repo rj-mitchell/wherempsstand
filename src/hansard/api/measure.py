@@ -40,12 +40,12 @@ FRONT_DOOR_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'u
 # The measurement version of the privacy notice, in the built site, and the words that mark it unfinished
 NOTICE = "privacy-measurement.html"
 UNFINISHED = re.compile(r"NNNNNNN|\(draft\b")
-# "Measurement choices", a control that opens the kit's banner again: after the footer's notices, on a line of its
-# own, since it is not one of the family's six footer links. A link to the notice's section, so it still leads
-# somewhere without the script.
-CHOICES = ('<p class="measure-choices"><a href="/privacy#measurement" data-wts-measure-open>'
+# "Measurement choices", a control that opens the kit's banner again: after the footer's notices, as a second line
+# of them (the kit's footer.html, kit 2.5.0), since it is not one of the family's six footer links. A link to the
+# notice's section, so it still leads somewhere without the script. web/src/family.ts writes the same line.
+CHOICES = ('<p class="wts-foot__notices"><a href="/privacy#measurement" data-wts-measure-open>'
            "Measurement choices</a></p>")
-_FOOTER = re.compile(r'(<footer class="footer full-width">.*?)(\s*</footer>)', re.S)
+_FOOTER = re.compile(r'(<footer class="footer">.*?<p class="wts-foot__notices">.*?</p>)', re.S)
 
 
 def measure_tag(settings: Settings) -> str:
@@ -80,7 +80,7 @@ def measured(page: str, tag: str) -> str:
     """A page of the site while measuring: ``measure.js`` in its head, and "Measurement choices" in its footer."""
     if "/family/measure.js" not in page:
         page = page.replace("</head>", f"  {script(tag)}\n  </head>", 1)
-    return _FOOTER.sub(lambda m: f"{m[1]}\n  {CHOICES}{m[2]}", page)
+    return _FOOTER.sub(lambda m: f"{m[1]}\n    {CHOICES}", page)
 
 
 def notice(dist: Path) -> Path:

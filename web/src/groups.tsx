@@ -66,13 +66,13 @@ function Page() {
       >
         <label htmlFor="group-q">Subject, country or organisation</label>
         <div className="ask-row">
-          <input id="group-q" name="q" defaultValue={q} placeholder="for example cancer" />
-          <button type="submit" className="primary">
+          <input id="group-q" name="q" defaultValue={q} placeholder="for example cancer" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>
         <label htmlFor="group-parl">Parliament</label>
-        <select id="group-parl" name="parliament" defaultValue={parliament} style={{ maxWidth: "100%" }}>
+        <select id="group-parl" name="parliament" defaultValue={parliament} style={{ maxWidth: "100%" }} className="wts-field">
           {PARLIAMENTS.map(([k, label]) => (
             <option key={k} value={k}>
               {label}

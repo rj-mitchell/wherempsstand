@@ -7,12 +7,12 @@
     <meta name="description" content="Errors found on Where MPs Stand, in briefings and in the labels and groupings it shows, briefings that have been withdrawn, and how to report a problem." />
     <link rel="canonical" href="https://wherempsstand.com/corrections" />
   </head>
-  <body class="wts-headings">
+  <body class="wts-base wts-headings wts-cloth--mps">
     <div class="app page">
       <!--#include header-->
-      <main id="main" tabindex="-1" class="prose">
+      <main id="main" tabindex="-1" class="wts-wrap prose">
         <h1>Corrections</h1>
-        <p class="intro-text">
+        <p class="intro-text wts-lede">
           Tell us about a problem, and see what has been put right: errors in briefings, labels and groupings, and
           briefings that have been withdrawn. Every report is read. <a href="#report">Report a problem</a>.
         </p>
@@ -39,28 +39,28 @@
         </p>
         <form class="report-form" id="report-form" novalidate>
           <fieldset>
-            <legend>What is wrong?</legend>
-            <label><input type="radio" name="kind" value="correction" checked /> An error: a fact, quotation, date, label or connection is wrong</label>
-            <label><input type="radio" name="kind" value="complaint" /> An unfair description: the record is right, but the site’s words, labels or groupings aren’t fair</label>
-            <label><input type="radio" name="kind" value="statement" /> A statement in your own words</label>
-            <label><input type="radio" name="kind" value="takedown" /> Remove a private person’s details</label>
-            <label><input type="radio" name="kind" value="general" /> Something else</label>
+            <legend class="wts-label">What is wrong?</legend>
+            <label class="wts-choice"><input type="radio" name="kind" value="correction" checked /> An error: a fact, quotation, date, label or connection is wrong</label>
+            <label class="wts-choice"><input type="radio" name="kind" value="complaint" /> An unfair description: the record is right, but the site’s words, labels or groupings aren’t fair</label>
+            <label class="wts-choice"><input type="radio" name="kind" value="statement" /> A statement in your own words</label>
+            <label class="wts-choice"><input type="radio" name="kind" value="takedown" /> Remove a private person’s details</label>
+            <label class="wts-choice"><input type="radio" name="kind" value="general" /> Something else</label>
           </fieldset>
           <p id="report-statement" hidden>
             A statement in your own words, shown beside what the site says about you, has a form of its own, because
             we check who it is from: <a href="/named#statement-form">go to the statement form</a>.
           </p>
           <label>
-            Address of the briefing or page, if there is one
-            <input name="briefing" type="url" inputmode="url" placeholder="https://wherempsstand.com/…" maxlength="300" />
+            <span class="wts-label">Address of the briefing or page, if there is one</span>
+            <input name="briefing" type="url" inputmode="url" placeholder="https://wherempsstand.com/…" maxlength="300" class="wts-field" />
           </label>
           <label>
-            Details
-            <textarea name="message" rows="5" minlength="10" maxlength="4000" required></textarea>
+            <span class="wts-label">Details</span>
+            <textarea name="message" rows="5" minlength="10" maxlength="4000" required class="wts-field"></textarea>
           </label>
           <label>
-            Your email (optional, only so we can reply)
-            <input name="contact" type="email" autocomplete="email" maxlength="200" />
+            <span class="wts-label">Your email (optional, only so we can reply)</span>
+            <input name="contact" type="email" autocomplete="email" maxlength="200" class="wts-field" />
           </label>
           <label class="trap" aria-hidden="true">
             Leave this empty
@@ -68,7 +68,7 @@
           </label>
           <p class="form-error" id="report-error" role="alert" hidden></p>
           <div class="form-actions">
-            <button type="submit" class="secondary">Send report</button>
+            <button type="submit" class="wts-button wts-button--secondary">Send report</button>
           </div>
           <p class="muted small">
             Reports are private. Your email is deleted once the report is dealt with. See the

@@ -69,7 +69,7 @@ function Bill({ slug }: { slug: string }) {
         <a href="/bills">Bills</a>, {b.houses.map((h) => HOUSE[h]).join(" and ")}
       </p>
       <h1>{b.name}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         Debated {range}: {b.sittings.length} sitting{b.sittings.length === 1 ? "" : "s"} and {b.divisions.length} vote
         {b.divisions.length === 1 ? "" : "s"} in the record.
       </p>
@@ -77,8 +77,8 @@ function Bill({ slug }: { slug: string }) {
       <form className="ask-about" action="/" method="get">
         <label htmlFor="bill-q">Ask about this bill</label>
         <div className="ask-row">
-          <input id="bill-q" name="q" defaultValue={question} />
-          <button type="submit" className="primary">
+          <input id="bill-q" name="q" defaultValue={question} className="wts-field" />
+          <button type="submit" className="wts-button">
             Ask
           </button>
         </div>

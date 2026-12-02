@@ -243,9 +243,11 @@ SITE_CARD = "/family/card.png"
 SITE_CARD_ALT = ("Where MPs Stand. Parliament: what MPs and peers have said and done, from Hansard and the official "
                  "registers. A Where They Stand project.")
 
+# A page's own tags, which are replaced. The tags every page shares, og:site_name, og:locale and twitter:card, are
+# the family kit's (head.html, kit 2.5.0) and are left where they are.
 _HEAD_TAGS = re.compile(
-    r'\s*<(?:meta (?:property="og:[^"]+"|name="(?:twitter:[^"]+|description|robots)")[^>]*|link rel="canonical"[^>]*|'
-    r'title>[^<]*</title)>', re.I)
+    r'\s*<(?:meta (?:property="og:(?!site_name"|locale")[^"]+"|name="(?:description|robots)")[^>]*|'
+    r'link rel="canonical"[^>]*|title>[^<]*</title)>', re.I)
 
 
 def page_with_meta(index_html: str, *, title: str, description: str, url: str, image: str | None = None,
@@ -259,13 +261,10 @@ def page_with_meta(index_html: str, *, title: str, description: str, url: str, i
     tags = [f"<title>{e(title)}</title>",
             f'<meta name="description" content="{e(description)}" />',
             f'<link rel="canonical" href="{e(url)}" />',
-            '<meta property="og:site_name" content="Where MPs Stand" />',
             '<meta property="og:type" content="article" />',
-            '<meta property="og:locale" content="en_GB" />',
             f'<meta property="og:title" content="{e(title)}" />',
             f'<meta property="og:description" content="{e(description)}" />',
-            f'<meta property="og:url" content="{e(url)}" />',
-            '<meta name="twitter:card" content="summary_large_image" />']
+            f'<meta property="og:url" content="{e(url)}" />']
     tags += [f'<meta property="og:image" content="{e(image)}" />',
              '<meta property="og:image:width" content="1200" />',
              '<meta property="og:image:height" content="630" />',

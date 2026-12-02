@@ -6,24 +6,24 @@
     <meta name="description" content="Any MP or peer since 1997, by name, constituency or party: what they have said in Parliament, their roles, majorities, votes and interests." />
     <link rel="canonical" href="https://wherempsstand.com/people" />
   </head>
-  <body class="wts-headings">
+  <body class="wts-base wts-headings wts-cloth--mps">
     <div class="app page">
       <!--#include header-->
-      <main id="main" tabindex="-1" class="prose">
+      <main id="main" tabindex="-1" class="wts-wrap prose">
         <h1>MPs and peers</h1>
-        <p class="intro-text">What each member has said in Parliament, with their roles, majorities and votes.</p>
+        <p class="intro-text wts-lede">What each member has said in Parliament, with their roles, majorities and votes.</p>
         <h2 id="find">Find a member</h2>
         <label for="people-search">Name, constituency or party</label>
         <p class="muted small" id="people-search-hint">Sitting MPs and peers are listed below. Type three letters or more
           to include former MPs and peers since 1997.</p>
-        <input id="people-search" type="search" class="people-search" aria-describedby="people-search-hint" placeholder="for example Benn" />
+        <input id="people-search" type="search" class="wts-field people-search" aria-describedby="people-search-hint" placeholder="for example Benn" />
         <details class="page-more" id="your-mp">
           <summary>Find an MP by postcode</summary>
         <form id="postcode-form" class="ask-about" novalidate>
           <label for="postcode">Your postcode</label>
           <div class="ask-row">
-            <input id="postcode" name="postcode" autocomplete="postal-code" placeholder="for example SW1A 0AA" maxlength="10" required />
-            <button type="submit" class="primary">Find</button>
+            <input id="postcode" name="postcode" autocomplete="postal-code" placeholder="for example SW1A 0AA" maxlength="10" required class="wts-field" />
+            <button type="submit" class="wts-button">Find</button>
           </div>
           <p class="form-error" id="postcode-error" role="alert" hidden></p>
           <p class="muted small">The postcode is looked up with the UK Parliament’s own service and is not stored.</p>

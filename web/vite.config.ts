@@ -14,7 +14,9 @@ const versionKit = (html: string) =>
 
 /** Static pages share one header and footer: <!--#include header--> pulls in partials/header.html, and
  * <!--#include family/shelf--> the Where They Stand family kit's public/family/shelf.html (copied in by the kit's
- * sync.mjs; see docs/DESIGN.md, "The family kit"). */
+ * sync.mjs; see docs/DESIGN.md, "The family kit"). The kit's footer.html leaves a place for the site's licence
+ * sentence, which is partials/notices.html (src/family.ts does the same for the app). */
+const NOTICES = "<!-- wts:notices -->";
 function partials(): Plugin {
   return {
     name: "html-partials",
@@ -27,6 +29,7 @@ function partials(): Plugin {
             readFileSync(here(family ? `./public/family/${name}.html` : `./partials/${name}.html`), "utf8"),
           );
         }
+        html = html.replace(NOTICES, readFileSync(here("./partials/notices.html"), "utf8").trim());
         html = versionKit(html);
         // each page's link preview carries its own title and description
         const title = html.match(/<title>([^<]*)<\/title>/)?.[1];

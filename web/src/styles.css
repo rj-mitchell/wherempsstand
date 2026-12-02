@@ -1,35 +1,22 @@
-/* Where MPs Stand. Colours, fonts, the endorsement and the footer shelf come from the family kit
-   (public/family/family.css). */
+/* Where MPs Stand. The page, its column, type, links and focus ring, the skip link, buttons, fields, notes, the footer
+   and the briefing's parts are the family kit's (public/family/family.css and briefing.css, kit 2.5.0), asked for
+   with <body class="wts-base wts-headings wts-cloth--mps"> (docs/DECISIONS.md, 54). The kit's base has no weight, so
+   every rule here wins over it: what follows is only what is this site's own. */
 
-/* reset */
+/* what the kit's base leaves to each site */
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
   min-width: 0;
 }
 
 :root {
   interpolate-size: allow-keywords;
-  scrollbar-gutter: stable;
   text-wrap: pretty;
   overflow-wrap: break-word;
   font-synthesis: none;
-  -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  margin: 0;
-  min-height: 100svh;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  text-wrap: balance;
 }
 
 img,
@@ -58,12 +45,14 @@ button,
   -webkit-user-select: none;
 }
 
-/* tokens */
+/* tokens: the site's names for the kit's */
 
 :root {
+  /* the kit's colours follow color-scheme; it is set here as well as by the kit's base, in this stylesheet, so that
+     the build's fallback for light-dark() has it in the same sheet */
   color-scheme: light dark;
 
-  /* a white page with light grey panels, and the Commons green cloth as the header band (family kit 2.0) */
+  /* a white page with light grey panels, and the Commons green cloth as the header band (wts-cloth--mps) */
   --paper: var(--wts-paper-light);
   --paper-raised: var(--wts-paper-light);
   --panel: var(--wts-paper);
@@ -73,8 +62,6 @@ button,
   --ink-faint: var(--wts-ink-muted);
   --rule: var(--wts-rule-faint);
   --rule-strong: var(--wts-rule);
-  /* the edge of a text box or button: 3:1 against the page (WCAG 1.4.11) */
-  --field: light-dark(#7A8588, #7D898D);
 
   /* the Houses, as on the bound volumes and the benches */
   --commons: var(--wts-cloth-mps-text);
@@ -83,44 +70,25 @@ button,
   --cloth-lords: light-dark(oklch(36% 0.1 22), oklch(42% 0.1 22));
   --on-cloth: var(--wts-on-cloth);
   --band: var(--wts-cloth-mps);
-  /* the kit's header band (wts-masthead) is this site's cloth */
-  --wts-band: var(--band);
 
-  --accent: var(--commons);
-  --accent-strong: color-mix(in oklch, var(--accent), var(--ink) 35%);
-  --accent-subtle: color-mix(in oklch, var(--accent) 9%, var(--paper));
   --on-accent: light-dark(#FFFFFF, #111517);
   --mark: light-dark(oklch(91% 0.1 95), oklch(47% 0.09 88));
-  --warn: light-dark(oklch(50% 0.12 62), oklch(82% 0.12 78));
-  --warn-subtle: color-mix(in oklch, var(--warn) 12%, var(--paper));
-  --danger: light-dark(oklch(50% 0.17 27), oklch(76% 0.14 25));
 
-  --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --serif: var(--wts-serif);
   --sans: var(--wts-sans);
   --radius: 0;
-  --radius-small: 3px;
+  --radius-small: var(--wts-radius);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* one fluid scale for type and space */
-  --narrow: 20;
-  --wide: 77.5;
-  --size-narrow: 1.0625;
-  --size-wide: 1.125;
-  --ratio-narrow: 1.2;
-  --ratio-wide: 1.3;
-  --fluid: clamp(0rem, (100vw - var(--narrow) * 1rem) / (var(--wide) - var(--narrow)), 1rem);
-  --at-narrow: calc(var(--size-narrow) * (1rem - var(--fluid)));
-  --at-wide: calc(var(--size-wide) * var(--fluid));
-  /* the smallest text (labels, notes) is never under 12.5px */
-  --step--2: max(0.78rem, calc(var(--step-0) / pow(var(--ratio-narrow), 2)));
-  --step--1: calc(var(--step-0) / var(--ratio-narrow));
-  --step-0: calc(var(--at-narrow) + var(--at-wide));
-  --step-1: calc(var(--at-narrow) * var(--ratio-narrow) + var(--at-wide) * var(--ratio-wide));
-  --step-2: calc(var(--at-narrow) * pow(var(--ratio-narrow), 2) + var(--at-wide) * pow(var(--ratio-wide), 2));
-  --step-3: calc(var(--at-narrow) * pow(var(--ratio-narrow), 3) + var(--at-wide) * pow(var(--ratio-wide), 3));
-  --step-4: calc(var(--at-narrow) * pow(var(--ratio-narrow), 4) + var(--at-wide) * pow(var(--ratio-wide), 4));
+  /* the type scale is the kit's (body text, small text and the three headings), and space is measured in body text */
+  --step-0: var(--wts-text);
+  --step--1: var(--wts-text-small);
+  --step--2: max(0.78rem, calc(var(--wts-text) / 1.44)); /* the smallest text (labels, notes): never under 12.5px */
+  --step-1: var(--wts-h3);
+  --step-2: var(--wts-h2);
+  --step-3: var(--wts-h1);
   --space-2xs: calc(0.25 * var(--step-0));
   --space-xs: calc(0.5 * var(--step-0));
   --space-s: var(--step-0);
@@ -128,15 +96,19 @@ button,
   --space-l: calc(2 * var(--step-0));
   --space-xl: calc(3 * var(--step-0));
 
-  /* the column every page lines up to (the kit's 72rem with its gutter), and the measure of running text in it */
-  --gutter: clamp(1rem, 4vw, 3rem);
-  --column: calc(72rem - 2 * var(--gutter));
-  --measure: 46rem;
-  --wts-gutter: var(--gutter);
-  --wts-shelf-width: var(--column);
+  /* the kit's gutter and reading measure, under the names the site's rules use */
+  --gutter: var(--wts-gutter);
+  --measure: var(--wts-reading);
 
   --drawer-w: min(34rem, 100%);
   --composer-h: 6rem;
+}
+
+/* the link colour is the cloth's (wts-cloth--mps sets --wts-link on <body>), so what is made from it is set there */
+body {
+  --accent: var(--wts-link);
+  --accent-strong: color-mix(in oklch, var(--accent), var(--ink) 35%);
+  --accent-subtle: color-mix(in oklch, var(--accent) 9%, var(--paper));
 }
 
 [data-theme="light"] {
@@ -160,51 +132,18 @@ html {
   }
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: var(--step-0);
-  line-height: 1.55;
-  /* the kit's headings use the site's own copy of Source Serif 4 */
-  --wts-serif: var(--serif);
-}
-
+/* the site spaces a page's parts with the gaps of its columns (.prose, .thread), not with margins */
 h1,
 h2,
 h3,
-h4 {
-  font-family: var(--serif);
-  font-weight: 600;
-  line-height: 1.2;
-  margin-block: 0;
-}
-
+h4,
 p {
   margin-block: 0;
 }
 
-a {
-  color: var(--accent);
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.18em;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a:hover {
-    color: var(--accent-strong);
-    text-decoration-thickness: 0.1em;
-  }
-}
-
-/* the family's focus ring: 3px, 3px clear of the control */
-:root {
-  --wts-focus: var(--accent);
-}
-
-:focus-visible {
-  outline: max(var(--wts-focus-width, 2px), 0.08em) solid var(--accent);
-  outline-offset: var(--wts-focus-offset, 0.2em);
+/* a list with a class of its own (steps, chips, ruled lists) spaces its items itself, not with the kit's base */
+:where(ul[class], ol[class]) > :where(li + li) {
+  margin-block-start: 0;
 }
 
 mark {
@@ -232,7 +171,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled:not(.wts-button) {
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -273,32 +212,6 @@ summary::-webkit-details-marker {
   }
 }
 
-button.primary,
-button.secondary {
-  font-family: var(--sans);
-  font-size: var(--step--1);
-  font-weight: 600;
-  border-radius: var(--radius-small);
-  padding-block: 0.6em;
-  padding-inline: 1.2em;
-}
-
-button.primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid var(--accent);
-}
-
-button.primary:focus-visible {
-  outline-color: var(--accent);
-}
-
-button.secondary {
-  background: var(--paper-raised);
-  color: var(--ink);
-  border: 1px solid var(--field);
-}
-
 button.link {
   background: none;
   border: 0;
@@ -311,30 +224,17 @@ button.link {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  button.primary:not(:disabled):hover {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
-  }
-
-  button.secondary:not(:disabled):hover {
-    border-color: var(--ink-faint);
-  }
-
   button.link:hover {
     color: var(--accent-strong);
   }
 }
 
-:is(button.primary, button.secondary, .example, .filter-tag button, .close, .topic-button, .follow-up):not(:disabled):active {
+:is(.example, .filter-tag button, .close, .topic-button, .follow-up):not(:disabled):active {
   transform: scale(0.97);
 }
 
-.source-card:active {
-  transform: scale(0.98);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  :is(button.primary, button.secondary, .example, .filter-tag button, .close, .topic-button, .follow-up) {
+  :is(.example, .filter-tag button, .close, .topic-button, .follow-up) {
     transition:
       transform 160ms var(--ease-out),
       background-color 160ms var(--ease-out),
@@ -342,21 +242,17 @@ button.link {
   }
 }
 
-input,
-textarea,
-select {
-  font-family: var(--sans);
-  color: var(--ink);
-  background: var(--paper-raised);
-  border: 1px solid var(--field);
-  border-radius: var(--radius-small);
-  padding-block: 0.5em;
-  padding-inline: 0.65em;
-  accent-color: var(--accent);
+/* text boxes and drop-downs are the kit's wts-field; one the browser finds invalid once it has been used is edged in
+   the kit's red, as aria-invalid is */
+.wts-field:user-invalid {
+  border-color: var(--wts-danger);
 }
 
-input:user-invalid {
-  border-color: var(--danger);
+/* a drop-down is as wide as its longest choice (at least 16rem), not the whole column */
+select.wts-field {
+  inline-size: auto;
+  min-inline-size: min(100%, 16rem);
+  max-inline-size: 100%;
 }
 
 input[type="checkbox"],
@@ -365,9 +261,8 @@ input[type="range"] {
   accent-color: var(--accent);
 }
 
-/* large enough to tap (WCAG 2.2 target size): at least 24px each */
-input[type="checkbox"],
-input[type="radio"] {
+/* large enough to tap (WCAG 2.2 target size): at least 24px each, outside the kit's wts-choice (whose label is) */
+input:is([type="checkbox"], [type="radio"]):not(.wts-choice input) {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   margin: 0;
@@ -384,7 +279,7 @@ fieldset {
   padding: 0;
 }
 
-legend,
+legend:not(.wts-label),
 .label {
   font-family: var(--sans);
   font-size: var(--step--1);
@@ -394,31 +289,19 @@ legend,
   margin-block-end: var(--space-2xs);
 }
 
-/* page: every part lines up to one column, the same as the header band and the footer */
+/* page: the header, any notices, the page's content and the footer, one under another, with the footer at the foot
+   of a short page (as the kit's base does when they are the body's own children; here they are inside the app's
+   root). Each lines up to the family's column with wts-wrap (the header's row, <main>, the notices). */
 
 .app {
-  display: grid;
-  grid-template-columns:
-    [full-width-start] minmax(var(--gutter), 1fr)
-    [content-start breakout-start] min(100% - var(--gutter) * 2, var(--column)) [content-end breakout-end]
-    minmax(var(--gutter), 1fr) [full-width-end];
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
   min-block-size: 100svh;
-  row-gap: var(--space-m);
 }
 
-:is(.app, .full-width) > * {
-  grid-column: content;
-}
-
-:is(.app, .full-width) > .breakout {
-  grid-column: breakout;
-}
-
-:is(.app, .full-width) > .full-width {
-  grid-column: full-width;
-  display: grid;
-  grid-template-columns: inherit;
+.app > .footer {
+  margin-block-start: auto;
 }
 
 @media (width >= 80rem) {
@@ -432,10 +315,10 @@ legend,
   color: var(--ink-soft);
 }
 
-/* The header: the family's (the kit's wts-masthead, wts-nav and wts-phase, kit 2.4.1; decision 52). The kit sets the
-   band, the mark, the name, the endorsement, the menu, its phone layout and the phase banner; the band takes Commons
-   green from --wts-band (tokens, above). What follows is only this site's own: its name as a paragraph or the home
-   page's heading, the spine's outline, and the menu's three drop-downs ("The header's drop-down menus", below). */
+/* The header: the family's (the kit's wts-masthead, wts-nav and wts-phase; decisions 52 and 54). The kit sets the
+   band (Commons green from wts-cloth--mps), the mark, the name, the endorsement and its spine's edge, the menu and
+   its hover, its phone layout and the phase banner. What follows is only this site's own: its name as a paragraph or
+   the home page's heading, and the menu's three drop-downs ("The header's drop-down menus", below). */
 
 /* the name is a paragraph, or the main heading on the home page: the kit sets its type */
 .wordmark {
@@ -448,23 +331,10 @@ legend,
   display: contents;
 }
 
-/* the spine is the band's own green, so it is outlined to stand out from it */
-.masthead-band .wts-endorse .wts-spine {
-  outline: 1px solid color-mix(in srgb, var(--on-cloth) 55%, transparent);
-}
-
-/* this site's links thicken under a mouse, and so do the menu's (the kit keeps them the band's colour) */
-@media (hover: hover) and (pointer: fine) {
-  .wts-nav > :is(a, button):not([aria-current="page"]):hover,
-  .wts-nav .nav-more:not(.current) > summary:hover {
-    text-decoration-thickness: 2px;
-  }
-}
-
 .banner {
   font-family: var(--sans);
   font-size: var(--step--1);
-  background: var(--warn-subtle);
+  background: var(--wts-warn-bg);
   color: var(--ink);
   padding-block: var(--space-xs);
   padding-inline: var(--space-s);
@@ -700,7 +570,7 @@ legend,
   font-size: var(--step--1, 0.9rem);
   color: var(--ink);
   padding: var(--space-xs) var(--space-s);
-  background: var(--warn-subtle);
+  background: var(--wts-warn-bg);
 }
 
 .interest-box li + li {
@@ -708,7 +578,7 @@ legend,
 }
 
 .error {
-  color: var(--danger);
+  color: var(--wts-danger);
   font-family: var(--sans);
   font-size: var(--step--1);
 }
@@ -773,8 +643,8 @@ legend,
 }
 
 .filter-tag.warn {
-  border-color: var(--warn);
-  background: var(--warn-subtle);
+  border-color: var(--wts-warn);
+  background: var(--wts-warn-bg);
 }
 
 .filter-tag button {
@@ -801,7 +671,7 @@ legend,
 
 @media (hover: hover) and (pointer: fine) {
   .filter-tag button:hover {
-    color: var(--danger);
+    color: var(--wts-danger);
   }
 }
 
@@ -841,7 +711,7 @@ legend,
 .evidence-warning {
   margin: 0;
   padding: var(--space-2xs) var(--space-xs);
-  background: var(--warn-subtle);
+  background: var(--wts-warn-bg);
 }
 
 .evidence {
@@ -1006,7 +876,7 @@ legend,
   border-radius: var(--radius-small);
   background: var(--paper-raised);
   color: var(--ink);
-  border: 1px solid var(--field);
+  border: 1px solid var(--wts-edge);
   font-family: var(--sans);
   font-size: var(--step--1);
 }
@@ -1110,13 +980,6 @@ legend,
 }
 
 /* a judgemental word in the briefing's own voice: flagged for the reader, never silently changed */
-.loaded {
-  text-decoration: underline wavy var(--danger);
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.22em;
-  text-decoration-skip-ink: none;
-}
-
 .ai-note {
   margin-block-start: var(--space-xs);
   font-family: var(--sans);
@@ -1173,21 +1036,16 @@ legend,
   font-size: var(--step-0);
 }
 
-.report-form label {
+/* a field's name (the kit's wts-label) above it; the choices are the kit's wts-choice */
+.report-form label:not(.wts-choice) {
+  display: block;
+}
+
+/* one choice to a line */
+.report-form fieldset {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.report-form fieldset label {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5em;
-}
-
-.report-form textarea,
-.report-form input:not([type="radio"]) {
-  inline-size: 100%;
+  align-items: start;
 }
 
 /* A field people never see; spam bots fill it in. Kept out of view and out of the tab order. */
@@ -1208,7 +1066,7 @@ legend,
 
 .form-error {
   margin: 0;
-  color: var(--danger);
+  color: var(--wts-danger);
 }
 
 /* what a form still needs while its button can't be used (Charts, Compare, Timelines), linked to the button */
@@ -1221,12 +1079,12 @@ legend,
 .admin-alert {
   margin-block: var(--space-2xs);
   padding: var(--space-xs) var(--space-s);
-  background: var(--warn-subtle);
+  background: var(--wts-warn-bg);
   font-family: var(--sans);
 }
 
 .admin-alert.error {
-  color: var(--danger);
+  color: var(--wts-danger);
 }
 
 .admin-alert.ok {
@@ -1380,7 +1238,7 @@ legend,
   padding: var(--space-xs) var(--space-s);
   max-inline-size: var(--measure);
   background: var(--paper-sunk);
-  border: 1px dashed var(--field);
+  border: 1px dashed var(--wts-edge);
   border-radius: var(--radius);
   font-family: var(--sans);
   font-size: var(--step--1);
@@ -1429,10 +1287,6 @@ legend,
 }
 
 /* beside a source card in a briefing's list of sources */
-.source-group li > .statement {
-  margin-inline-start: var(--space-m);
-}
-
 .statement-pointers {
   margin-block: var(--space-2xs);
   padding-inline-start: 1.3em;
@@ -1452,7 +1306,7 @@ legend,
 }
 
 .statement-count.over {
-  color: var(--danger);
+  color: var(--wts-danger);
 }
 
 .named-times {
@@ -1533,50 +1387,54 @@ legend,
   margin-block-end: var(--space-xs);
 }
 
-.source-group ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.source-card {
+/* the sources under a briefing are the kit's source cards (wts-sources, wts-source), each group two columns where
+   there is room; a source from the Lords has its number on the Lords' red */
+.wts-source {
   --house: var(--commons);
-  --cloth: var(--cloth-commons);
-
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: start;
-  gap: var(--space-2xs) var(--space-s);
-  inline-size: 100%;
-  text-align: start;
-  background: var(--panel);
-  border: 0;
-  border-radius: var(--radius);
-  padding-block: var(--space-xs);
-  padding-inline: var(--space-s);
+  position: relative;
 }
 
-:is(.source-card, .drawer)[data-house="lords"] {
+.wts-source[data-house="lords"],
+.drawer[data-house="lords"] {
   --house: var(--lords);
   --cloth: var(--cloth-lords);
+  --wts-cloth: var(--cloth-lords);
+}
+
+/* the speaker opens the source beside the briefing, and the whole card answers a click or tap as it does */
+.source-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.source-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.source-open:focus-visible {
+  outline: none;
+}
+
+.wts-source:has(.source-open:focus-visible) {
+  outline: var(--wts-focus-width) solid var(--wts-focus);
+  outline-offset: var(--wts-focus-offset);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .source-card:hover {
-    background: color-mix(in oklch, var(--house) 8%, var(--panel));
+  .wts-source:has(.source-open:hover) .att {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .source-card {
-    transition:
-      transform 160ms var(--ease-out),
-      background-color 160ms var(--ease-out),
-      border-color 160ms var(--ease-out);
-  }
+/* what is beside a card (a statement, a registered interest) stays above the card's click area */
+.wts-source > :not(.wts-source__who) {
+  position: relative;
 }
 
 /* source numbers on the House's cloth */
@@ -1592,13 +1450,6 @@ legend,
   color: var(--on-cloth);
   font-size: var(--step--1);
   font-weight: 600;
-}
-
-.source-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1em;
-  font-size: var(--step--1);
 }
 
 .att {
@@ -1622,22 +1473,16 @@ legend,
 }
 
 .colref {
-  font-size: var(--step--1);
-  color: var(--ink-faint);
   white-space: nowrap;
-  padding-block-start: 0.35em;
 }
 
-/* composer */
+/* the question box: the kit's wts-ask. The site adds where it stands: under the introduction on the home page, and
+   pinned to the foot of the screen under a briefing, with the search's settings beside the choices. */
 
 .composer {
   position: sticky;
   inset-block-end: 0;
   z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: start; /* the question box level with Ask, the smaller links under the button */
-  gap: var(--space-xs);
   padding-block: var(--space-s) calc(var(--space-s) + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to bottom, transparent, var(--paper) 30%);
   /* the faded strip along the top must not swallow taps meant for the content behind it */
@@ -1684,91 +1529,14 @@ legend,
   background: none;
 }
 
-.composer textarea {
-  flex: 1;
-  field-sizing: content;
-  min-block-size: 2lh;
-  max-block-size: 9lh;
-  resize: none;
-  font-size: max(16px, var(--step-0));
-  line-height: 1.45;
-  padding-block: 0.7em;
-  padding-inline: 1.1em;
-  border-color: var(--field);
-  border-radius: var(--radius);
-}
-
-.composer textarea:focus-visible {
-  outline-offset: 0;
-}
-
-.composer-buttons {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.2rem;
-}
-
-.composer-buttons .primary {
-  padding-block: 0.85em;
-}
-
-.composer-buttons .link {
+/* "Settings" stands on its own, so it gets the 24px target WCAG 2.2 asks for */
+.ask-settings {
+  min-block-size: var(--wts-target-min);
   white-space: nowrap;
-  text-align: center;
-  min-block-size: 1.5rem; /* "Settings" stands on its own, so it gets the 24px target WCAG 2.2 asks for */
 }
 
-/* what to show: an executive summary, a chronological briefing or the sources only, as a choice under the box */
-.answer-kind {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs) var(--space-m);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-family: var(--sans);
-  font-size: var(--step--1);
-}
-
-.answer-kind label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-block-size: 2.75rem; /* a comfortable tap target */
-  cursor: pointer;
-}
-
-.answer-kind input {
-  accent-color: var(--accent);
-  inline-size: 1.1em;
-  block-size: 1.1em;
-  margin: 0;
-}
-
-.answer-kind .muted {
-  color: var(--ink-faint);
-}
-
-.q-hint {
-  color: var(--danger, #a4262c);
-  font-weight: 600;
-}
-
-/* on a phone the choices wrap closer together, each with its note */
-@media (width < 30rem) {
-  .answer-kind {
-    gap: var(--space-2xs) var(--space-s);
-  }
-
-  /* the notes stay, (AI) and (no AI): whether AI is used is the point of the choice (the owner, 1 December 2026) */
-}
-
-/* under a briefing the pinned box stays short: the choice sits on one tight line */
-.composer-dock .answer-kind label {
+/* under a briefing the pinned box stays short: the choices sit on one tight line */
+.composer-dock .wts-ask__kind .wts-choice {
   min-block-size: 2rem;
 }
 
@@ -2059,54 +1827,6 @@ legend,
   margin-block-start: var(--space-2xs);
 }
 
-/* footer: the family shelf, the site's own links, then the independence and licence notices */
-
-.footer {
-  row-gap: var(--space-xs);
-  margin-block-start: var(--space-l);
-  padding-block-end: var(--space-m);
-  background: var(--panel);
-  font-size: var(--step--1);
-  color: var(--ink-soft);
-}
-
-.footer > .family-shelf {
-  grid-column: full-width;
-}
-
-.family-shelf > .wts-shelf {
-  margin-block: 0;
-  border-block-end: 1px solid var(--rule);
-}
-
-.footer > p {
-  max-inline-size: var(--measure);
-}
-
-.footer a {
-  color: inherit;
-}
-
-.footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-  padding-block-start: var(--space-xs);
-}
-
-.footer-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 1.5rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .footer a:hover {
-    color: var(--ink);
-    text-decoration-thickness: 2px;
-  }
-}
-
 /* sign-in page (invite-only mode): the name on the green band, then the form */
 
 .login {
@@ -2186,12 +1906,7 @@ legend,
   max-inline-size: var(--measure);
 }
 
-.prose h1 {
-  font-size: var(--step-3);
-}
-
 .prose h2 {
-  font-size: var(--step-2);
   margin-block-start: var(--space-l);
   scroll-margin-block-start: var(--space-m);
 }
@@ -2229,9 +1944,8 @@ legend,
   margin-block-start: calc(var(--space-2xs) - var(--space-s));
 }
 
+/* a page's first paragraph is the kit's wts-lede; the site keeps it in full ink */
 .intro-text {
-  font-size: var(--step-1);
-  line-height: 1.45;
   color: var(--ink);
 }
 
@@ -2309,11 +2023,11 @@ legend,
 }
 
 .status-list dd[data-state="paused"]::before {
-  background: var(--warn);
+  background: var(--wts-warn);
 }
 
 .status-list dd[data-state="unavailable"]::before {
-  background: var(--danger);
+  background: var(--wts-danger);
 }
 
 @media (width < 40rem) {
@@ -2342,50 +2056,13 @@ legend,
   font-size: var(--step--1);
 }
 
-/* hidden until a keyboard user tabs to it */
-.skip-link {
-  position: absolute;
-  inset-block-start: var(--space-2xs);
-  inset-inline-start: var(--space-2xs);
-  z-index: 50;
-  padding: var(--space-2xs) var(--space-s);
-  background: var(--paper-raised);
-  color: var(--accent-strong);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
-  font-family: var(--sans);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus-visible {
-  transform: none;
-}
-
 main:focus {
   outline: none;
-}
-
-.visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* narrow screens */
 
 @media (width < 40rem) {
-  .source-card {
-    grid-template-columns: auto 1fr;
-  }
-
-  .colref {
-    grid-column: 2;
-    padding-block-start: 0;
-  }
-
   .facts {
     grid-template-columns: 1fr;
   }
@@ -2408,71 +2085,44 @@ main:focus {
   margin-block-end: var(--space-m);
 }
 
-/* the briefing beside the record on wide screens; on narrower ones one column, the records found first */
-.briefing-grid {
-  position: relative;
-  display: grid;
-  gap: var(--space-m);
-}
-
+/* the briefing and the record beside it are the kit's wts-briefing (24rem for the record from 64rem). While the
+   briefing is written, the records found (the pile) stand in the side column on a wide screen; on a narrower one
+   they are shown too, above the text once it is coming. */
 @media (min-width: 64rem) {
-  .briefing-grid.has-side {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
-    column-gap: var(--space-xl);
-    align-items: start;
+  .wts-briefing:has(> .briefing-pile) {
+    grid-template-columns: minmax(0, 1fr) var(--wts-record-width);
   }
 
-  .briefing-side {
+  .briefing-pile {
     position: sticky;
     top: var(--space-s);
-    align-self: start;
-  }
-
-  .briefing-side .wts-record {
-    position: static;
   }
 }
 
 @media (width < 64rem) {
-  /* once the text is coming, the shelf of records found sits above it, under what was found */
-  .has-text > .briefing-side {
+  .has-text > .briefing-pile {
     order: -1;
   }
-
-  .wts-connector {
-    display: none;
-  }
 }
 
-.briefing-main {
-  min-inline-size: 0;
-}
-
-.briefing-side {
-  min-inline-size: 0;
+.briefing-pile,
+.wts-briefing__side {
   display: grid;
+  align-content: start;
   gap: var(--space-2xs);
 }
 
-/* while a new briefing's checks run up, each quotation takes the record's highlight in its turn */
-.answer-body.is-checking .wts-quote--checked:not(.is-checked) {
+/* while a new briefing's checks run up, each quotation takes the record's highlight in its turn (the kit's
+   is-pending hides its tick) */
+.wts-quote--checked.is-pending {
   background: transparent;
-}
-
-.answer-body.is-checking .wts-quote--checked:not(.is-checked) .wts-quote__tick {
-  visibility: hidden;
 }
 
 .answer-body .wts-chip {
   min-block-size: var(--wts-target-min);
 }
 
-/* a chip that folds onto two lines keeps its name beside its number, read from the left (a button centres its text);
-   on a narrow line a chip with an interest mark puts the mark under the name, rather than squeezing the two */
-.answer-body .wts-chip__in {
-  text-align: start;
-}
-
+/* on a narrow line a chip with an interest mark puts the mark under the name, rather than squeezing the two */
 .answer-body .wts-chip__in:has(.chip-interest) {
   flex-wrap: wrap;
   row-gap: 0;
@@ -2507,26 +2157,21 @@ main:focus {
   white-space: pre-line;
 }
 
-/* a card's place and date give way to its column, rather than running under it */
-.wts-card__top > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* the passage beside the briefing stays clear of the question box pinned to the foot of the screen */
 @media (min-width: 64rem) {
-  .briefing-side .wts-passage {
+  .wts-briefing__side .wts-passage {
     max-block-size: min(20rem, calc(100svh - var(--composer-h) - 24rem));
     min-block-size: 8rem;
   }
 
-  .briefing-side .wts-pile {
+  .briefing-pile .wts-pile {
     max-block-size: min(62vh, calc(100svh - var(--composer-h) - 6rem));
   }
 
   /* the whole panel fits above the question box, and scrolls on its own when its slip is longer, so its foot (the
      source's details) can always be reached: it is sticky, so the page's own scrolling never brings it into view */
-  .briefing-side {
+  .briefing-pile,
+  .wts-briefing__side .wts-record {
     max-block-size: calc(100svh - var(--composer-h) - 2 * var(--space-s));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2607,7 +2252,7 @@ main:focus {
   max-inline-size: var(--measure);
 }
 
-.briefing-side > .wts-record__title {
+.briefing-pile > .wts-record__title {
   margin: 0;
 }
 
@@ -2695,7 +2340,6 @@ main:focus {
     background: #fff;
   }
 
-  .masthead-actions,
   .controls,
   .composer,
   .drawer,
@@ -2704,9 +2348,7 @@ main:focus {
   .filter-tag button,
   .empty .examples,
   .examples-head,
-  .footer-nav,
   .banner,
-  .phase-banner,
   .status::before {
     display: none !important;
   }
@@ -2738,30 +2380,25 @@ main:focus {
   }
 
   /* the kit prints chips as their numbers and leaves the record panel, the sheet and the wait off the page */
-  .briefing-grid {
+  .wts-briefing {
     display: block;
   }
 
-  .briefing-side,
+  .briefing-pile,
+  .wts-briefing__side,
   .wait,
   .slip-details {
     display: none !important;
   }
 
-  .source-card {
+  .wts-source {
     break-inside: avoid;
-    box-shadow: none;
   }
 
-  .source-card .print-only {
-    grid-column: 2 / -1;
+  .wts-source .print-only {
     font-size: var(--step--2);
     color: #444;
     overflow-wrap: anywhere;
-  }
-
-  .footer {
-    border-block-start: 1px solid #999;
   }
 }
 
@@ -2829,19 +2466,6 @@ main:focus {
   gap: var(--space-s);
   align-items: center;
   margin-block: var(--space-m) var(--space-s);
-}
-
-.support-actions .donate-link {
-  font-family: var(--sans);
-  font-size: var(--step--1);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: var(--radius-small);
-  padding-block: 0.6em;
-  padding-inline: 1.2em;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid var(--accent);
 }
 
 /* topic briefings */
@@ -3645,15 +3269,6 @@ main:focus {
   }
 }
 
-/* on touch screens, footer links get a comfortable tap area (32px tall) */
-@media (pointer: coarse) {
-  .footer-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2rem;
-  }
-}
-
 /* suggested follow-up questions under the latest briefing */
 .follow-ups {
   display: flex;
@@ -3668,7 +3283,7 @@ main:focus {
   text-align: start;
   color: var(--ink);
   background: var(--paper-raised);
-  border: 1px solid var(--field);
+  border: 1px solid var(--wts-edge);
   border-radius: var(--radius-small);
   padding-block: 0.35em;
   padding-inline: 0.9em;
@@ -3782,7 +3397,7 @@ main:focus {
   font-size: var(--step--1);
   padding: 0.3em 0.7em;
   min-block-size: 2.25rem;
-  border: 1px solid var(--field);
+  border: 1px solid var(--wts-edge);
   border-radius: var(--radius-small);
   background: var(--paper);
   color: var(--ink);

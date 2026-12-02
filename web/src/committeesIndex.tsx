@@ -34,8 +34,8 @@ function Index() {
       <form className="people-search-form" role="search" action="/witnesses" method="get">
         <label htmlFor="w-q">Who gave evidence? Search an organisation or person</label>
         <div className="ask-row">
-          <input id="w-q" name="q" placeholder="for example NHS England" />
-          <button type="submit" className="primary">
+          <input id="w-q" name="q" placeholder="for example NHS England" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>

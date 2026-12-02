@@ -113,12 +113,12 @@ function Debate({ path }: { path: string }) {
       </p>
       <h1>{d.title}</h1>
       {statement ? (
-        <p className="intro-text">
+        <p className="intro-text wts-lede">
           A written ministerial statement: how the Government tells Parliament about a decision or development without
           a debate. The minister is shown with their party, seat and role on the day.
         </p>
       ) : (
-        <p className="intro-text">
+        <p className="intro-text wts-lede">
           {d.contributions > 0 ? (
             <>
               {d.contributions} contribution{d.contributions === 1 ? "" : "s"} from {d.speakers} member
@@ -141,8 +141,8 @@ function Debate({ path }: { path: string }) {
       <form className="ask-about" action="/" method="get">
         <label htmlFor="debate-q">Ask about this {statement ? "statement" : "debate"}</label>
         <div className="ask-row">
-          <input id="debate-q" name="q" defaultValue={question} />
-          <button type="submit" className="primary">
+          <input id="debate-q" name="q" defaultValue={question} className="wts-field" />
+          <button type="submit" className="wts-button">
             Ask
           </button>
         </div>

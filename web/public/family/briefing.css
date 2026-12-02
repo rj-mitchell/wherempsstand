@@ -4,19 +4,17 @@
    Nothing here relies on colour alone: every mark has a shape or words as well, and a text equivalent for screen
    readers in the markup. Anything that moves is inside prefers-reduced-motion: no-preference. */
 
+/* --wts-warn and --wts-warn-bg, the colour of points to check, are in family.css since kit 2.5.0 */
 :root {
-  --wts-warn: #8A4B00;          /* text and marks for points to check: 7.0:1 on the page */
-  --wts-warn-bg: #FFF4E5;
   --wts-mark-mps: #D9EBDF;      /* the record's highlight, in each cloth: ink stays above 12:1 on it */
   --wts-mark-councils: #F1E4D6;
   --wts-mark-countries: #D8E8F4;
   --wts-mark-landlords: #E3E6E8;
   --wts-mark-lives: #EDE1EF;
+  --wts-record-width: 24rem;    /* the record beside the briefing */
 }
 @supports (color: light-dark(#000, #fff)) {
   :root {
-    --wts-warn: light-dark(#8A4B00, #F0B46A);
-    --wts-warn-bg: light-dark(#FFF4E5, #2A1F12);
     --wts-mark-mps: light-dark(#D9EBDF, #1E3B2E);
     --wts-mark-councils: light-dark(#F1E4D6, #3A2A1C);
     --wts-mark-countries: light-dark(#D8E8F4, #17344A);
@@ -27,7 +25,6 @@
 @supports not (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
     :root {
-      --wts-warn: #F0B46A; --wts-warn-bg: #2A1F12;
       --wts-mark-mps: #1E3B2E; --wts-mark-councils: #3A2A1C; --wts-mark-countries: #17344A;
       --wts-mark-landlords: #2B3236; --wts-mark-lives: #33233A;
     }
@@ -39,7 +36,70 @@
 .wts-cloth--landlords { --wts-mark: var(--wts-mark-landlords); }
 .wts-cloth--lives { --wts-mark: var(--wts-mark-lives); }
 
-.wts-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* .wts-vh (hidden from the eye, read by screen readers) is in family.css since kit 2.5.0 */
+
+/* The question box (2.5.0), the same on the three briefing sites: one wide box that grows with the question from
+   one line to four, "Ask" beside it at the height of one line, and under them what to show, as three choices that
+   wrap. The box is a wts-field and the button a wts-button (family.css); Enter asks, Shift+Enter starts a new line. */
+.wts-ask { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; margin: 0; }
+.wts-ask__box.wts-field { flex: 1 1 12rem; inline-size: auto; min-inline-size: 0; padding: .7rem 1rem; line-height: inherit;
+  field-sizing: content; min-block-size: calc(1lh + 1.4rem + 2px); max-block-size: calc(4lh + 1.4rem + 2px); resize: none; }
+@supports not (field-sizing: content) {
+  /* a box that cannot grow is tall enough for its placeholder: four lines on the narrowest phones, then three, then two */
+  .wts-ask__box.wts-field { block-size: calc(4lh + 1.4rem + 2px); }
+  @media (min-width: 22rem) { .wts-ask__box.wts-field { block-size: calc(3lh + 1.4rem + 2px); } }
+  @media (min-width: 30rem) { .wts-ask__box.wts-field { block-size: calc(2lh + 1.4rem + 2px); } }
+}
+/* as tall as one line of the box, and wide enough for "Find" as for "Ask", so nothing moves when the choice changes */
+.wts-ask__go.wts-button { flex: none; min-block-size: calc(1lh + 1.4rem + 2px); min-inline-size: 4.75rem; padding-inline: 1.4rem;
+  font-size: inherit; line-height: inherit; }
+.wts-ask__under { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; min-inline-size: 0; font-size: 1rem; }
+.wts-ask__kind { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.wts-ask__note { color: var(--wts-ink-muted); }
+/* "Type a question first.", said when Ask is pressed with nothing typed */
+.wts-ask__hint { margin: 0; color: var(--wts-warn); font-weight: 600; }
+.wts-ask__hint:not(:empty) { padding-block: .4rem; }
+@media (max-width: 30rem) { .wts-ask__kind { column-gap: 1rem; } }
+
+/* The briefing and the record beside it (2.5.0): one column, and from 64rem a second, 24rem wide, for the record
+   (wts-record inside wts-briefing__side). Below that the side column and the connector are not drawn: the record
+   opens in the sheet. wts-briefing__wide is for what runs across both columns (the question, the check strip). */
+.wts-briefing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; }
+.wts-briefing__main, .wts-briefing__side { min-inline-size: 0; }
+.wts-briefing__wide { grid-column: 1 / -1; min-inline-size: 0; }
+.wts-briefing__side { align-self: stretch; }
+@media (min-width: 64rem) {
+  .wts-briefing:has(> .wts-briefing__side:not([hidden])) { grid-template-columns: minmax(0, 1fr) var(--wts-record-width); }
+}
+@media (max-width: 63.99rem) {
+  .wts-briefing__side, .wts-briefing .wts-connector { display: none !important; }
+}
+
+/* The sources under a briefing (2.5.0): each on the family's grey panel, its number in the cloth as on its chip,
+   who and where in the body face, the record's words in the serif. Two columns where there is room. */
+.wts-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 56rem) { .wts-sources { grid-template-columns: minmax(0, 1fr); } }
+.wts-source { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: .4rem .75rem; margin: 0;
+  padding: 1rem 1.2rem; background: var(--wts-paper); color: var(--wts-ink); font-size: 1rem; scroll-margin-block-start: 1rem; }
+.wts-source > * { grid-column: 2; min-inline-size: 0; margin: 0; }
+.wts-source__n { grid-column: 1; grid-row: 1; align-self: start; min-inline-size: 1.9em; padding: .1em .45em; border-radius: .8em;
+  background: var(--wts-cloth); color: var(--wts-on-cloth); font-family: var(--wts-sans); font-size: .875rem; font-weight: 700;
+  line-height: 1.5; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wts-source__meta { color: var(--wts-ink-muted); font-size: .9375rem; }
+.wts-source__who { font-weight: 600; }
+.wts-source__quote { font-family: var(--wts-serif); line-height: 1.6; white-space: pre-line; }
+.wts-source__links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: .9375rem; }
+.wts-source__links a { display: inline-flex; align-items: center; min-block-size: var(--wts-target-min); }
+.wts-source:target, .wts-source.is-shown { outline: 3px solid var(--wts-cloth-text); outline-offset: 2px; }
+@media (pointer: coarse) { .wts-source__links a { min-block-size: var(--wts-target); } }
+
+/* A judgemental word in the AI's own voice (2.5.0): a solid underline in the colour of points to check, on its tint,
+   and said in words to screen readers: <span class="wts-loaded">scandalous<span class="wts-vh"> (flagged as a
+   judgemental word)</span></span>. Solid, because a wavy line already means a quotation not found and a dotted one no source. */
+.wts-loaded { text-decoration: underline solid var(--wts-warn); text-decoration-thickness: 2px; text-underline-offset: .2em;
+  background: var(--wts-warn-bg); }
+/* while the checks' results run up, a quotation's tick waits for its turn */
+.wts-quote.is-pending .wts-quote__tick { visibility: hidden; }
 
 /* The check strip: at the top of every briefing, a band in the site's cloth with the three counts in words */
 .wts-check { background: var(--wts-cloth); color: var(--wts-on-cloth); border-radius: 6px; padding: 1rem 1.25rem;
@@ -241,6 +301,9 @@
   .wts-chip__in { border-color: LinkText; }
   .wts-checking__bar::before { background: CanvasText; }
   .wts-nosource { text-decoration-color: CanvasText; }
+  .wts-loaded { background: none; text-decoration-color: CanvasText; }
+  .wts-source { border: 1px solid CanvasText; }
+  .wts-source__n { border: 1px solid CanvasText; }
 }
 
 /* Print and PDF: the numbers stay, the names go to the printed reference list, the panels stay off the page */
@@ -252,5 +315,10 @@
   .wts-chip__n { background: none; color: #000; padding: 0; min-width: 0; }
   .wts-chip__n::before { content: "["; } .wts-chip__n::after { content: "]"; }
   .wts-quote--checked { background: none; }
+  .wts-loaded { background: none; }
+  .wts-ask { display: none !important; }
+  .wts-briefing, .wts-sources { display: block; }
+  .wts-source { break-inside: avoid; margin-block-end: .75rem; background: none; border: 1px solid #888; }
+  .wts-source__n { background: none; color: #000; padding: 0; }
   .wts-record, .wts-sheet, .wts-sheet__back, .wts-connector, .wts-stages, .wts-pile, .wts-checking { display: none !important; }
 }

@@ -36,7 +36,7 @@ export function SupportReminder({ count, donateUrl, onClose }: { count: number; 
       </p>
       <div className="support-actions">
         <a
-          className="donate-link"
+          className="wts-button donate-link"
           href={donateUrl}
           target="_blank"
           rel="noopener"
@@ -45,7 +45,7 @@ export function SupportReminder({ count, donateUrl, onClose }: { count: number; 
         >
           Go to the Donate page
         </a>
-        <button type="button" className="secondary" ref={later} onClick={() => ref.current?.close()}>
+        <button type="button" className="wts-button wts-button--secondary" ref={later} onClick={() => ref.current?.close()}>
           Not now, carry on
         </button>
       </div>

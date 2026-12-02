@@ -73,7 +73,7 @@ function Edm({ id }: { id: string }) {
         {e.date_tabled ? `, tabled ${fmtDate(e.date_tabled)}` : ""}
       </p>
       <h1>{e.title}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         Tabled by <Member m={e.sponsor} />
         {e.sponsors_count != null && `, with ${e.sponsors_count} signature${e.sponsors_count === 1 ? "" : "s"}`}.
       </p>
@@ -98,8 +98,8 @@ function Edm({ id }: { id: string }) {
       <form className="ask-about" action="/" method="get">
         <label htmlFor="edm-ask">Ask about this subject</label>
         <div className="ask-row">
-          <input id="edm-ask" name="q" defaultValue={question} />
-          <button type="submit" className="primary">
+          <input id="edm-ask" name="q" defaultValue={question} className="wts-field" />
+          <button type="submit" className="wts-button">
             Ask
           </button>
         </div>

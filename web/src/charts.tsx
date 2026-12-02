@@ -72,8 +72,8 @@ function Charts() {
       >
         <label htmlFor="words">Words or a phrase</label>
         <div className="ask-row">
-          <input id="words" value={words} onChange={(e) => setWords(e.target.value)} placeholder="for example food banks" required />
-          <button type="submit" className="primary" disabled={!!need} aria-describedby={need ? "words-need" : undefined}>
+          <input id="words" value={words} onChange={(e) => setWords(e.target.value)} placeholder="for example food banks" required className="wts-field" />
+          <button type="submit" className="wts-button" disabled={!!need} aria-describedby={need ? "words-need" : undefined}>
             Draw chart
           </button>
         </div>
@@ -168,7 +168,7 @@ function Charts() {
             <summary>Show the numbers</summary>
             <div className="table-wrap">
               <table className="admin-table">
-                <caption className="visually-hidden">Contributions by year</caption>
+                <caption className="wts-visually-hidden">Contributions by year</caption>
                 <thead>
                   <tr>
                     <th scope="col">Year</th>

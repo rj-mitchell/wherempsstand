@@ -44,7 +44,8 @@ def built(html: str) -> str:
         html = re.sub(r"<!--#include (family/)?([\w-]+)-->", lambda m: (
             WEB / "public" / "family" / f"{m[2]}.html" if m[1] else WEB / "partials" / f"{m[2]}.html").read_text(),
             html)
-    return html
+    # the kit's footer leaves a place for the site's licence sentence, partials/notices.html
+    return html.replace("<!-- wts:notices -->", (WEB / "partials" / "notices.html").read_text().strip())
 
 
 def finished(html: str) -> str:
@@ -103,9 +104,8 @@ def test_off_every_page_is_the_built_file_byte_for_byte_and_no_policy_is_sent(si
     client = site(False)
     for path in PAGES:
         r = client.get(path)
-        if path != "/":  # the home page is its file with what search engines are told about the site (app.py: home)
-            name = {"/no-such-page": "404"}.get(path, path.strip("/"))
-            assert r.content == (dist / f"{name}.html").read_bytes(), path
+        name = {"/no-such-page": "404", "/": "index"}.get(path, path.strip("/"))
+        assert r.content == (dist / f"{name}.html").read_bytes(), path
         assert "content-security-policy" not in r.headers, path
         assert not re.search(r"measure\.js|data-wts-measure-open|Measurement choices", r.text), path
     privacy = client.get("/privacy").text
@@ -130,11 +130,14 @@ def test_on_every_page_loads_measure_js_once_and_the_footer_has_measurement_choi
         assert "googletagmanager" not in r.text, path  # only measure.js loads it, and only after "Accept"
         assert int(r.headers["content-length"]) == len(r.content), path
         assert "etag" not in r.headers, path
-        for footer in re.findall(r'<footer class="footer full-width">.*?</footer>', body, flags=re.S):
-            # still the family's six links; "Measurement choices" a line of its own after the notices
-            assert len(re.findall(r"<a ", footer.split('<nav class="footer-nav"')[1].split("</nav>")[0])) == 6
-            assert re.search(r'<p class="licence">.*?</p>\s*' + re.escape(measure.CHOICES) + r"\s*</footer>",
-                             footer, flags=re.S), path
+        footers = re.findall(r'<footer class="footer">.*?</footer>', body, flags=re.S)
+        assert footers, path
+        for footer in footers:
+            # still the family's six links; "Measurement choices" a second line of notices after the first
+            assert len(re.findall(r"<a ", footer.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 6
+            assert re.search(r'<p class="wts-foot__notices">Independent\. .*?mySociety</a>\.</p>\s*'
+                             + re.escape(measure.CHOICES) + r"\s*</div>\s*</div>", footer, flags=re.S), path
+            assert footer.count("Measurement choices") == 1, path
     # a HEAD answer says what the GET would send
     head = client.head("/about")
     assert head.status_code == 200 and int(head.headers["content-length"]) == len(client.get("/about").content)
