@@ -2,6 +2,5 @@
 export const BRAND = {
   name: "Where MPs Stand",
   tagline: "Sourced briefings on the record of Parliament",
-  independence:
-    "Independent. Not affiliated with the UK Parliament.",
+  // the footer's independence line is the kit's (public/family/footer.html)
 };

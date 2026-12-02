@@ -3,10 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BRAND } from "../brand";
 import { SiteFooter } from "../components/SiteFooter";
 import { FAMILY, PROJECTS, sister } from "../family";
-import { FOOTER } from "../nav";
 
 const web = resolve(__dirname, "../..");
 const read = (path: string) => readFileSync(join(web, path), "utf8");
@@ -38,11 +36,14 @@ describe("the Where They Stand family binding", () => {
     expect(read("partials/head.html")).not.toMatch(/og:site_name|og:locale|twitter:card|rel="manifest"|rel="preload"/);
     expect(read("partials/header.html")).toContain('<div class="family-endorse"><!--#include family/endorsement--></div>');
     expect(read("partials/footer.html")).toContain('<div class="family-shelf"><!--#include family/shelf--></div>');
+    expect(read("partials/footer.html")).toContain('<div class="family-foot"><!--#include family/footer--></div>');
     expect(pages.length).toBeGreaterThan(30);
     for (const page of pages) {
       const html = read(page);
       expect(html, page).toContain("<!--#include head-->");
-      expect(html, page).toContain('<body class="wts-headings">');
+      // the kit's page, type, links and focus ring, its headings and Commons green (kit 2.5.0)
+      expect(html, page).toContain('<body class="wts-base wts-headings wts-cloth--mps">');
+      expect(html, page).toMatch(/<main id="main" tabindex="-1" class="wts-wrap /);
       // one set of icons and one theme colour: the kit's
       expect(html, page).not.toMatch(/rel="(icon|apple-touch-icon)"|name="theme-color"/);
     }
@@ -52,9 +53,9 @@ describe("the Where They Stand family binding", () => {
   it("every page's footer reaches the same pages, in the family's order, and If you're named is a step away", () => {
     for (const page of pages) expect(read(page), page).toContain("<!--#include footer-->");
     const partial = document.createElement("div");
-    partial.innerHTML = read("partials/footer.html");
-    const links = [...partial.querySelectorAll(".footer-nav a")].map((a) => [a.textContent, a.getAttribute("href")]);
-    expect(links).toEqual(FOOTER.map((l) => [l.label, l.href]));
+    partial.innerHTML = FAMILY.footer;
+    expect(partial.querySelector("nav")?.getAttribute("aria-label")).toBe("About this site");
+    const links = [...partial.querySelectorAll(".wts-foot__links a")].map((a) => [a.textContent, a.getAttribute("href")]);
     // at most six, in this order (family/GLOSSARY.md, "Footer links"); "If you're named" is not one of them
     expect(links.map(([label]) => label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
     for (const page of ["corrections.html", "about.html"]) {
@@ -62,23 +63,24 @@ describe("the Where They Stand family binding", () => {
     }
   });
 
-  it("the home page's footer is the static pages' footer", () => {
+  it("the home page's footer is the static pages' footer: the kit's, with the site's licence sentence", () => {
     const { container } = render(<SiteFooter />);
     const kit = document.createElement("div");
     kit.innerHTML = FAMILY.shelf;
     expect(container.querySelector(".family-shelf")?.innerHTML).toBe(kit.innerHTML);
     expect(container.querySelectorAll(".family-shelf .wts-book")).toHaveLength(6);  // five sites and Understudy: Lumaya
-    expect(container.querySelector(".independence")?.textContent).toBe(BRAND.independence);
-    expect(read("partials/footer.html")).toContain(`<p class="independence">${BRAND.independence}</p>`);
-    // the licence notices are one paragraph, word for word the same as the static pages'
-    const partial = document.createElement("div");
-    partial.innerHTML = read("partials/footer.html");
+    // the kit's footer.html, with the licence sentence (partials/notices.html) where the kit leaves room for it
+    const foot = read("public/family/footer.html");
+    expect(foot).toContain("<!-- wts:notices -->");
+    expect(FAMILY.footer).toBe(foot.replace("<!-- wts:notices -->", read("partials/notices.html").trim()));
+    expect(container.querySelector(".family-foot")?.innerHTML).toBe(FAMILY.footer);
     const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
-    expect(text(container.querySelector(".licence"))).toBe(text(partial.querySelector(".licence")));
-    expect(container.querySelectorAll(".footer > p.licence")).toHaveLength(1);
-    expect(BRAND.independence).toBe(
-      "Independent. Not affiliated with the UK Parliament.", // the footer's short form (family/GLOSSARY.md)
-    );
+    const notices = container.querySelectorAll(".wts-foot__notices");
+    expect(notices).toHaveLength(1);
+    // the independence line's short form (family/GLOSSARY.md), then the licence sentence, in one paragraph
+    expect(text(notices[0])).toMatch(/^Independent\. Not affiliated with the UK Parliament\. The code is under AGPL-3\.0 and the briefings under CC BY 4\.0\. Contains Parliamentary information/);
+    // the static pages build the same: partials/footer.html includes the kit's footer, filled in by vite.config.ts
+    expect(read("vite.config.ts")).toContain('readFileSync(here("./partials/notices.html"), "utf8").trim()');
   });
 
   it("says the family's words where the glossary fixes them, in the static pages and in the app", () => {
@@ -90,7 +92,7 @@ describe("the Where They Stand family binding", () => {
     const app = read("src/App.tsx");
     expect(header).toContain(`<strong class="wts-phase__tag">Beta</strong> <span>${banner}</span>`);
     expect(app).toContain(banner);
-    expect(header).toContain('<a class="skip-link" href="#main">Skip to main content</a>');
+    expect(header).toContain('<a class="wts-skip" href="#main">Skip to main content</a>');
     expect(app).toContain("Skip to main content");
     for (const text of [header, app]) expect(text).toContain('aria-label="Main"');
     const missing = read("404.html");

@@ -88,8 +88,8 @@ function Edms() {
       >
         <label htmlFor="edm-q">Search the motions</label>
         <div className="ask-row">
-          <input id="edm-q" name="q" defaultValue={q} placeholder="for example hospices" />
-          <button type="submit" className="primary">
+          <input id="edm-q" name="q" defaultValue={q} placeholder="for example hospices" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>
@@ -117,7 +117,7 @@ function Edms() {
           {pages > 1 && (
             <nav className="week-nav" aria-label="Pages">
               {page > 1 ? (
-                <button type="button" className="secondary" onClick={() => setPage(page - 1)}>
+                <button type="button" className="wts-button wts-button--secondary" onClick={() => setPage(page - 1)}>
                   Newer motions
                 </button>
               ) : (
@@ -127,7 +127,7 @@ function Edms() {
                 Page {page} of {pages}
               </span>
               {page < pages ? (
-                <button type="button" className="secondary" onClick={() => setPage(page + 1)}>
+                <button type="button" className="wts-button wts-button--secondary" onClick={() => setPage(page + 1)}>
                   Older motions
                 </button>
               ) : (

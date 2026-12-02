@@ -78,11 +78,11 @@ function Search({ bodies }: { bodies: Body[] }) {
       >
         <label htmlFor="dv-q">Words to find</label>
         <div className="ask-row">
-          <input id="dv-q" name="q" defaultValue={q} placeholder="for example ferries" />
-          <label className="visually-hidden" htmlFor="dv-leg">
+          <input id="dv-q" name="q" defaultValue={q} placeholder="for example ferries" className="wts-field" />
+          <label className="wts-visually-hidden" htmlFor="dv-leg">
             Parliament
           </label>
-          <select id="dv-leg" name="leg" defaultValue={leg}>
+          <select id="dv-leg" name="leg" defaultValue={leg} className="wts-field">
             <option value="">All three</option>
             {bodies.map((b) => (
               <option key={b.id} value={b.id}>
@@ -90,7 +90,7 @@ function Search({ bodies }: { bodies: Body[] }) {
               </option>
             ))}
           </select>
-          <button type="submit" className="primary">
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>

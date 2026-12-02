@@ -32,7 +32,7 @@ def with_text(page: str, fragment: str | None) -> str:
         return page
     if _EMPTY_ROOT in page:
         page = _HOME_FALLBACK.sub("", page, count=1)
-        return page.replace(_EMPTY_ROOT, f'<div id="root"><main class="thread prose">{fragment}</main></div>', 1)
+        return page.replace(_EMPTY_ROOT, f'<div id="root"><main class="wts-wrap thread prose">{fragment}</main></div>', 1)
     return _ROOT.sub(lambda m: m.group(1) + fragment + m.group(2), page, count=1)
 
 
@@ -49,7 +49,7 @@ def with_heading(page: str, heading: str, intro: str | None = None) -> str:
     an index page's template)."""
     page = re.sub(r"<h1>[^<]*</h1>", lambda _: f"<h1>{e(heading)}</h1>", page, count=1)
     if intro is not None:
-        page = re.sub(r'<p class="intro-text">.*?</p>', lambda _: f'<p class="intro-text">{e(intro)}</p>', page,
+        page = re.sub(r'<p class="(intro-text[^"]*)">.*?</p>', lambda m: f'<p class="{m[1]}">{e(intro)}</p>', page,
                       count=1, flags=re.S)
     return page
 

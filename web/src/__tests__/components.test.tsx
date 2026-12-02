@@ -139,7 +139,7 @@ describe("answer view", () => {
       loaded_words: 1,
     };
     const { container } = render(<AnswerView turn={turnOf(flagged)} onCite={vi.fn()} />);
-    expect(container.querySelector(".loaded")?.textContent).toBe("admitted");
+    expect(container.querySelector(".wts-loaded")?.textContent).toBe("admitted (flagged as a judgemental word)");
     expect(screen.getByText(/1 judgemental word in the briefing’s own voice/)).toBeInTheDocument();
   });
 });

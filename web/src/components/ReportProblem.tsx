@@ -56,9 +56,9 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
     <form className="report-form" onSubmit={submit} aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>Report a problem</h3>
       <fieldset>
-        <legend>What is wrong?</legend>
+        <legend className="wts-label">What is wrong?</legend>
         {KINDS.map((k) => (
-          <label key={k.value}>
+          <label key={k.value} className="wts-choice">
             <input type="radio" name={`${id}-kind`} checked={kind === k.value} onChange={() => setKind(k.value)} />
             {k.label}
           </label>
@@ -71,8 +71,9 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
         beside it.
       </p>
       <label>
-        Details
+        <span className="wts-label">Details</span>
         <textarea
+          className="wts-field"
           required
           minLength={10}
           maxLength={4000}
@@ -83,8 +84,8 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
         />
       </label>
       <label>
-        Your email (optional, only so we can reply)
-        <input type="email" maxLength={200} autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} />
+        <span className="wts-label">Your email (optional, only so we can reply)</span>
+        <input type="email" maxLength={200} autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} className="wts-field" />
       </label>
       <label className="trap" aria-hidden="true">
         Leave this empty
@@ -96,7 +97,7 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
         </p>
       )}
       <div className="form-actions">
-        <button type="submit" className="secondary" disabled={state === "sending"}>
+        <button type="submit" className="wts-button wts-button--secondary" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Send report"}
         </button>
         <button type="button" className="link small" onClick={() => setOpen(false)}>

@@ -551,12 +551,13 @@ export default function App() {
   // the screen, so they open just above it, inside the pinned area.
   const composer = (className: string) => {
     const form = (
-      <form className={className} onSubmit={submit} role="search" aria-label="Ask a question">
-        <label htmlFor="q" className="visually-hidden">
+      <form className={`wts-ask ${className}`} onSubmit={submit} role="search" aria-label="Ask a question">
+        <label htmlFor="q" className="wts-visually-hidden">
           Your question
         </label>
         <textarea
           id="q"
+          className="wts-field wts-ask__box"
           value={question}
           placeholder={
             turns.length ? "Ask a follow-up, or a new question" : "Ask a question about what Parliament has said or done"
@@ -575,57 +576,56 @@ export default function App() {
           }}
           aria-describedby={hint ? "q-hint" : undefined}
         />
-        <div className="composer-buttons">
-          <button type="submit" className="primary" disabled={busy}>
-            {sourcesOnly ? "Find" : "Ask"}
-          </button>
+        <button type="submit" className="wts-button wts-ask__go" disabled={busy}>
+          {sourcesOnly ? "Find" : "Ask"}
+        </button>
+        <div className="wts-ask__under">
+          <fieldset className="wts-ask__kind">
+            <legend className="wts-visually-hidden">What to show</legend>
+            <label className="wts-choice">
+              <input
+                type="radio"
+                name="kind"
+                checked={!sourcesOnly && settings.mode === "summary"}
+                onChange={() => {
+                  setSourcesOnly(false);
+                  setSettings({ ...settings, mode: "summary" });
+                }}
+              />
+              Executive summary <span className="wts-ask__note">(AI)</span>
+            </label>
+            <label className="wts-choice">
+              <input
+                type="radio"
+                name="kind"
+                checked={!sourcesOnly && settings.mode === "comprehensive"}
+                onChange={() => {
+                  setSourcesOnly(false);
+                  setSettings({ ...settings, mode: "comprehensive" });
+                }}
+              />
+              Chronological briefing <span className="wts-ask__note">(AI, longer)</span>
+            </label>
+            <label className="wts-choice">
+              <input type="radio" name="kind" checked={sourcesOnly} onChange={() => setSourcesOnly(true)} />
+              Sources only <span className="wts-ask__note">(no AI)</span>
+            </label>
+          </fieldset>
+          {/* the site's own: the search's settings, under the box with the choices */}
           <button
             type="button"
             id="settings"
-            className="link small"
+            className="link ask-settings"
             onClick={() => setShowControls(!showControls)}
             aria-expanded={showControls}
             aria-controls="search-settings"
           >
             Settings
           </button>
+          <p id="q-hint" className="wts-ask__hint" role="status">
+            {hint ? "Type a question first." : ""}
+          </p>
         </div>
-        <fieldset className="answer-kind">
-          <legend className="visually-hidden">What to show</legend>
-          <label>
-            <input
-              type="radio"
-              name="kind"
-              checked={!sourcesOnly && settings.mode === "summary"}
-              onChange={() => {
-                setSourcesOnly(false);
-                setSettings({ ...settings, mode: "summary" });
-              }}
-            />
-            Executive summary <span className="muted">(AI)</span>
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="kind"
-              checked={!sourcesOnly && settings.mode === "comprehensive"}
-              onChange={() => {
-                setSourcesOnly(false);
-                setSettings({ ...settings, mode: "comprehensive" });
-              }}
-            />
-            Chronological briefing <span className="muted">(AI, longer)</span>
-          </label>
-          <label>
-            <input type="radio" name="kind" checked={sourcesOnly} onChange={() => setSourcesOnly(true)} />
-            Sources only <span className="muted">(no AI)</span>
-          </label>
-          {hint && (
-            <span id="q-hint" className="q-hint" role="status">
-              Type a question first.
-            </span>
-          )}
-        </fieldset>
       </form>
     );
     return className.includes("composer-inline") ? (
@@ -634,7 +634,7 @@ export default function App() {
         {settingsPanel}
       </>
     ) : (
-      <div className="composer-dock">
+      <div className="composer-dock wts-wrap">
         {settingsPanel}
         {form}
       </div>
@@ -643,13 +643,13 @@ export default function App() {
 
   return (
     <div className={drawerSource ? "app with-drawer" : "app"}>
-      <a className="skip-link" href="#main">
+      <a className="wts-skip" href="#main">
         Skip to main content
       </a>
       {/* the family's header (the kit's wts-masthead, wts-nav and wts-phase), the same as partials/header.html */}
-      <header className="masthead full-width">
-        <div className="masthead-band wts-masthead full-width">
-          <div className="masthead-row wts-masthead__inner">
+      <header className="masthead">
+        <div className="masthead-band wts-masthead">
+          <div className="masthead-row wts-wrap wts-masthead__inner">
             {/* the name comes first, so Tab reaches the home link before the menu */}
             <div className="title-block wts-masthead__brand">
               {front ? (
@@ -695,8 +695,8 @@ export default function App() {
             </nav>
           </div>
         </div>
-        <div className="phase-banner wts-phase full-width">
-          <p>
+        <div className="phase-banner wts-phase">
+          <p className="wts-wrap">
             <strong className="wts-phase__tag">Beta</strong>{" "}
             <span>
               This site is still being improved. <a href="/corrections#report">Report a problem</a>
@@ -709,25 +709,29 @@ export default function App() {
         <SupportReminder count={supportCount} donateUrl={meta.donate_url} onClose={() => setSupportCount(0)} />
       )}
       {compare.length > 0 && (
-        <aside className="banner" aria-label="Comparison">
-          Comparing {compareLabels.length === compare.length ? compareLabels.join(" and ") : "the chosen sides"}: each is
-          searched separately and given an equal share of the sources.{" "}
-          <button type="button" className="link" onClick={() => setCompare([])}>
-            Cancel the comparison
-          </button>
-        </aside>
+        <div className="wts-wrap">
+          <aside className="banner" aria-label="Comparison">
+            Comparing {compareLabels.length === compare.length ? compareLabels.join(" and ") : "the chosen sides"}: each is
+            searched separately and given an equal share of the sources.{" "}
+            <button type="button" className="link" onClick={() => setCompare([])}>
+              Cancel the comparison
+            </button>
+          </aside>
+        </div>
       )}
       {meta && !meta.answers_enabled && (
-        <aside className="banner" aria-label="Service notice">
-          Briefings need an Anthropic API key on the server. Until one is set you will see the balanced evidence set only.
-        </aside>
+        <div className="wts-wrap">
+          <aside className="banner" aria-label="Service notice">
+            Briefings need an Anthropic API key on the server. Until one is set you will see the balanced evidence set only.
+          </aside>
+        </div>
       )}
 
-      <main className="thread" id="main" tabIndex={-1}>
+      <main className="wts-wrap thread" id="main" tabIndex={-1}>
         {turns.length === 0 && (
           <section className="empty">
             <h2>Ask about the record of Parliament</h2>
-            <p className="intro-text">
+            <p className="intro-text wts-lede">
               Ask in your own words. Get a short briefing on who said what, from which side and in what role, with every
               point cited to Hansard, or the most relevant records on their own, without AI.
             </p>
@@ -815,7 +819,7 @@ export default function App() {
               </p>
             )}
             {/* one region announces each stage once, and the result in words at the end */}
-            <p className="visually-hidden" role="status">
+            <p className="wts-visually-hidden" role="status">
               {announcement(t)}
             </p>
             <AnswerView turn={t} meta={meta} onCite={(h) => setDrawer({ turn: t.id, h })} />

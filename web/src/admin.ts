@@ -81,10 +81,10 @@ function reportCard(r: Report): HTMLElement {
   if (r.contact) box.append(el("p", `Reply to: ${r.contact}`, "muted small"));
   const form = el("form");
   form.innerHTML = `
-    <label>What was done (private)<textarea name="resolution" rows="2" required minlength="3"></textarea></label>
-    <label>Public note for the corrections page (optional)<textarea name="public_note" rows="2"></textarea></label>
+    <label>What was done (private)<textarea name="resolution" rows="2" required minlength="3" class="wts-field"></textarea></label>
+    <label>Public note for the corrections page (optional)<textarea name="public_note" rows="2" class="wts-field"></textarea></label>
     <div class="form-actions">
-      <button type="submit" name="status" value="resolved" class="secondary">Resolved</button>
+      <button type="submit" name="status" value="resolved" class="wts-button wts-button--secondary">Resolved</button>
       <button type="submit" name="status" value="dismissed" class="link small">Dismiss</button>
     </div>`;
   form.addEventListener("submit", async (e) => {
@@ -148,9 +148,9 @@ function statementCard(s: AdminStatement): HTMLElement {
   if (s.status === "pending") {
     const form = el("form");
     form.innerHTML = `
-      <label>How you confirmed who sent it (private)<input name="checked" required minlength="3" /></label>
-      <label>Member number, if the address isn’t their page (as in /people/&lt;number&gt;)<input name="person" inputmode="numeric" /></label>
-      <div class="form-actions"><button type="submit" class="secondary">Publish as written</button></div>`;
+      <label>How you confirmed who sent it (private)<input name="checked" required minlength="3" class="wts-field" /></label>
+      <label>Member number, if the address isn’t their page (as in /people/&lt;number&gt;)<input name="person" inputmode="numeric" class="wts-field" /></label>
+      <div class="form-actions"><button type="submit" class="wts-button wts-button--secondary">Publish as written</button></div>`;
     const person = form.querySelector<HTMLInputElement>("input[name=person]")!;
     if (s.person) person.value = String(s.person);
     form.addEventListener("submit", (e) => {

@@ -66,7 +66,7 @@ function Page({ id }: { id: string }) {
         <a href="/committees">Committees</a>, {HOUSE_NAME[c.house] ?? c.house}
       </p>
       <h1>{c.name}</h1>
-      {c.purpose && <p className="intro-text">{c.purpose}</p>}
+      {c.purpose && <p className="intro-text wts-lede">{c.purpose}</p>}
       {c.departments && <p>Scrutinises: {c.departments}.</p>}
       <p className="small">
         <a href={c.url} target="_blank" rel="noreferrer">

@@ -138,7 +138,7 @@ describe("the report form", () => {
     expect(values).toEqual(["correction", "complaint", "statement", "takedown", "general"]);
     for (const label of ["An error", "An unfair description", "A statement in your own words", "Remove a private person’s details", "Something else"])
       expect(html).toMatch(new RegExp(`name="kind" value="\\w+"( checked)? /> ${label}[:<]`));
-    expect(html).toContain("<legend>What is wrong?</legend>");
+    expect(html).toContain("<legend class=\"wts-label\">What is wrong?</legend>");
     expect(html).toContain(">Send report</button>");
     expect(html).toContain("Thank you. We have your report.");
     expect(html).toContain("<title>Corrections | Where MPs Stand</title>");

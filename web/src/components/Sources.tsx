@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { aboutRecord } from "../procedure";
 import { VoteKind } from "./VoteKind";
 import { besideAnchor, besideCards, StatementBox } from "./Statements";
@@ -60,12 +60,11 @@ export function SourceList({
         {groups.map(([g, items]) => (
           <section key={g} className="source-group">
             <h3>{g}</h3>
-            <ol>
+            <ol className="wts-sources">
               {items.map((s) => (
-                <li key={s.n}>
-                  <SourceItem source={s} onOpen={onOpen} />
+                <SourceItem key={s.n} source={s} onOpen={onOpen}>
                   {beside.get(s.n)?.map((st) => <StatementBox key={st.id} s={st} level={4} anchor={besideAnchor(st)} />)}
-                </li>
+                </SourceItem>
               ))}
             </ol>
           </section>
@@ -75,55 +74,73 @@ export function SourceList({
   );
 }
 
-function SourceItem({ source: s, onOpen }: { source: SourceCard; onOpen: (h: Highlight) => void }) {
+/** A source under the briefing: the kit's source card (wts-source), its number on the House's cloth. Its speaker is
+ *  the button that opens the source beside the briefing, and the whole card answers a click or tap as it does. */
+function SourceItem({
+  source: s,
+  onOpen,
+  children,
+}: {
+  source: SourceCard;
+  onOpen: (h: Highlight) => void;
+  children?: ReactNode;
+}) {
   const roles = roleTitles(s.speaker);
   const seat = seatTypeLabel(s.speaker);
   const ref = s.kind === "edm" ? null : reference(s);
   return (
-    <button
-      type="button"
-      className={s.interest ? "source-card has-interest" : "source-card"}
-      data-house={houseOf(s)}
-      data-wts-conversion="source_opened"
-      onClick={() => onOpen({ source: s.n, quotes: [] })}
-    >
-      <span className="source-number">{s.n}</span>
-      <span className="source-meta">
-        {s.kind === "division" ? (
-          <span className="att">
-            <b>Division {s.number}</b> {s.major_heading}
-          </span>
-        ) : s.kind === "devolved" ? (
-          <span className="att">
-            <b>{s.member?.name}</b>
-            {s.member && (s.member.party || s.member.seat) ? ` (${[s.member.party, s.member.seat].filter(Boolean).join(", ")})` : ""}
-          </span>
-        ) : s.kind === "evidence" ? (
-          <span className="att">
-            <b>{s.witness?.name}</b>
-            {s.witness && (s.witness.role || s.witness.organisation)
-              ? ` (${[s.witness.role, s.witness.organisation].filter(Boolean).join(", ")})`
-              : ""}
-          </span>
-        ) : s.kind === "edm" ? (
-          <span className="att">
-            <b>{s.uin ? `EDM ${s.uin}` : "Early day motion"}</b> {s.edm_title}
-          </span>
-        ) : (
-          <Attribution sp={s.speaker} raw={s.speaker_name_raw} />
-        )}
-        {roles.length > 0 && <span className="role">{roles.join("; ")}</span>}
-        {seat && <span className="seat">{seat}</span>}
-        {s.declared && <span className="seat">Declared an interest when speaking</span>}
-        {s.interest && <span className="interest-flag">Registered interest that may relate to this</span>}
-        <span className="where">
-          <time dateTime={s.date}>{fmtDate(s.date)}</time>, {s.chamber}
-          {s.heading ? `, ${showHeading(s.heading)}` : ""}
-        </span>
+    <li className={s.interest ? "wts-source has-interest" : "wts-source"} data-house={houseOf(s)}>
+      <span className="wts-source__n">
+        <span className="wts-vh">Source</span> {s.n}
       </span>
-      {ref && <span className="colref">{ref}</span>}
-      <span className="print-only">{s.official_url ?? s.url}</span>
-    </button>
+      <p className="wts-source__who">
+        <button
+          type="button"
+          className="source-open"
+          data-wts-conversion="source_opened"
+          onClick={() => onOpen({ source: s.n, quotes: [] })}
+        >
+          {s.kind === "division" ? (
+            <span className="att">
+              <b>Division {s.number}</b> {s.major_heading}
+            </span>
+          ) : s.kind === "devolved" ? (
+            <span className="att">
+              <b>{s.member?.name}</b>
+              {s.member && (s.member.party || s.member.seat) ? ` (${[s.member.party, s.member.seat].filter(Boolean).join(", ")})` : ""}
+            </span>
+          ) : s.kind === "evidence" ? (
+            <span className="att">
+              <b>{s.witness?.name}</b>
+              {s.witness && (s.witness.role || s.witness.organisation)
+                ? ` (${[s.witness.role, s.witness.organisation].filter(Boolean).join(", ")})`
+                : ""}
+            </span>
+          ) : s.kind === "edm" ? (
+            <span className="att">
+              <b>{s.uin ? `EDM ${s.uin}` : "Early day motion"}</b> {s.edm_title}
+            </span>
+          ) : (
+            <Attribution sp={s.speaker} raw={s.speaker_name_raw} />
+          )}
+        </button>
+      </p>
+      {roles.length > 0 && <p className="role">{roles.join("; ")}</p>}
+      {seat && <p className="seat">{seat}</p>}
+      {s.declared && <p className="seat">Declared an interest when speaking</p>}
+      {s.interest && (
+        <p>
+          <span className="interest-flag">Registered interest that may relate to this</span>
+        </p>
+      )}
+      <p className="wts-source__meta">
+        <time dateTime={s.date}>{fmtDate(s.date)}</time>, {s.chamber}
+        {s.heading ? `, ${showHeading(s.heading)}` : ""}
+        {ref && <span className="colref">, {ref}</span>}
+      </p>
+      <p className="print-only">{s.official_url ?? s.url}</p>
+      {children}
+    </li>
   );
 }
 
@@ -405,7 +422,7 @@ export function SourceDrawer({
         <p className="muted small licence">Contains Parliamentary information licensed under the Open Parliament Licence v3.0.</p>
       </div>
       <footer className="drawer-foot">
-        <button type="button" className="secondary" onClick={onClose}>
+        <button type="button" className="wts-button wts-button--secondary" onClick={onClose}>
           Back to the briefing
         </button>
       </footer>
@@ -441,14 +458,14 @@ function AskAbout({ source }: { source: SourceCard }) {
     <form className="ask-about drawer-ask" action="/" method="get">
       <label htmlFor={id}>Ask about this</label>
       <div className="ask-row">
-        <select id={id} name="q" defaultValue={options[0]}>
+        <select id={id} name="q" defaultValue={options[0]} className="wts-field">
           {options.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
         </select>
-        <button type="submit" className="primary">
+        <button type="submit" className="wts-button">
           Ask
         </button>
       </div>

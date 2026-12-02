@@ -276,12 +276,15 @@ describe("the wait", () => {
     expect(strip.querySelector(".wts-check__list")?.getAttribute("aria-hidden")).toBe("true");
     expect(within(strip).getByText("sentences without a source: counted last")).toBeInTheDocument();
     expect(container.querySelector(".wts-card")).not.toBeNull(); // the pile, still beside the text
+    // each quotation waits for its turn (the kit's is-pending)
+    expect(container.querySelectorAll(".wts-quote--checked.is-pending")).toHaveLength(19);
     act(() => {
       vi.advanceTimersByTime(5000);
     });
     expect(strip.querySelector(".wts-check__list")?.getAttribute("aria-hidden")).toBeNull();
     expect([...strip.querySelectorAll(".wts-check__num")].map((n) => n.textContent)).toEqual(["19", "19", "0"]);
-    expect(container.querySelectorAll(".wts-quote--checked.is-checked")).toHaveLength(19);
+    expect(container.querySelectorAll(".wts-quote--checked")).toHaveLength(19);
+    expect(container.querySelectorAll(".wts-quote.is-pending")).toHaveLength(0);
     expect(container.querySelector(".wts-card")).toBeNull();
     expect(container.querySelector(".wts-record")).not.toBeNull();
     expect(screen.queryByRole("list", { name: "Preparing the briefing" })).toBeNull();

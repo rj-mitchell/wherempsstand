@@ -5,9 +5,27 @@
  * "The family kit".
  */
 import endorsement from "../public/family/endorsement.html?raw";
+import footer from "../public/family/footer.html?raw";
 import shelf from "../public/family/shelf.html?raw";
+import notices from "../partials/notices.html?raw";
 
-export const FAMILY = { endorsement, shelf };
+/** The kit's footer.html with the site's licence sentence in the place it leaves for it, as vite.config.ts puts it
+ *  in the static pages. */
+const foot = footer.replace("<!-- wts:notices -->", notices.trim());
+
+export const FAMILY = { endorsement, shelf, footer: foot };
+
+/** "Measurement choices", while the page measures (hansard/api/measure.py adds the same line to the static pages):
+ *  a second line of notices after the first, since it is not one of the six footer links. */
+export const MEASUREMENT_CHOICES =
+  '<p class="wts-foot__notices"><a href="/privacy#measurement" data-wts-measure-open>Measurement choices</a></p>';
+
+/** The footer under the shelf, with "Measurement choices" after the notices while the page measures. */
+export function familyFooter(measuring: boolean): string {
+  if (!measuring) return FAMILY.footer;
+  const end = FAMILY.footer.indexOf("</p>", FAMILY.footer.indexOf('class="wts-foot__notices"')) + "</p>".length;
+  return `${FAMILY.footer.slice(0, end)}\n    ${MEASUREMENT_CHOICES}${FAMILY.footer.slice(end)}`;
+}
 
 /** A sister site as the footer shelf shows it: its name, address and spine (an SVG in its cloth). */
 export interface Sister {

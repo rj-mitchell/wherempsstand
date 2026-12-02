@@ -672,7 +672,7 @@ def test_pages_carry_readable_text_for_readers_without_scripts():
 
     page = '<body><div id="person-root"><p class="muted">Fetching the member page.</p></div></body>'
     assert with_text(page, "<h1>Hilary Benn</h1>") == '<body><div id="person-root"><h1>Hilary Benn</h1></div></body>'
-    assert 'class="thread prose"><p>x</p>' in with_text('<div id="root"></div>', "<p>x</p>")
+    assert 'class="wts-wrap thread prose"><p>x</p>' in with_text('<div id="root"></div>', "<p>x</p>")
     assert with_text(page, None) == page
     md = markdown_text("**In brief**\n- Ministers said <b>so</b> [Source 1]\n\nAbout the evidence: two records.")
     assert "<strong>In brief</strong>" in md and "<li>Ministers said &lt;b&gt;so&lt;/b&gt;" in md

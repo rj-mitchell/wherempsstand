@@ -79,8 +79,8 @@ function Page() {
             name="q"
             defaultValue={q}
             placeholder="A company or a name"
-          />
-          <button type="submit" className="primary">
+          className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>

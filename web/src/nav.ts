@@ -53,16 +53,5 @@ export const MENUS: NavMenu[] = [
 /** Every header link, in order (for the test that keeps the static pages' header in step). */
 export const HEADER_LINKS: NavLink[] = [...NAV, ...MENUS.flatMap((m) => m.items)];
 
-/** The footer's links, at most six, in the family's order (the charity's family/GLOSSARY.md, "Footer links"). The
- *  site's other pages about itself are linked from the About page. partials/footer.html is the same. */
-export const FOOTER: NavLink[] = [
-  { href: "/about", label: "About" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/corrections", label: "Corrections" },
-  { href: "/accessibility", label: "Accessibility" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "https://github.com/rj-mitchell/wherempsstand", label: "Source code" },
-];
-
 /** Set by the Compare page just before it opens the comparison on the main page, which then starts it at once. */
 export const COMPARE_HANDOVER = "wts.compare";

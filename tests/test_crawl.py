@@ -19,9 +19,9 @@ def _client(indexed_settings, tmp_path) -> TestClient:
     (dist / "assets").mkdir(parents=True)
     head = "<!doctype html><html><head><title>T</title></head><body>"
     for name, inner in {"index": '<div id="root"></div>',
-                        "bills": '<h1>Bills</h1><p class="intro-text">Every bill.</p>'
+                        "bills": '<h1>Bills</h1><p class="intro-text wts-lede">Every bill.</p>'
                                  '<div id="bills-live" aria-live="polite"><p class="muted">Fetching.</p></div>',
-                        "people": '<h1>MPs and peers</h1><p class="intro-text">Each member.</p>'
+                        "people": '<h1>MPs and peers</h1><p class="intro-text wts-lede">Each member.</p>'
                                   '<div id="people-live" aria-live="polite"><p class="muted">Fetching.</p></div>',
                         "topics": '<h1>Topic briefings</h1>'
                                   '<div id="topics-live" aria-live="polite"><p class="muted">Fetching.</p></div>',

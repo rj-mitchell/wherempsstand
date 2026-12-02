@@ -148,6 +148,8 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
       setPhase("settled");
       return;
     }
+    // each quotation waits for its turn (the kit's is-pending: its tick hidden, and here its highlight too)
+    body.current?.querySelectorAll(".wts-quote--checked").forEach((q) => q.classList.add("is-pending"));
     setPhase("checking");
     const final = checkCounts(answer!);
     const found = quotations(answer!.segments).filter((q) => q.found);
@@ -167,7 +169,7 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
       const [s, i] = steps[k++];
       cit = Math.min(final.citations_matched, cit + s.sources.length);
       qt = Math.min(final.quotes_found, qt + found.filter((q) => q.seg === i).length);
-      body.current?.querySelectorAll(`.wts-quote--checked[data-seg="${i}"]`).forEach((q) => q.classList.add("is-checked"));
+      body.current?.querySelectorAll(`.wts-quote--checked[data-seg="${i}"]`).forEach((q) => q.classList.remove("is-pending"));
       for (const n of s.sources) pile.current?.querySelector(`.wts-card[data-n="${n}"]`)?.classList.add("is-checked");
       setRunning({ citations: cit, quotes: qt });
     }, ms);
@@ -429,17 +431,17 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
         </div>
       )}
       <div
-        className={`briefing-grid${showPile || (settled && wide) ? " has-side" : ""}${streamText || answer ? " has-text" : ""}`}
+        className={`wts-briefing wts-cloth--mps${streamText || answer ? " has-text" : ""}`}
         ref={grid}
       >
-        <div className="briefing-main">
+        <div className="wts-briefing__main">
           {waiting && !streamText && !answer && waitBlock}
           {stances.length > 0 && <WhereTheyStand stances={stances} body={body} />}
           {(streamText || answer) && (
             /* sanitised with DOMPurify in render.ts */
             <div
               ref={body}
-              className={answer ? (phase === "checking" ? "answer-body is-checking" : "answer-body") : "answer-body streaming"}
+              className={answer ? "answer-body" : "answer-body streaming"}
               onClick={onClick}
               onFocus={onFocus}
               onMouseOver={onOver}
@@ -463,7 +465,7 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
               <div className="answer-actions">
                 {link && <ShareButton url={link} title={briefingTitle(preparedAt)} />}
                 <details className="export-menu">
-                  <summary className="secondary">Export</summary>
+                  <summary className="wts-button wts-button--secondary">Export</summary>
                   <div className="export-list">
                     <CopyButton
                       label="Copy with sources"
@@ -472,13 +474,13 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
                     <CopyButton label="Copy references only" text={() => referencesOnly(answer, sources)} />
                     <button
                       type="button"
-                      className="secondary"
+                      className="wts-button wts-button--secondary"
                       data-wts-conversion="download"
                       onClick={() => downloadWord(question, answer, sources, link ?? window.location.href)}
                     >
                       Download Word
                     </button>
-                    <button type="button" className="secondary" data-wts-conversion="download" onClick={() => window.print()}>
+                    <button type="button" className="wts-button wts-button--secondary" data-wts-conversion="download" onClick={() => window.print()}>
                       Print or save as PDF
                     </button>
                     {link && <CopyButton label="Copy embed code" text={() => embedCode(link)} />}
@@ -491,7 +493,7 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
           )}
         </div>
         {showPile && (
-          <aside className="briefing-side" aria-label="The records found">
+          <aside className="briefing-pile" aria-label="The records found">
             <p className="wts-record__title">
               The record for this briefing <span>{dealt} found</span>
             </p>
@@ -499,7 +501,7 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
           </aside>
         )}
         {!showPile && settled && wide && recordSource && current && (
-          <aside className="briefing-side" aria-label="The record beside the briefing">
+          <aside className="wts-briefing__side" aria-label="The record beside the briefing">
             <RecordPanel
               source={recordSource}
               idPrefix={prefix}
@@ -643,7 +645,7 @@ function ShareButton({ url, title }: { url: string; title: string }) {
     }
   }
   return (
-    <button type="button" className="primary" onClick={() => void share()}>
+    <button type="button" className="wts-button" onClick={() => void share()}>
       {done ? "Link copied" : canShare ? "Share" : "Copy link"}
     </button>
   );
@@ -661,7 +663,7 @@ function CopyButton({ label, text }: { label: string; text: () => string }) {
     }
   }
   return (
-    <button type="button" className="secondary" onClick={() => void copy()}>
+    <button type="button" className="wts-button wts-button--secondary" onClick={() => void copy()}>
       {done ? "Copied" : label}
     </button>
   );

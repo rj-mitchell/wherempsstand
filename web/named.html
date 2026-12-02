@@ -6,12 +6,12 @@
     <meta name="description" content="For MPs, peers, members of the devolved parliaments and groups named on Where MPs Stand: how to correct something, raise unfair treatment, or add a statement in your own words." />
     <link rel="canonical" href="https://wherempsstand.com/named" />
   </head>
-  <body class="wts-headings">
+  <body class="wts-base wts-headings wts-cloth--mps">
     <div class="app page">
       <!--#include header-->
-      <main id="main" tabindex="-1" class="prose">
+      <main id="main" tabindex="-1" class="wts-wrap prose">
         <h1>If you’re named</h1>
-        <p class="intro-text">
+        <p class="intro-text wts-lede">
           If you are an MP, a peer, a member of the Scottish Parliament, the Senedd or the Northern Ireland Assembly,
           or a group they belong to, this site describes you. Here is how to put something right, or to have your say
           beside it.
@@ -144,33 +144,33 @@
         <form class="report-form statement-form" id="statement-form" novalidate aria-labelledby="statement-form-head">
           <h3 id="statement-form-head">Send a statement</h3>
           <label>
-            Your name, as it should appear
-            <input name="name" autocomplete="name" maxlength="120" required />
+            <span class="wts-label">Your name, as it should appear</span>
+            <input name="name" autocomplete="name" maxlength="120" required class="wts-field" />
           </label>
           <label>
-            Your role (for example “MP for Leeds Central”, or “Chief of staff to” and the member’s name)
-            <input name="role" maxlength="200" required />
+            <span class="wts-label">Your role (for example “MP for Leeds Central”, or “Chief of staff to” and the member’s name)</span>
+            <input name="role" maxlength="200" required class="wts-field" />
           </label>
           <label>
-            The address of the page it’s about
+            <span class="wts-label">The address of the page it’s about</span>
             <input name="item" type="url" inputmode="url" maxlength="300" required
-                   placeholder="https://wherempsstand.com/people/…" aria-describedby="statement-item-hint" />
+                   placeholder="https://wherempsstand.com/people/…" aria-describedby="statement-item-hint" class="wts-field" />
           </label>
           <p class="muted small" id="statement-item-hint">
             A briefing (an address with /b/ in it), your member page, or another page on this site that names you.
           </p>
           <label>
-            Your statement (up to 150 words)
-            <textarea name="text" rows="7" maxlength="2000" required aria-describedby="statement-count"></textarea>
+            <span class="wts-label">Your statement (up to 150 words)</span>
+            <textarea name="text" rows="7" maxlength="2000" required aria-describedby="statement-count" class="wts-field"></textarea>
           </label>
           <p class="muted small statement-count" id="statement-count" aria-live="polite">0 of 150 words</p>
           <label>
-            A link to the record (optional)
-            <input name="link" type="url" inputmode="url" maxlength="500" placeholder="https://hansard.parliament.uk/…" />
+            <span class="wts-label">A link to the record (optional)</span>
+            <input name="link" type="url" inputmode="url" maxlength="500" placeholder="https://hansard.parliament.uk/…" class="wts-field" />
           </label>
           <label>
-            Your email, so we can confirm it’s you
-            <input name="email" type="email" autocomplete="email" maxlength="200" required />
+            <span class="wts-label">Your email, so we can confirm it’s you</span>
+            <input name="email" type="email" autocomplete="email" maxlength="200" required class="wts-field" />
           </label>
           <label class="trap" aria-hidden="true">
             Leave this empty
@@ -178,7 +178,7 @@
           </label>
           <p class="form-error" id="statement-error" role="alert" hidden></p>
           <div class="form-actions">
-            <button type="submit" class="secondary">Send statement</button>
+            <button type="submit" class="wts-button wts-button--secondary">Send statement</button>
           </div>
           <p class="muted small">
             Your statement is shown with your name and role once we have confirmed it’s from you. Your email address

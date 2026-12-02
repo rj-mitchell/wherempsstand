@@ -5,22 +5,22 @@
     <title>Admin | Where MPs Stand</title>
     <meta name="robots" content="noindex, nofollow" />
   </head>
-  <body class="wts-headings">
+  <body class="wts-base wts-headings wts-cloth--mps">
     <div class="app page">
       <!--#include header-->
-      <main id="main" tabindex="-1" class="prose admin">
+      <main id="main" tabindex="-1" class="wts-wrap prose admin">
         <h1>Admin</h1>
         <form id="admin-login" class="report-form">
           <label>
             Admin token
-            <input id="admin-token" type="password" autocomplete="current-password" required />
+            <input id="admin-token" type="password" autocomplete="current-password" required class="wts-field" />
           </label>
           <p class="muted small">
             The token is in <code>/opt/hansardgpt/deploy/.env</code> on the server (<code>HANSARD_ADMIN_TOKEN</code>).
             It is kept only in this browser tab and forgotten when the tab closes.
           </p>
           <p class="form-error" id="admin-error" role="alert" hidden></p>
-          <div class="form-actions"><button type="submit" class="secondary">Open</button></div>
+          <div class="form-actions"><button type="submit" class="wts-button wts-button--secondary">Open</button></div>
         </form>
         <div id="admin-panel" hidden>
           <p class="form-actions"><button type="button" class="link small" id="admin-refresh">Refresh</button>
@@ -44,12 +44,12 @@
             <p class="muted small">Listed on the Topics page and opened to search engines. Choose briefings that are balanced, well sourced and of lasting interest.</p>
             <form id="feature-form" class="report-form">
               <label for="feature-briefing">Briefing address or id</label>
-              <input id="feature-briefing" required placeholder="https://wherempsstand.com/b/…" />
+              <input id="feature-briefing" required placeholder="https://wherempsstand.com/b/…" class="wts-field" />
               <label for="feature-title">Title (optional: the question is used otherwise)</label>
-              <input id="feature-title" maxlength="200" />
+              <input id="feature-title" maxlength="200" class="wts-field" />
               <label for="feature-blurb">One-line description (optional: the opening of the briefing is used otherwise)</label>
-              <input id="feature-blurb" maxlength="600" />
-              <p class="form-actions"><button type="submit" class="primary">Feature this briefing</button></p>
+              <input id="feature-blurb" maxlength="600" class="wts-field" />
+              <p class="form-actions"><button type="submit" class="wts-button">Feature this briefing</button></p>
               <p class="form-error" id="feature-error" role="alert" hidden></p>
             </form>
             <div id="admin-featured"></div>

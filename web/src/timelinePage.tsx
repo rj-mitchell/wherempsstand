@@ -54,7 +54,7 @@ function Page() {
         }}
       >
         <label htmlFor="party">Party</label>
-        <select id="party" value={party} onChange={(e) => setParty(e.target.value)} required>
+        <select id="party" value={party} onChange={(e) => setParty(e.target.value)} required className="wts-field">
           <option value="">Choose a party</option>
           {parties.map((p) => (
             <option key={p.id} value={p.id}>
@@ -64,8 +64,8 @@ function Page() {
         </select>
         <label htmlFor="topic">Topic</label>
         <div className="ask-row">
-          <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="for example tuition fees" required />
-          <button type="submit" className="primary" disabled={!!need} aria-describedby={need ? "timeline-need" : undefined}>
+          <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="for example tuition fees" required className="wts-field" />
+          <button type="submit" className="wts-button" disabled={!!need} aria-describedby={need ? "timeline-need" : undefined}>
             Show timeline
           </button>
         </div>

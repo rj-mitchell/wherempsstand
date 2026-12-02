@@ -55,7 +55,7 @@ function MemberPicker({ id, label, value, onChange }: { id: string; label: strin
           setText(e.target.value);
           onChange(options.find((o) => o.label === e.target.value) ?? null);
         }}
-      />
+      className="wts-field" />
       <datalist id={`${id}-list`}>
         {options.map((o) => (
           <option key={o.id} value={o.label} />
@@ -136,7 +136,7 @@ function Compare() {
         ) : (
           <div key={`${kind}-${i}`} className="compare-pick">
             <label htmlFor={`pick-${i}`}>{i === 2 ? "Third (optional)" : i === 0 ? "First" : "Second"}</label>
-            <select id={`pick-${i}`} value={picks[i]?.id ?? ""} onChange={(e) => set(i, options.find((o) => o.id === e.target.value) ?? null)}>
+            <select id={`pick-${i}`} value={picks[i]?.id ?? ""} onChange={(e) => set(i, options.find((o) => o.id === e.target.value) ?? null)} className="wts-field">
               <option value="">{i === 2 ? "None" : "Choose"}</option>
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -149,8 +149,8 @@ function Compare() {
       )}
       <label htmlFor="compare-topic">On</label>
       <div className="ask-row">
-        <input id="compare-topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="a topic, such as immigration" />
-        <button type="submit" className="primary" disabled={!ready} aria-describedby={ready ? undefined : "compare-need"}>
+        <input id="compare-topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="a topic, such as immigration" className="wts-field" />
+        <button type="submit" className="wts-button" disabled={!ready} aria-describedby={ready ? undefined : "compare-need"}>
           Compare
         </button>
       </div>

@@ -54,7 +54,7 @@ function Page({ id }: { id: string }) {
         ))}
       </p>
       <h1>{d.title}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         {d.type ?? "Inquiry"}
         {d.open ? ` opened ${fmtDate(d.open)}` : ""}
         {d.close ? `, closed ${fmtDate(d.close)}` : ""}. {d.sessions.length} oral evidence session
@@ -70,8 +70,8 @@ function Page({ id }: { id: string }) {
       <form className="ask-about" action="/" method="get">
         <label htmlFor="inq-ask">Ask about this subject</label>
         <div className="ask-row">
-          <input id="inq-ask" name="q" defaultValue={question} />
-          <button type="submit" className="primary">
+          <input id="inq-ask" name="q" defaultValue={question} className="wts-field" />
+          <button type="submit" className="wts-button">
             Ask
           </button>
         </div>

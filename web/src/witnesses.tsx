@@ -53,8 +53,8 @@ function WhatWasSaid() {
       >
         <label htmlFor="said-q">Words to find in the transcripts</label>
         <div className="ask-row">
-          <input id="said-q" name="q" placeholder="for example grid connections" />
-          <button type="submit" className="primary">
+          <input id="said-q" name="q" placeholder="for example grid connections" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>
@@ -108,8 +108,8 @@ function Witnesses() {
       >
         <label htmlFor="w-q">Organisation or person</label>
         <div className="ask-row">
-          <input id="w-q" name="q" defaultValue={q} placeholder="for example NHS England" />
-          <button type="submit" className="primary">
+          <input id="w-q" name="q" defaultValue={q} placeholder="for example NHS England" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>
@@ -139,7 +139,7 @@ function Witnesses() {
                         {d.query ? (
                           o.organisation ?? "(no organisation given)"
                         ) : (
-                          <button type="button" className="secondary small-button" onClick={() => setQ(o.organisation ?? "")}>
+                          <button type="button" className="wts-button wts-button--secondary small-button" onClick={() => setQ(o.organisation ?? "")}>
                             {o.organisation}
                           </button>
                         )}

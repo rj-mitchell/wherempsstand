@@ -118,7 +118,7 @@ function Week({ start }: { start: string | null }) {
       <h1>
         Week of {fmtDate(w.start)}
       </h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         {w.days.length} sitting day{w.days.length === 1 ? "" : "s"}, {debates} debates and statements,{" "}
         {votesText(w)} and {w.written_questions.toLocaleString("en-GB")} written answers, from the official record.
         Every debate can be read in full.

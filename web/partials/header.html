@@ -1,11 +1,11 @@
-<a class="skip-link" href="#main">Skip to main content</a>
-<!-- The family's header (the kit's wts-masthead, wts-nav and wts-phase, kit 2.4.1): the band, the mark, the name, the
-     menu and the phase banner are styled by the kit, in Commons green and the site's column (docs/DECISIONS.md,
-     decision 52). The site's own classes are kept where its scripts, print styles and tests use them, and the three
-     drop-downs are the site's own (styles.css, "The header's drop-down menus"). App.tsx draws the same header. -->
-<header class="masthead full-width">
-  <div class="masthead-band wts-masthead full-width">
-    <div class="masthead-row wts-masthead__inner">
+<a class="wts-skip" href="#main">Skip to main content</a>
+<!-- The family's header (the kit's wts-masthead, wts-nav and wts-phase; kit 2.5.0): the band, the mark, the name, the
+     menu and the phase banner are styled by the kit, in Commons green (wts-cloth--mps on <body>) and the family's
+     column (wts-wrap) (docs/DECISIONS.md, decisions 52 and 54). The site's own classes are kept where its scripts,
+     print styles and tests use them, and the three drop-downs are the site's own (styles.css, "The header's drop-down menus"). App.tsx draws the same header. -->
+<header class="masthead">
+  <div class="masthead-band wts-masthead">
+    <div class="masthead-row wts-wrap wts-masthead__inner">
       <div class="title-block wts-masthead__brand">
         <a href="/" class="home-link wts-masthead__mark" aria-label="Where MPs Stand: home">
           <!--#include seal-->
@@ -50,7 +50,7 @@
       </nav>
     </div>
   </div>
-  <div class="phase-banner wts-phase full-width">
-    <p><strong class="wts-phase__tag">Beta</strong> <span>This site is still being improved. <a href="/corrections#report">Report a problem</a></span></p>
+  <div class="phase-banner wts-phase">
+    <p class="wts-wrap"><strong class="wts-phase__tag">Beta</strong> <span>This site is still being improved. <a href="/corrections#report">Report a problem</a></span></p>
   </div>
 </header>

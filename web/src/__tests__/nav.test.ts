@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FOOTER, HEADER_LINKS, MENUS, NAV } from "../nav";
+import { HEADER_LINKS, MENUS, NAV } from "../nav";
 
-/** The links inside a partial's <nav> element. */
+/** The links inside a partial's (or one of the kit's files') <nav> element. */
 const links = (file: string) => {
-  const html = readFileSync(resolve(__dirname, "../../partials", file), "utf8");
+  const html = readFileSync(resolve(__dirname, "../..", file.includes("/") ? file : `partials/${file}`), "utf8");
   const nav = html.slice(html.indexOf("<nav"), html.indexOf("</nav>"));
   return [...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => ({ href: m[1], label: m[2] }));
 };
@@ -39,13 +39,14 @@ describe("site navigation", () => {
     for (const rule of [".wts-masthead {", ".wts-masthead__inner {", ".wts-masthead__brand {", ".wts-nav {", ".wts-phase {"])
       expect(kit, rule).toContain(rule);
     for (const classes of [
-      "masthead-band wts-masthead full-width",
-      "masthead-row wts-masthead__inner",
+      "masthead-band wts-masthead",
+      "masthead-row wts-wrap wts-masthead__inner",
       "title-block wts-masthead__brand",
       "home-link wts-masthead__mark",
       "wordmark wts-masthead__name",
       "masthead-actions page-nav wts-nav",
-      "phase-banner wts-phase full-width",
+      "phase-banner wts-phase",
+      "wts-wrap",
       "wts-phase__tag",
     ]) {
       expect(html, classes).toContain(`class="${classes}"`);
@@ -53,7 +54,9 @@ describe("site navigation", () => {
     }
     // the kit decides the menu's size, gaps, current-page mark and phone layout: the site's stylesheet sets none
     const css = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
-    expect(css).toContain("--wts-band: var(--band);");
+    // its band, link colour and focus ring come from the cloth class on every page (kit 2.5.0)
+    expect(css).not.toContain("--wts-band:");
+    expect(html).toContain('<a class="wts-skip" href="#main">Skip to main content</a>');
     expect(css).not.toMatch(/\.(masthead-row|title-block|page-nav|phase-tag)\b[^{]*\{/);
   });
 
@@ -66,10 +69,11 @@ describe("site navigation", () => {
     expect(app.indexOf('className="title-block ')).toBeLessThan(app.indexOf('className="masthead-actions'));
   });
 
-  it("the footer is the same everywhere and holds at most six pages about the site", () => {
-    expect(links("footer.html")).toEqual(FOOTER);
-    expect(FOOTER.map((l) => l.label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
+  it("the footer is the kit's everywhere and holds at most six pages about the site, none of them in the header", () => {
+    const footer = links("public/family/footer.html");
+    expect(footer.map((l) => l.label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
+    expect(footer.find((l) => l.label === "Source code")?.href).toBe("https://github.com/rj-mitchell/wherempsstand");
     const header = new Set(HEADER_LINKS.map((l) => l.href));
-    expect(FOOTER.filter((l) => header.has(l.href))).toEqual([]);
+    expect(footer.filter((l) => header.has(l.href))).toEqual([]);
   });
 });

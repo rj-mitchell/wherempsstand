@@ -66,7 +66,7 @@ function Sitting({ path }: { path: string }) {
         <a href="/devolved">Devolved parliaments</a>, {d.body}
       </p>
       <h1>{fmtDate(d.date)}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         {d.contributions} contributions from {d.speakers} members, as recorded in the official report. Each{" "}
         {d.member} is shown with their party and seat on the day.
       </p>

@@ -146,8 +146,8 @@ function Search() {
       >
         <label htmlFor="donor-q">Company, union, organisation or person</label>
         <div className="ask-row">
-          <input id="donor-q" name="q" placeholder="for example Unite" />
-          <button type="submit" className="primary">
+          <input id="donor-q" name="q" placeholder="for example Unite" className="wts-field" />
+          <button type="submit" className="wts-button">
             Search
           </button>
         </div>

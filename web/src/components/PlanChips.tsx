@@ -130,7 +130,7 @@ export function PlanChips({ plan, meta, onRerun, busy }: Props) {
       </ul>
       {editing && <PlanEditor draft={draft} meta={meta} onChange={setDraft} />}
       {(changed || editing) && (
-        <button type="button" className="secondary" disabled={busy} onClick={() => onRerun(draft)}>
+        <button type="button" className="wts-button wts-button--secondary" disabled={busy} onClick={() => onRerun(draft)}>
           Re-run with these filters
         </button>
       )}
@@ -152,16 +152,16 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
     <div className="plan-editor">
       <label>
         Search words
-        <input value={draft.search_text} onChange={(e) => onChange({ ...draft, search_text: e.target.value })} />
+        <input value={draft.search_text} onChange={(e) => onChange({ ...draft, search_text: e.target.value })} className="wts-field" />
       </label>
       <div className="row">
         <label>
           From
-          <input type="date" value={f.date_from ?? ""} onChange={(e) => setF({ date_from: e.target.value || null })} />
+          <input type="date" value={f.date_from ?? ""} onChange={(e) => setF({ date_from: e.target.value || null })} className="wts-field" />
         </label>
         <label>
           To
-          <input type="date" value={f.date_to ?? ""} onChange={(e) => setF({ date_to: e.target.value || null })} />
+          <input type="date" value={f.date_to ?? ""} onChange={(e) => setF({ date_to: e.target.value || null })} className="wts-field" />
         </label>
       </div>
       <fieldset>
@@ -233,7 +233,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
           multiple
           value={f.runner_up_parties ?? []}
           onChange={(e) => setF({ runner_up_parties: Array.from(e.target.selectedOptions).map((o) => o.value) })}
-        >
+         className="wts-field">
           {(meta?.parties ?? []).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -248,7 +248,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
             multiple
             value={f.groups ?? []}
             onChange={(e) => setF({ groups: Array.from(e.target.selectedOptions).map((o) => o.value) })}
-          >
+           className="wts-field">
             {(meta?.party_groups ?? []).map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
@@ -288,7 +288,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
           multiple
           value={f.parties}
           onChange={(e) => setF({ parties: Array.from(e.target.selectedOptions).map((o) => o.value) })}
-        >
+         className="wts-field">
           {(meta?.parties ?? []).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}

@@ -36,7 +36,7 @@ export function Login({ onDone }: { onDone: () => void }) {
         <p className="muted">Briefings on what Parliament has said. Every claim is cited to Hansard.</p>
         <label>
           Email
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required className="wts-field" />
         </label>
         <label>
           Password
@@ -46,10 +46,10 @@ export function Login({ onDone }: { onDone: () => void }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-          />
+          className="wts-field" />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" className="primary" disabled={busy}>
+        <button type="submit" className="wts-button" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
         <p className="muted small">Accounts are by invitation. Ask the administrator for access.</p>

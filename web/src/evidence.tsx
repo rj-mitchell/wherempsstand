@@ -59,7 +59,7 @@ function Page({ id }: { id: string }) {
         ) : null}
       </p>
       <h1>{t.inquiry ?? t.title ?? "Oral evidence"}</h1>
-      <p className="intro-text">
+      <p className="intro-text wts-lede">
         Oral evidence{t.date ? `, ${fmtDate(t.date)}` : ""}. Witnesses answer the committee’s questions; what they
         say is their evidence, not a view of Parliament.
       </p>

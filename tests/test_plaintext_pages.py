@@ -63,20 +63,21 @@ def test_home_fallback_gives_way_to_a_pages_own_text():
             '<div id="root"></div></body>')
     out = with_text(page, "<h1>A briefing</h1>")
     assert "home-fallback" not in out and "note" not in out
-    assert out == '<body><div id="root"><main class="thread prose"><h1>A briefing</h1></main></div></body>'
+    assert out == '<body><div id="root"><main class="wts-wrap thread prose"><h1>A briefing</h1></main></div></body>'
     assert with_text(page, None) == page  # no text of its own: the home page's stays
 
 
 def test_index_lists_go_where_the_app_draws_its_list_and_pages_link_to_members():
     from hansard.api.plaintext import debate_text, week_text, with_heading, with_list
 
-    page = ('<h1>Bills</h1><p class="intro-text">Every bill.</p>'
+    page = ('<h1>Bills</h1><p class="intro-text wts-lede">Every bill.</p>'
             '<div id="bills-live" aria-live="polite"><p class="muted">Fetching the list of bills.</p></div>')
     out = with_list(page, '<ul><li><a href="/bills/x">X</a></li></ul>')
     assert '<div id="bills-live" aria-live="polite"><div class="server-list"><ul>' in out and "Fetching" not in out
     assert with_list(page, None) == page
     archive = with_heading(page, "Bills debated in 2024", "The 3 bills debated in 2024.")
-    assert "<h1>Bills debated in 2024</h1>" in archive and "The 3 bills debated in 2024." in archive
+    assert "<h1>Bills debated in 2024</h1>" in archive
+    assert '<p class="intro-text wts-lede">The 3 bills debated in 2024.</p>' in archive  # still the kit's lede
     d = debate_text({"title": "Rail", "chamber_name": "House of Commons", "date": "2026-11-18",
                      "items": [{"kind": "said", "speaker": {"name": "Ann <MP>", "number": 1, "slug": "ann-mp"},
                                 "paragraphs": ["Hello."]}]})
