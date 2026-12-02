@@ -254,6 +254,7 @@ def after(tmp_path, monkeypatch):
 def test_spending_limits_and_alerts_read_the_same_after_the_import(after, monkeypatch):
     from hansard.api import usage as use
     from tests import sides
+    from tests.test_parity import straight_then
 
     parts, state, clock = after.app.state.parts, after.state, after.clock
     assert use.summary(parts.spending, state, clock) == GOLDEN["summary"]
@@ -273,7 +274,8 @@ def test_spending_limits_and_alerts_read_the_same_after_the_import(after, monkey
     for visitor, account in ((VISITOR_A, None), (VISITOR_B, None), ("nobody", None), (None, researcher), (None, 99)):
         refusal = tight.caps.refusal(visitor=visitor, account=account)
         refused[str((visitor, account))] = refusal.message if refusal else None
-    assert refused == GOLDEN["refused"]
+    # the limits' words have the curly apostrophes of page text now (docs/DECISIONS.md, 56; test_parity.CURLED)
+    assert straight_then(refused) == GOLDEN["refused"]
     assert sum(1 for said in refused.values() if said) == 2
     # the alerts, with the day's cap set at five cents as when the old code was asked
     low = use.desk(sides.settings_in(after.folder, monkeypatch, daily_spend_cap_usd=0.05), after.app.state.core, clock)
