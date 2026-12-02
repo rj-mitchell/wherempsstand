@@ -239,7 +239,11 @@ def asked(client: ModelClient, request: ModelRequest, schema: type[Any]) -> tupl
 
 def summarise_plans(rows: list[dict[str, Any]]) -> dict[str, Any]:
     n = len(rows)
-    per_field = {f: round(sum(r["fields"][f] for r in rows) / n, 3) for f in [*PLAN_FIELDS, "portfolios"]}
+    per_field = {}  # a field's share right, among the questions that check it (a file scored only on the fields
+    for f in [*PLAN_FIELDS, "portfolios"]:  # each question lists leaves the others out of a row's fields)
+        checked = [r["fields"][f] for r in rows if f in r["fields"]]
+        if checked:
+            per_field[f] = round(sum(checked) / len(checked), 3)
     cats: dict[str, list[bool]] = {}
     for r in rows:
         cats.setdefault(r["category"], []).append(r["filters_ok"])

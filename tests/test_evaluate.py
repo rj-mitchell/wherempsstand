@@ -337,3 +337,17 @@ def test_an_evaluation_run_asks_the_real_pipeline_saves_in_the_data_folder_and_s
     # a run stops at its limit: with none left, nothing is asked, and the command ends with status 1
     stopped = CliRunner().invoke(cli.app, ["eval", "run", "--max-cost", "0"])
     assert stopped.exit_code == 1 and "Questions asked: 0" in stopped.output
+
+
+def test_the_plans_summary_counts_each_field_among_the_questions_that_check_it():
+    """On the confirming run of 2 December 2026 `eval plans` over the audit file read all 172 questions, then failed
+    at the summary (KeyError: 'date_from'): a file scored only on the fields each question lists leaves the others
+    out of a row."""
+    from hansard.evaluate import summarise_plans
+
+    row = {"category": "member", "filters_ok": True, "error": None, "cost": 0.0002, "seconds": 2.0}
+    rows = [{**row, "id": "a", "fields": {"speakers": True}},
+            {**row, "id": "b", "fields": {"speakers": False, "date_from": True}, "filters_ok": False}]
+    s = summarise_plans(rows)
+    assert s["by_field"] == {"speakers": 0.5, "date_from": 1.0}
+    assert s["missed"] == ["b"] and s["all_filters_right"] == 0.5
