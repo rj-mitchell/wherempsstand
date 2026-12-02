@@ -438,6 +438,8 @@ would make the checks weaker under replay, so it is for wts-core, as is the shor
 
 **The confirming run**: `eval/confirm-2026-12.toml` holds the 20 questions only the live model can settle, the
 most useful first (the quotation rule, the subject search, follow-ups, small parties, controls), each with what a
-pass or a failure would mean. `deploy/confirm-2026-12.sh <dollars>` runs it on the server after these fixes are
-deployed; at $0.074 a question, all 20 cost about $1.48, and a lower limit keeps only the first. `hansard eval plans
---questions eval/audit-2026-12.toml` (about 4 cents) checks every audit question's reading first.
+pass or a failure would mean; at $0.074 a question, all 20 cost about $1.48. `deploy/confirm-2026-12.sh` runs it
+on the server once the fixes are deployed on all three sites, with Where Countries Stand's and Where Councils Stand's
+confirming questions: first how every audit question is read (`hansard eval plans --questions …`, about 4 cents, and
+the other two sites' equivalents), then the three confirming files, then this site's whole test set again, to compare
+with the run of 2 December now that quotations must be exact. Each run has its own limit, about $13.40 in all.
