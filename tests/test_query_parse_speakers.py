@@ -38,3 +38,13 @@ def test_a_bare_year_is_the_calendar_year_not_that_years_election():
     assert year_start("What has been said from 2019 onwards?", None) == date(2019, 1, 1)
     assert year_start("What has been said since the 2024 election?", date(2024, 7, 4)) == date(2024, 7, 4)
     assert year_start("What was said about prisons in 2024?", date(2024, 1, 1)) == date(2024, 1, 1)
+
+
+def test_a_hyphen_in_a_name_is_the_same_as_a_space(resolver):
+    """The audit of December 2026: "Liz Saville Roberts" was not found, because the record has her as Liz
+    Saville-Roberts, and the briefing was other members' words about her. Either spelling finds either."""
+    hyphened = resolve_speakers(resolver.con, ["Ben Obese-Jecty"], Filters())[0]
+    spaced, missing = resolve_speakers(resolver.con, ["Ben Obese Jecty", "Jessica Brown Fuller"], Filters())
+    assert missing == [] and len(hyphened) == 1
+    assert spaced[0]["person_id"] == hyphened[0]["person_id"]
+    assert spaced[0]["name"] == "Ben Obese-Jecty" and spaced[1]["name"] == "Jessica Brown-Fuller"

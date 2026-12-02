@@ -194,3 +194,38 @@ def test_the_search_for_one_member_keeps_more_than_two_of_their_contributions(in
         pid = (r.get("speaker") or {}).get("person_id")
         per[pid] = per.get(pid, 0) + 1
     assert max(per.values()) <= 2  # a subject's briefing is still balanced across speakers
+
+
+def test_a_question_about_a_member_and_no_subject_searches_the_subjects_they_raised(indexed_settings):
+    """The audit of December 2026: "What has Zarah Sultana been saying in Parliament?" had 2 sources, and so did
+    "Iain Duncan Smith"; Stephen Flynn's had 3. Searched for the name, or for "speeches", the search found only the
+    few records using those words. A question naming members and no subject now searches the subjects they raised
+    on the most separate days, as each MP's summary does; one with a subject is searched as it was read."""
+    from hansard.engine import Engine, Filters
+    from hansard.rag.pipeline import QueryPlan, no_subject
+
+    jardine = "uk.org.publicwhip/person/25675"  # four contributions in the fixtures, one of which names her
+    pipe = Pipeline(indexed_settings, Engine(indexed_settings, embedder=HashingEmbedder(64), today=TODAY),
+                    client=model_of(FakeClient()), today=TODAY)
+
+    def plan(question: str, search_text: str) -> QueryPlan:
+        p = QueryPlan(question, search_text, Filters(person_ids=[jardine]), interpretation="Christine Jardine.")
+        p.speakers = [{"person_id": jardine, "name": "Christine Jardine", "query": "Christine Jardine"}]
+        return p
+
+    for q, text in [("What has Christine Jardine been saying in Parliament?", "Christine Jardine"),
+                    ("Christine Jardine speeches", "Christine Jardine parliamentary speeches"),
+                    ("what does Christine Jardine talk about in the Commons", "")]:
+        assert no_subject(plan(q, text)), q
+    for q, text in [("What has Christine Jardine said about asylum?", "asylum"),
+                    ("What has Christine Jardine been saying?", "asylum and immigration")]:
+        assert not no_subject(plan(q, text)), q
+
+    by_name = plan("What has Christine Jardine been saying in Parliament?", "Christine Jardine")
+    before = pipe.engine.search(by_name.search_text, by_name.filters, limit=24, diversify=True)
+    pipe._their_subjects(by_name)
+    assert by_name.search_text == "Immigration and Asylum Bill"
+    assert by_name.interpretation.startswith("Christine Jardine. No subject was named")
+    after = pipe.engine.search(by_name.search_text, by_name.filters, limit=24, diversify=True)
+    assert (len(before.records), len(after.records)) == (1, 4)
+    assert {r["speaker"]["person_id"] for r in after.records} == {jardine}

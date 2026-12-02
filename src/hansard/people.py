@@ -232,11 +232,11 @@ class People:
         return out
 
     def topics(self, person_id: str, limit: int = 6, since: date | None = None,
-               min_days: int = 2) -> dict[str, Any]:
-        """What they have spoken or asked about most in their last two years in Parliament (or since ``since``): the
-        subjects (a debate's own title, or a question's topic) on the most separate days, at least ``min_days``,
-        leaving out the routine ones (Engagements, Business of the House and the like). Counted from the record; no
-        AI."""
+               min_days: int = 2, until: date | None = None) -> dict[str, Any]:
+        """What they have spoken or asked about most in their last two years in Parliament (or since ``since``, and
+        until ``until``): the subjects (a debate's own title, or a question's topic) on the most separate days, at
+        least ``min_days``, leaving out the routine ones (Engagements, Business of the House and the like). Counted
+        from the record; no AI."""
         if "records" not in self.stores:
             return {"topics": [], "since": None, "until": None}
         xml = self._xml_ids(person_id)
@@ -245,7 +245,7 @@ class People:
             'SELECT min(start), max("end") FROM ref_memberships WHERE person_id = ?', [person_id]).fetchone()
         if first is None:
             return {"topics": [], "since": None, "until": None}
-        until = min(last, today)
+        until = min(last, today, until or today)
         since = max(since or until - timedelta(days=730), first, self.settings.archive_start)
         rows = self.con.execute(
             f"""SELECT DISTINCT subject, date FROM (
@@ -254,9 +254,9 @@ class People:
                                                                '^examination of witness') THEN major_heading
                                            ELSE coalesce(nullif(minor_heading, ''), major_heading) END) AS subject
                     FROM records WHERE year BETWEEN {int(since.year)} AND {int(until.year)} AND date >= ?
-                      AND list_contains(?, xml_person_id) AND NOT ({TRIVIAL_SQL}))
+                      AND date <= ? AND list_contains(?, xml_person_id) AND NOT ({TRIVIAL_SQL}))
                 WHERE subject IS NOT NULL AND subject <> '' AND NOT regexp_matches(lower(subject), ?)""",
-            [since, xml, TRIVIAL_PATTERN, ROUTINE_SUBJECTS]).fetchall()
+            [since, until, xml, TRIVIAL_PATTERN, ROUTINE_SUBJECTS]).fetchall()
         # "Air Pollution: Yeovil" from the MP for Yeovil is the same subject as "Air Pollution"
         seats = {c.lower() for (c,) in self.con.execute(
             "SELECT DISTINCT constituency FROM ref_memberships WHERE person_id = ? AND constituency IS NOT NULL",

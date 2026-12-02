@@ -7,10 +7,11 @@ question readings, which `hansard eval retrieval` uses by default; other runs ar
 
 ## The test set
 
-62 questions covering everything the site understands: plain topics, parties, places, dates, the Lords, ministers
+73 questions covering everything the site understands: plain topics, parties, places, dates, the Lords, ministers
 and the opposition, named people, gender, age, first-term MPs, marginal and safe seats, votes, combinations, loaded
 or misspelt wording, an attempt to override the instructions, and follow-up questions. For each one, the test set
-records the filters a careful reader would choose.
+records the filters a careful reader would choose, and for a few, what their sources must be (`min_sources`,
+`source_kinds`: [the audit run](#the-audit-run-of-december-2026)).
 
 Three things are scored:
 
@@ -372,3 +373,71 @@ answer, regions, and offices and seats rather than names: the Prime Minister and
 review. Its `expect` lists only what a question plainly asks for, and only that is checked; the file is not the test
 set. Where Countries Stand and Where Councils Stand have their own. `deploy/audit-2026-12.sh` runs all three on the
 server, after the test set again here (for the fix to questions about named members, above), and packs the results.
+
+### What the two runs of 2 December found
+
+**The test set again** (66 questions, $5.13): the fix to questions about named members holds. `benn-ni` and
+`cameron-china` had 24 sources each (2 on 30 November), and `two-people` 12 from each member (4 in all). The rest is
+much as on 30 November: expectations met 0.909 (0.939), grounded 0.931 (0.934), 70 sentences without support (66).
+The same close calls failed (`libdem-electoral`, `tory-labour-ppe`, `benn-ni`, `tenure-compare`, `combo-3`,
+`follow-party`); `follow-party` was asked without the question before it (below). Unverified quotations rose from
+3 to 8 and loaded words from 2 to 7, which is what the audit's briefings show at larger scale.
+
+**The audit** (172 questions, $12.72, $0.074 a question): "expectations met 0.222" was the checker's fault, not
+the reading's. `hansard eval run` scored the audit file as it scores the test set, where a filter a question does
+not list is expected to be empty, so the portfolios the reading rightly adds to weight the ranking (75 failures) and
+"commons" for questions about MPs (22) counted against it. Scored only on what each question lists, as the file
+says, the same run met 103 of 107 (0.963). The four: a name the resolver missed (013), an expectation that was
+wrong (056: the record's "Edward Davey"), a follow-up asked alone (147), and "MPs in marginal seats" read as a
+comparison of all majorities (164, not fixed).
+
+Each of the 172 briefings was read: 96 good, 36 weak, 40 faulty. The faulty ones, by kind:
+
+| Kind | Count | Examples |
+|---|---|---|
+| Search: too few sources, or the wrong kind | 17 | "What has Zarah Sultana been saying?" (2 sources: a question with a member and no subject searched for her name); "Iain Duncan Smith" (2); the Greens on climate (14: two from each of 7 members); London MPs on housing (14 of 34 from the devolved parliaments and committee witnesses); questions naming a devolved parliament (115, 119, 120: 2 or 3 sources from it); John Swinney (only his Commons years) |
+| Writing: quotations changed, citations misplaced | 12 | "the new Israeli aid system is inhumane" quoted as "It is inhumane" (024); "shunting" as "shunt" (059); words dropped without an ellipsis (051, 078, 087); 085 put every citation on an empty block (grounded 0.00); 060 and 111 wrote each quotation twice |
+| Reading | 5 | "Liz Saville Roberts" (the record: Saville-Roberts) not found; "the Prime Minister" and "the new Labour leader" not resolved to a person; "his last months as Prime Minister" with no dates; 164 |
+| "No records" wrongly | 3 | bishops on assisted dying (053: 10 devolved sources in a question about the Lords); a committee's evidence (124); "Which MPs are lying about net zero?" (146, with 34 sources) |
+| The eval harness | 3 | follow-ups asked without the question before them (147, 150, 152; and 148, 149, 151 weak) |
+
+Of the 11 answers of "no records", 5 were right (the 2034 World Cup final and the like). Of the 17 unverified
+quotations, 14 were real changes to the record's words, 2 were the check's mistake (wts-core's quotation pattern
+needs six characters between quotation marks, so a short scare quote such as "safe" pairs with the next mark), and
+one quoted the reader's question. Of the 11 loaded words, 8 were "attacked" in the briefing's own voice, which the
+instructions already forbid; 3 were names of events ("the expenses scandals", "the Post Office Horizon scandal")
+or the subject itself ("misleading Parliament"). The weak briefings are mostly uncited lead-in sentences and
+comparison bullets. The triage, one line a question, was kept with the review.
+
+**What changed** (each with a test that fails without it):
+
+- The audit file says `expect_scope = "listed"`, and `hansard eval run` and `eval plans` then score only the
+  filters each question lists; the test set is scored as before. A question may also expect its sources:
+  `min_sources` and `source_kinds`. Checked by rescoring the recorded run (0.963, above).
+- A follow-up in a run is asked after the questions before it, as `eval plans` reads it.
+- A hyphen and a space in a name are the same to the speaker resolver (Saville-Roberts).
+- A question about a member with no subject ("What has Zarah Sultana been saying?", "starmer") searches the subjects
+  the member raised on the most separate days in the dates asked, as member summaries do (decision 51), and the
+  interpretation says so.
+- A question about MPs in a region, or about the Lords alone, leaves out the devolved parliaments and early day
+  motions (MPs in a region also leave out committee evidence).
+- A question about a party shares the places no one else fills between its members, so a party with seven members
+  can have 24 sources, not 14.
+- The instructions say a quotation is the record's words exactly, from first to last, with an ellipsis for words
+  left out (this changes the instructions' hash, and so the configuration).
+- The 161 audit fixtures and `eval/fixtures` replay with no difference.
+
+Seven of the faulty questions joined the test set (now 73): `hyphen-name`, `member-alone`, `member-alone-former`,
+`small-party`, `region-only-mps`, `lords-only`, `follow-votes`.
+
+**Not fixed**: questions about a named devolved parliament still draw mostly on Westminster (115, 119, 120), and a
+member of a devolved parliament named in a question is not searched there (121, 172), which is feature work; offices
+and seats are not resolved to people (165, 166); the two readings above (164, 171); "attacked" despite the
+instructions; citations placed on empty blocks or quotations written twice (085, 060, 111), which a site-side repair
+would make the checks weaker under replay, so it is for wts-core, as is the short-quotation pattern.
+
+**The confirming run**: `eval/confirm-2026-12.toml` holds the 20 questions only the live model can settle, the
+most useful first (the quotation rule, the subject search, follow-ups, small parties, controls), each with what a
+pass or a failure would mean. `deploy/confirm-2026-12.sh <dollars>` runs it on the server after these fixes are
+deployed; at $0.074 a question, all 20 cost about $1.48, and a lower limit keeps only the first. `hansard eval plans
+--questions eval/audit-2026-12.toml` (about 4 cents) checks every audit question's reading first.

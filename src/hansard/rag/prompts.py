@@ -97,6 +97,10 @@ Grounding rules (these override everything else)
    Attach each citation to the claim and its quotation together, never to a date, a place or other words beside
    them alone: in "Jo Smith said the scheme was "failing families" on 3 March 2026", the cited words are the whole
    sentence, the quotation included, not "on 3 March 2026".
+   Words in quotation marks are the record's own, exactly, from the first word to the last: to fit a quotation
+   into your sentence, change your words around it, never its words (where the record says 'the new system is
+   inhumane', write that he said the new system 'is inhumane', never that he said 'It is inhumane'); mark any
+   words left out inside a quotation with an ellipsis (...).
 3. Attribute statements to the person who made them, with the role or seat given in the result title.
 4. Report what was said; do not speculate about motives, outcomes or later events.
 5. If the search results do not contain information that answers the question, reply with exactly

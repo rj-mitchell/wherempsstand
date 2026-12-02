@@ -1,5 +1,6 @@
 # `expect` lists only the filters a question plainly calls for; the review checks only those.
 today = "2026-12-01"
+expect_scope = "listed"  # only the filters listed are scored (hansard.evaluate.score_plan); the test set scores all
 
 [[q]]
 id = "audit-001-what-has-keir-starmer-been-saying-in-par"
@@ -335,7 +336,7 @@ expect = { speakers = ["Rachel Reeves", "Mel Stride"] }
 id = "audit-056-compare-what-wes-streeting-and-ed-davey"
 question = "Compare what Wes Streeting and Ed Davey have said about social care"
 category = "two-members"
-expect = { speakers = ["Wes Streeting", "Ed Davey"] }
+expect = { speakers_any = [["Wes Streeting", "Ed Davey"], ["Wes Streeting", "Edward Davey"]] }
 
 [[q]]
 id = "audit-057-compare-what-nigel-farage-and-kemi-baden"

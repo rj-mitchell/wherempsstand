@@ -602,3 +602,26 @@ def test_a_follow_up_carries_only_the_earlier_questions_unless_the_server_suppli
     assert "A (summary): Ministers defended jury trials." in with_answer.question
     without = briefing_request(indexed_settings, "and the Lords?", [], history=[{"question": "trial by jury"}])
     assert "Q: trial by jury" in without.question and "A (summary)" not in without.question
+
+
+def test_a_question_about_mps_in_a_region_or_about_the_lords_leaves_out_the_other_parliaments():
+    """The audit of December 2026: "What do London MPs say about housing?" had 14 of its 34 sources from the
+    Scottish Parliament, the Senedd, the Northern Ireland Assembly and committee witnesses, and "What have bishops
+    said about assisted dying in the Lords?" 10 from the devolved parliaments. A region is where an MP's seat is,
+    as a party is a Westminster member's party: the other parliaments, motions and witnesses cannot meet it. A
+    question about the Lords keeps committee evidence (the Lords' committees take it), not the Commons' motions or
+    the devolved parliaments."""
+    from hansard.rag.pipeline import QueryPlan, about_particular_members, lords_only
+
+    def plan(**filters):
+        return QueryPlan("q", "housing", Filters(**filters))
+
+    req = AskRequest(question="q")
+    london, lords, commons, topic = (plan(regions=["London"], houses=["commons"]), plan(houses=["lords"]),
+                                     plan(houses=["commons"]), plan())
+    assert about_particular_members(london) and not about_particular_members(lords)
+    assert lords_only(lords) and not lords_only(commons) and not lords_only(plan(houses=["commons", "lords"]))
+    for p in (london, lords):  # left out before any store is opened
+        assert Pipeline.find_devolved(None, p, req) == [] and Pipeline.find_edms(None, p, req) == []  # type: ignore[arg-type]
+    assert Pipeline.find_evidence(None, london, req) == []  # type: ignore[arg-type]
+    assert not about_particular_members(commons) and not about_particular_members(topic)

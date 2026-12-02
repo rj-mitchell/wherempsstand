@@ -515,7 +515,8 @@ class Engine:
                                                                   filters.person_ids),
                                   min_relevance_ratio=float(r.get("min_relevance_ratio", 0.25)),
                                   min_occasions=int(r.get("min_occasions", 3)),
-                                  max_persistent=int(r.get("max_persistent", 4)))
+                                  max_persistent=int(r.get("max_persistent", 4)),
+                                  share_when_short=bool(filters.parties or filters.groups))
         else:
             top = scored[:limit]
         lap("select")
