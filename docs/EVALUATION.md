@@ -443,3 +443,30 @@ on the server once the fixes are deployed on all three sites, with Where Countri
 confirming questions: first how every audit question is read (`hansard eval plans --questions …`, about 4 cents, and
 the other two sites' equivalents), then the three confirming files, then this site's whole test set again, to compare
 with the run of 2 December now that quotations must be exact. Each run has its own limit, about $13.40 in all.
+
+### The confirming run (2 December 2026, evening)
+
+The 20 confirming questions ($1.32, $0.066 a question) and the whole test set again ($5.38), after the fixes were
+deployed; each confirming briefing was read against what `eval/confirm-2026-12.toml` says a pass would be.
+
+| Fix | Outcome | Evidence |
+|---|---|---|
+| A member and no subject | Confirmed | Zarah Sultana 24 sources of her own (2 in the audit), Stephen Flynn 24 (3), Iain Duncan Smith 24 (2); Keir Starmer, the control, 24 as before. The subjects are uneven: Sultana's briefing is all on arms sales to Israel, and Duncan Smith's mixes the Chagos Bill with his front-bench years in 2000 and 2001 |
+| A party's empty places shared | Confirmed | the Greens 24 (14), four each from seven members; Reform on the BBC 24 (12); the SNP, the control, two each as before |
+| Regions and the Lords leave out the other parliaments | Confirmed | London and North East MPs: Commons records only (14 and 17 other sources in the audit); the Lords on assisted dying: 29 Lords records and committee evidence, and a briefing (the audit: "no records"); in the test set the five regional questions have 24 sources, not 34. The Senedd, the control, keeps its Senedd sources |
+| A hyphen in a name | Confirmed | Liz Saville-Roberts: 24 of her own words (the audit: others' words about her) |
+| Follow-ups asked after the question before them | Confirmed | "How did they vote?" after Gaza: the Gaza ceasefire division; "And what about Reform?": Reform on sewage; "And in 2022?": Ed Miliband on energy bills in 2022 (the audit: "no records"). In the test set `follow-party` went from grounded 0.00 to 0.89 and meets its expectation |
+| Quotations exact | Not shown | on the same 20 questions, 5 of 270 quotations unverified against 9 of 226 in the audit, but these were chosen for their faults; over the test set 8 of 1009 against 8 of 925 that morning, which is no change. All 5 in the confirming run are the model's changes at a quotation's edge, none the check's mistake: "why has that not been continued?" quoted as "has not been continued"; "I do not believe they have been triggered" as "have not been triggered"; "which is why" as "that is why"; "I do not have an in-principle objection" as "no in-principle objection"; and "will not [make a difference to the energy bills crisis]", words added in square brackets. The test set's 16 cannot be read: its runs keep no briefings |
+
+Expectations: the confirming run met 17 of 17; the test set 0.918 (0.909). Still failing in the test set: the close
+calls `libdem-electoral`, `tory-labour-ppe`, `benn-ni` and `tenure-compare`; `snp-independence`, which met its
+expectations in the morning and missed the party this time (the reading of parties did not change, so this is the
+model varying); and the new `follow-votes`, read without the portfolio of the question before it (its votes were
+right). `eval plans` over the 172 audit questions read 171 right; "Baroness Chakrabarti" (050) missed on speakers,
+and the log does not say what it was read as, so the saved plans file is needed to tell a wrong reading from a
+right person under another of her names. No regression was found; the summary of `eval plans` crashed on a file
+scored on listed fields only, a fault of the audit's change, fixed in #42.
+
+Changed since: the instructions add that no words of the model's own go inside a quotation, not even in square
+brackets. Like the rule before it, only many more briefings could show its effect, so no run is planned for it;
+test-set runs should keep their briefings (`--record-fixtures`), so that their unverified quotations can be read.

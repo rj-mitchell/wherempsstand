@@ -95,8 +95,8 @@ def citation_rule() -> str:
     """The words the instructions for a briefing were given since, in grounding rule 2: attach each citation to the
     claim and its quotation, not to a date beside them (the charity's review plan, B1, 21 November 2026), and keep
     a quotation's words exactly as the record has them, changing the sentence around it instead (the audit of
-    December 2026: 13 of 17 quotations not found word for word had a word changed or dropped at an edge). The
-    instructions' version changed with each, so every cached answer is written afresh."""
+    December 2026: 13 of 17 quotations not found word for word had a word changed or dropped at an edge), with no
+    words added inside one, even in square brackets (the confirming run). The instructions' version changed with each, so every cached answer is written afresh."""
     from hansard.rag.prompts import ANSWER_SYSTEM
 
     start = ANSWER_SYSTEM.index("\n   Attach each citation to the claim and its quotation together")
@@ -113,7 +113,9 @@ def test_the_instructions_tell_the_model_to_cite_the_claim_and_its_quotation_not
     rule = citation_rule()
     assert "never to a date, a place or other words beside them alone" in " ".join(rule.split())
     assert "change your words around it, never its words" in " ".join(rule.split())
-    assert rule.count("\n") == 7  # seven lines of rule 2, nothing else
+    # the confirming run of 2 December 2026 still found "will not [make a difference to the energy bills crisis]"
+    assert "not even in square brackets" in " ".join(rule.split())
+    assert rule.count("\n") == 8  # eight lines of rule 2, nothing else
 
 
 # Page text has curly apostrophes and quotation marks, the server's words for readers too (the charity's
