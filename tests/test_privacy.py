@@ -239,3 +239,24 @@ def test_the_privacy_notice_says_what_the_site_now_keeps():
     assert ("After the day, the site keeps, for each account, one line a calendar month: how many questions it "
             "asked, what they cost to the cent, and how many visitor codes it was seen with.") in page
     assert "If the site were ever run invite-only, so that everyone who asks has signed in" in page
+
+
+def test_the_privacy_notice_names_the_cookie_and_the_logs_as_the_code_keeps_them():
+    """The sign-in cookie, its life and the size of the server's logs, as the notices give them (docs/DECISIONS.md,
+    57), are the ones the code and the server's settings set."""
+    from hansard.api.auth import COOKIE
+    from hansard.config import load_settings
+
+    deploy = REPO_ROOT / "deploy"
+    for name in ("privacy.html", "privacy-measurement.html"):
+        page = " ".join(re.sub(r"<[^>]+>", " ", (REPO_ROOT / "web" / name).read_text()).split())
+        assert f"Signing in sets one cookie, {COOKIE} , which keeps you signed in for 14 days" in page, name
+        assert ("at most three files of 10 MB for each of the site’s programs, and 500 MB for the system log of the "
+                "whole server") in page, name
+        assert "requests are not logged" in page and "kept briefly" not in page, name
+        assert "Information Commission (the ICO)" in page and "Commissioner" not in page, name
+    assert int(load_settings().section("auth").get("session_days", 14)) == 14
+    compose = (deploy / "docker-compose.yml").read_text()
+    assert 'max-size: "10m"' in compose and 'max-file: "3"' in compose
+    assert "SystemMaxUse=500M" in (deploy / "housekeeping.sh").read_text()
+    assert not re.search(r"^\s*log\b", (deploy / "Caddyfile").read_text(), flags=re.M)  # no access log
