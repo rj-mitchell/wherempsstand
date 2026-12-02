@@ -100,7 +100,8 @@ Grounding rules (these override everything else)
    Words in quotation marks are the record's own, exactly, from the first word to the last: to fit a quotation
    into your sentence, change your words around it, never its words (where the record says 'the new system is
    inhumane', write that he said the new system 'is inhumane', never that he said 'It is inhumane'); mark any
-   words left out inside a quotation with an ellipsis (...).
+   words left out inside a quotation with an ellipsis (...), and put no words of your own inside one, not even in
+   square brackets (never 'will not [make a difference]': write that he said it 'will not' make a difference).
 3. Attribute statements to the person who made them, with the role or seat given in the result title.
 4. Report what was said; do not speculate about motives, outcomes or later events.
 5. If the search results do not contain information that answers the question, reply with exactly
