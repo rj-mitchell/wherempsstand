@@ -45,6 +45,7 @@ from hansard.reference.portfolios import (
     classify_committee,
     classify_post,
 )
+from hansard.wording import curly
 
 COMMONS = "commons"
 LORDS = "lords"
@@ -607,15 +608,15 @@ _STANDALONE = re.compile(r"^(?:the )?(?:deputy )?prime minister\b", re.I)
 
 
 def office_display(office: dict[str, Any], on: date | None = None) -> str:
-    """Human-readable office title, using the committee name in force on ``on``."""
+    """Human-readable office title, using the committee name in force on ``on``, with page text's curly apostrophes."""
     if office.get("committee_id"):
         name = office["committee_name"]
         for start, end, old in COMMITTEE_NAME_HISTORY.get(office["committee_id"], []):
             if on is not None and start <= on <= end:
                 name = old
         prefix = "Chair, " if office["kind"] == KIND_CHAIR else "Member, "
-        return prefix + name
-    return office["role"]
+        return curly(prefix + name)
+    return curly(office["role"])
 
 
 # output

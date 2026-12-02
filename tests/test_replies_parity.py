@@ -6,6 +6,7 @@ it is now, step for step, and every difference is named here and asserted. Whate
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from typing import Any
 
@@ -143,11 +144,25 @@ def differences(played: dict[str, Any], part: str) -> dict[str, dict[str, tuple[
 
 
 HINT = " (see `hansard statements list` and `hansard reports list --all`).\n"
+# the refusals a statement's sender reads have the curly apostrophes and quotation marks of the site's page text
+# (the charity's family/GLOSSARY.md, "Style"; docs/DECISIONS.md, 56); the owner's commands and pages keep theirs
+CURLED = ("a statement with no address", "a statement beside a page no statement can sit beside",
+          "a statement beside a member's page there is not", "a statement beside a withdrawn briefing",
+          "a statement with no role")
+
+
+def curled(text: str) -> str:
+    return re.sub(r'"([^"]*)"', r"“\1”", text.replace("'", "’"))
+
+
+def detail_then(case: str) -> str:
+    return next(s["json"]["detail"] for s in WAS["http"] if s["case"] == case)
 NO_SUCH = "No such statement, or it can't be changed in that way now (see `hansard statements list`).\n"
 
 
 def test_what_the_forms_and_the_public_pages_answer(played):
-    """Reports and statements sent, what the public may read, and the owner's lists: 62 steps, three differences."""
+    """Reports and statements sent, what the public may read, and the owner's lists: 62 steps, and the differences
+    named."""
     assert len(WAS["http"]) == 62
     assert differences(played, "http") == {
         # R: a report of nothing but spaces was thanked and kept, empty; it is refused, in the words for one too
@@ -179,6 +194,7 @@ def test_what_the_forms_and_the_public_pages_answer(played):
             "<title>Briefing withdrawn — Where MPs Stand</title>", "<title>Briefing withdrawn | Where MPs Stand</title>")},
         "the page of a briefing there is not": {"title": (
             "<title>Briefing not found — Where MPs Stand</title>", "<title>Briefing not found | Where MPs Stand</title>")},
+        **{case: {"json.detail": (detail_then(case), curled(detail_then(case)))} for case in CURLED},
     }
     # R: a name or a role typed with runs of spaces is kept with single ones (as it was always shown on a page)
     listed = {s["id"]: s for s in played["http"][-5]["json"]["statements"]}

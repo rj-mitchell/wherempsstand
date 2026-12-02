@@ -36,17 +36,17 @@ REFRESH = timedelta(days=7)
 PAUSE = 0.4
 
 REGISTERS: dict[str, dict[str, str]] = {
-    "lords": {"name": "Register of Lords' Interests", "member": "peer", "body": "House of Lords",
+    "lords": {"name": "Register of Lords’ Interests", "member": "peer", "body": "House of Lords",
               "official": "https://members.parliament.uk/members/lords/interests/register-of-lords-interests",
               "file": "regmem_lords.json"},
     "scottish-parliament": {"name": "Register of Interests of Members of the Scottish Parliament", "member": "MSP",
                             "body": "Scottish Parliament", "base": TWFY + "regmem-scotparl/",
                             "official": "https://www.parliament.scot/msps/register-of-interests",
                             "file": "regmem_scottish-parliament.json"},
-    "senedd": {"name": "Senedd Register of Members' Interests", "member": "MS", "body": "Senedd",
+    "senedd": {"name": "Senedd Register of Members’ Interests", "member": "MS", "body": "Senedd",
                "base": TWFY + "regmem-senedd-en/", "official": "https://senedd.wales/",
                "file": "regmem_senedd.json"},
-    "ni-assembly": {"name": "Northern Ireland Assembly Register of Members' Interests", "member": "MLA",
+    "ni-assembly": {"name": "Northern Ireland Assembly Register of Members’ Interests", "member": "MLA",
                     "body": "Northern Ireland Assembly", "base": TWFY + "regmem-ni/",
                     "official": "https://www.niassembly.gov.uk/your-mlas/register-of-interests/",
                     "file": "regmem_ni-assembly.json"},

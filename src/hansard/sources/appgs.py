@@ -42,7 +42,7 @@ SOURCE = "mySociety, APPG groups and memberships (CC BY 4.0), from the Register 
 REFRESH = timedelta(days=7)
 PARLIAMENTS = {"uk": "UK Parliament", "scottish-parliament": "Scottish Parliament", "senedd-en": "Senedd",
                "ni-assembly": "Northern Ireland Assembly"}
-SOURCES = {"parliament": "the register", "manual": "the group's own list", "official": "the parliament's list"}
+SOURCES = {"parliament": "the register", "manual": "the group’s own list", "official": "the parliament’s list"}
 
 _SCHEMA = """
 CREATE TABLE groups (slug TEXT, parliament TEXT, title TEXT, purpose TEXT, category TEXT, categories TEXT,

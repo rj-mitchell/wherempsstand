@@ -113,6 +113,46 @@ def test_the_instructions_tell_the_model_to_cite_the_claim_and_its_quotation_not
     assert rule.count("\n") == 3  # three lines of rule 2, nothing else
 
 
+# Page text has curly apostrophes and quotation marks, the server's words for readers too (the charity's
+# family/GLOSSARY.md, "Style"; the owner, 2 December 2026; docs/DECISIONS.md, 56): each limit and note a reader is
+# shown in the flow of a briefing (hansard/messages.py), the registers' names beside a flagged interest, and the
+# titles of members' offices made from the record (``office_display``). The recordings have them straight.
+CURLED = [(then, then.replace("'", "\u2019"))
+          for then in ("You have reached today's limit", "You have reached today's question limit",
+                       "Today's budget for new briefings", "This month's budget for new briefings",
+                       "Register of Members' Financial Interests", "Register of Lords' Interests",
+                       "Electoral Commission's register of donations", "Speaker's Committee", "Speaker's Conference")]
+CURLED.append(("Ask again without 'Sources only'", "Ask again without \u201cSources only\u201d"))
+
+
+def _escaped(text: str, times: int) -> str:
+    for _ in range(times):  # as it reads inside JSON written into a string, and inside that again
+        text = json.dumps(text)[1:-1]
+    return text
+
+
+def straight_then(value: Any) -> Any:
+    """What was sent, said or saved, with the words in ``CURLED`` as they were then."""
+    def change(text: str) -> str:
+        for then, now in CURLED:
+            for times in range(3):
+                text = text.replace(_escaped(now, times), _escaped(then, times))
+        return text
+    return strings(value, change)
+
+
+def test_the_words_curled_are_the_sites_own():
+    from hansard.messages import MESSAGES
+    from hansard.rag.interests import COMMONS_REGISTER, DONATIONS_REGISTER, LORDS_REGISTER
+    from hansard.reference.build import office_display
+
+    said = " ".join([MESSAGES.visitor_daily_limit, MESSAGES.account_daily_limit, MESSAGES.daily_cap,
+                     MESSAGES.monthly_cap, MESSAGES.sources_only, COMMONS_REGISTER, LORDS_REGISTER, DONATIONS_REGISTER,
+                     office_display({"committee_id": "x", "committee_name": "Speaker's Committee", "kind": "chair"})])
+    assert all(now in said for _, now in CURLED if "Conference" not in now)
+    assert "'" not in said and '"' not in said
+
+
 def parse_effort_then(value: Any) -> Any:
     """What was sent, with the question reader asked at the low effort it was then (CHANGED_SETTINGS: medium now).
     Every reading of a question is checked to be at medium, and only those are changed back."""
@@ -402,8 +442,8 @@ def test_the_interests_check_asks_the_model_the_same_and_makes_the_same_of_its_a
         flags, usage = interests.check(model_of(sdk), "claude-haiku-5-5", "What has been said about trial by jury?",
                                        sources, shared.Register(shared.REGISTER), None, effort="low")
         was = golden[name]
-        assert shared.plain(sdk.asked) == was["asked"], name
-        assert shared.plain(flags) == was["flags"], name
+        assert straight_then(shared.plain(sdk.asked)) == was["asked"], name
+        assert straight_then(shared.plain(flags)) == was["flags"], name
         if matches is None:
             assert flags == [] and (was["usage"]["input_tokens"], was["usage"]["output_tokens"]) == (400, 30)
         assert usage.as_stored() == {  # every case, the answer with nothing in it too
@@ -475,7 +515,7 @@ def test_on_the_providers_own_client_the_interests_check_puts_on_the_wire_what_t
         assert len(sent) == 1, name
         now = sent[0]
         was = golden[name]
-        assert shared.plain(flags) == was["flags"], name
+        assert straight_then(shared.plain(flags)) == was["flags"], name
         assert usage is not None and usage.as_stored()["input_tokens"] == 400, name  # nothing in it: still counted
         # the old code's call, as recorded, made by the provider's own library
         sent.clear()
@@ -510,7 +550,7 @@ def test_the_flow_of_a_question_sends_and_writes_what_it_did(name, tmp_path, mon
     instructions_then(monkeypatch)
     now = shared.plain(shared.scripted_asks(lambda **kw: scripted_side(tmp_path, monkeypatch, **kw), only=name),
                        tmp=tmp_path)[name]
-    now = without_unfinished(now, name)
+    now = straight_then(without_unfinished(now, name))
     was = SCRIPTED[name]
     assert now == (follow_ups_as_now(was, now, FOLLOW_UPS[name]) if name in FOLLOW_UPS else was)
 
@@ -549,8 +589,8 @@ def test_the_real_pipeline_sends_and_writes_what_it_did(name, indexed_settings, 
         lambda sdk, **usage: real_side(indexed_settings, tmp_path / f"real-{next(n)}", sdk, monkeypatch, **usage),
         only=name), tmp=tmp_path)[name]
     was = REAL[name]
-    now = without_unfinished(summary_effort_then(parse_effort_then(without_citation_rule(without_research_rule(now)))),
-                             name)
+    now = without_unfinished(summary_effort_then(parse_effort_then(without_citation_rule(without_research_rule(
+        straight_then(now))))), name)
     moved: list[str] = []
     now = claims_then(now, moved)
     if name in FOLLOW_UPS:
@@ -656,7 +696,7 @@ def test_the_caps_decide_as_before_over_a_scripted_month(settings):
             visitor, account, pending = rest
             refusal = parts.caps.refusal(visitor=visitor, account=account, pending_usd=pending)
             said.append(refusal.message if refusal else None)
-    assert said == golden["said"]
+    assert straight_then(said) == golden["said"]
     flight = BriefingsInProgress(**golden["in_progress"])
     places = []
     for what, arg in golden["in_progress_script"]:
@@ -704,7 +744,7 @@ def test_topic_briefings_are_refreshed_as_before(case, tmp_path, monkeypatch):
     now = shared.plain({"said": said, "rows": side.rows(), "versions": versions, "checks": checked,
                         "calls": side.calls(), "listing": side.get("/api/topics"),
                         "page": side.get("/api/topics/trial-by-jury")}, tmp=tmp_path)
-    assert now == shared.read("topics.json")[name]
+    assert straight_then(now) == shared.read("topics.json")[name]
 
 
 def _with_settings(side: Any, settings: Any, folder: Any, monkeypatch: Any, has_model: bool) -> Any:

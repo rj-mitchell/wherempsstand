@@ -73,10 +73,10 @@ def test_a_hidden_briefing_shows_the_note_in_its_place_everywhere_and_is_shown_a
     refused = site.client.post("/api/statements", json={
         "item": f"/b/{bid}", "name": "Another Member", "role": "MP for Somewhere", "link": "",
         "text": "A second statement, sent while it is hidden.", "email": "office@example.org"})
-    # R: said as what it is (wts-core 0.3.0, ``ReplyMessages.item_hidden``); it was "That page isn't being shown
-    # at the moment, so a statement can't sit beside it.", which is still said of a page that is not there
+    # R: said as what it is (wts-core 0.3.0, ``ReplyMessages.item_hidden``); it was "That page isn’t being shown
+    # at the moment, so a statement can’t sit beside it.", which is still said of a page that is not there
     assert refused.status_code == 400 and refused.json()["detail"] == (
-        "That briefing is not being shown while a concern about it is looked into, so a statement can't sit beside "
+        "That briefing is not being shown while a concern about it is looked into, so a statement can’t sit beside "
         "it for now.")
     # it is not a withdrawal: nothing is on the corrections page, and the owner still sees it in the admin list
     assert site.get("/api/corrections") == [200, {"corrections": []}]

@@ -81,23 +81,23 @@ REPLY_RULES = ReplyRules(
 
 NO_BRIEFING = ("There is no briefing at that address: please check the address of the briefing the statement is "
                "about.")
-WITHDRAWN = "That briefing has been withdrawn, so a statement can't sit beside it."
-NO_MEMBER = ("There is no member's page at that address: please check the address of the page the statement is "
+WITHDRAWN = "That briefing has been withdrawn, so a statement can’t sit beside it."
+NO_MEMBER = ("There is no member’s page at that address: please check the address of the page the statement is "
              "about.")
 NOT_THIS_SITE = "Please give the address of the page on wherempsstand.com that the statement is about."
-NOT_AN_ITEM = ("That address isn't a page a statement can sit beside: please give the address of a member's page, "
+NOT_AN_ITEM = ("That address isn’t a page a statement can sit beside: please give the address of a member’s page, "
                "a briefing or another page that names them.")
 
 REPLY_MESSAGES = ReplyMessages(
     too_few_words="Please write the statement: a sentence or more.",
     too_many_words="A statement can be up to {max} words. This one is {n}.",
     name_missing="Please give the name the statement is from.",
-    role_missing="Please give their role, for example \"MP for Leeds Central\" or \"Chief of staff to …\".",
+    role_missing="Please give their role, for example “MP for Leeds Central” or “Chief of staff to …”.",
     bad_link="The link to the record should be a full web address, starting https://.",
     bad_email="Please give an email address, so we can confirm who the statement is from.",
-    item_not_shown="That page isn't being shown at the moment, so a statement can't sit beside it.",
+    item_not_shown="That page isn’t being shown at the moment, so a statement can’t sit beside it.",
     # a briefing hidden while a concern about it is decided (the one thing this site hides), said as such
-    item_hidden=("That briefing is not being shown while a concern about it is looked into, so a statement can't "
+    item_hidden=("That briefing is not being shown while a concern about it is looked into, so a statement can’t "
                  "sit beside it for now."),
     daily_statements="Thank you, we have your statements. Please email us if there is more to add.",
     daily_reports="Thank you, we have your reports. Please email us if there is more to add.",
