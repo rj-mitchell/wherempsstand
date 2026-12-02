@@ -185,7 +185,8 @@
 :where(.wts-base) :where(h4) { font-size: 1em; margin: 1.5em 0 0.4em; }
 :where(.wts-base) :where(p) { margin: 0 0 1em; text-wrap: pretty; }
 :where(.wts-base) :where(ul, ol) { margin: 0 0 1em; padding-inline-start: 1.25rem; }
-:where(.wts-base) :where(li + li) { margin-block-start: 0.35em; }
+/* Only plain lists: a list with a class lays out its own items (2.5.1) */
+:where(.wts-base) :where(ul:not([class]), ol:not([class])) > :where(li + li) { margin-block-start: 0.35em; }
 :where(.wts-base) :where(a) { color: var(--wts-link); text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 :where(.wts-base) :where(a):is(:hover, :active) { text-decoration-thickness: 2px; }
 :where(.wts-base) :focus-visible { outline: var(--wts-focus-width) solid var(--wts-focus); outline-offset: var(--wts-focus-offset); }
