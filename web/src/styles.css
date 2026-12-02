@@ -1041,6 +1041,13 @@ legend:not(.wts-label),
   display: block;
 }
 
+/* one choice to a line */
+.report-form fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
 /* A field people never see; spam bots fill it in. Kept out of view and out of the tab order. */
 .report-form .trap {
   position: absolute;
