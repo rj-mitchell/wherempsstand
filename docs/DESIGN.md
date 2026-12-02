@@ -54,9 +54,9 @@ Countries Stand do: filled for aye, outlined for no, hatched for abstained, alwa
 Charts draw each series with a different marker shape as well as a colour, so they can be read without colour.
 
 Headings are in Source Serif 4 and everything else in Source Sans 3, both under the SIL Open Font Licence and both
-served from the site itself: Source Sans 3 from the kit's `fonts.css`, and Source Serif 4 from
-`@fontsource-variable/source-serif-4`, which the kit's styles are pointed at (`--wts-serif` on `body`). Nothing is
-loaded from Google. Labels and headings are in sentence case at normal letter spacing.
+served from the site itself by the kit's `fonts.css`, the same files as on every Where They Stand site (since kit
+2.5.0; before, the site carried its own copy of Source Serif 4 with the optical-size axis). Nothing is loaded from
+Google. Labels and headings are in sentence case at normal letter spacing.
 
 Dark mode follows the system setting. The CSS uses logical properties, colour tokens that hold both the light and
 dark values (`light-dark()`), one fluid scale for type and space, hover styles only where a mouse is present,

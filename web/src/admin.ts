@@ -1,6 +1,5 @@
 /** The operator's page: spending, reports, statements, feedback, visits, briefings and updates. Needs the admin
  * token. */
-import "@fontsource-variable/source-serif-4/opsz.css";
 import "./styles.css";
 import { fmtDate } from "./render";
 

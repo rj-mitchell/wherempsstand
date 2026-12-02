@@ -95,7 +95,7 @@ button,
   --warn-subtle: color-mix(in oklch, var(--warn) 12%, var(--paper));
   --danger: light-dark(oklch(50% 0.17 27), oklch(76% 0.14 25));
 
-  --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --serif: var(--wts-serif);
   --sans: var(--wts-sans);
   --radius: 0;
   --radius-small: 3px;
@@ -166,8 +166,6 @@ body {
   font-family: var(--sans);
   font-size: var(--step-0);
   line-height: 1.55;
-  /* the kit's headings use the site's own copy of Source Serif 4 */
-  --wts-serif: var(--serif);
 }
 
 h1,
