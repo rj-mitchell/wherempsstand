@@ -10,8 +10,9 @@ briefing parts are in `web/public/family/`.
   on panels (`--panel`); the page itself is `--paper`.
 - The family's header (the kit's `wts-masthead`, `wts-nav` and `wts-phase`, since kit 2.4.1; decision 52): a solid band
   of Commons green across the top of every page, holding the site's mark, its name, the family endorsement and the
-  menu in white, and under it the phase banner, a grey strip that says the service is in beta. The menu is Ask, This
-  week and three drop-downs (People, Parliaments, Topics), at 17px on a computer and 16px on a phone, where it is
+  menu in white (the mark and the name both link to the home page, and only the name is met by Tab and screen
+  readers; decision 56), and under it the phase banner, a grey strip that says the service is in beta. The menu is Ask, This
+  week and three drop-downs (People, Parliaments, Explore), at 17px on a computer and 16px on a phone, where it is
   one line under the name from 360px wide and wraps to a second line on narrower screens. The kit sets the sizes,
   the gaps, the current page's mark and the phone layout. The site's stylesheet adds only the drop-downs: each is a
   `<details>` with its list as a panel under the name, closed by Escape, a click elsewhere or another menu opening

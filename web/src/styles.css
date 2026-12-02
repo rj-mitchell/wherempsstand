@@ -207,7 +207,9 @@ summary::-webkit-details-marker {
   }
 }
 
+/* a text button: at least the family's smallest target (24px) tall on a touch screen, with its text centred in it */
 button.link {
+  min-block-size: var(--wts-target-min);
   background: none;
   border: 0;
   padding: 0;
@@ -312,13 +314,17 @@ legend:not(.wts-label),
 
 /* The header: the family's (the kit's wts-masthead, wts-nav and wts-phase; decisions 52 and 54). The kit sets the
    band (Commons green from wts-cloth--mps), the mark, the name, the endorsement and its spine's edge, the menu and
-   its hover, its phone layout and the phase banner. What follows is only this site's own: its name as a paragraph or
+   its hover, its phone layout and the phase banner. What follows is only this site's own: its name as a link or
    the home page's heading, and the menu's three drop-downs ("The header's drop-down menus", below). */
 
-/* the name is a paragraph, or the main heading on the home page: the kit sets its type */
+/* the name links home; on the home page and a briefing it is the main heading, with the link inside it. The kit sets
+   its type and its underline on hover (decision 56) */
 .wordmark {
   margin: 0;
   color: inherit;
+}
+.wordmark > a {
+  text-decoration: none;
 }
 
 /* the endorsement's wrapper is not a box of its own, so the kit places the endorsement under the name */
@@ -3173,7 +3179,7 @@ main:focus {
   color: var(--ink-soft);
 }
 
-/* The header's drop-down menus (People, Parliaments, Topics): each a details element in the kit's menu. The kit
+/* The header's drop-down menus (People, Parliaments, Explore): each a details element in the kit's menu. The kit
    styles a menu's name as it does a link, and gives the name and every link in its list the family's 44px row; the
    site adds the ▾, the mark on the menu the page is in, and the list as a panel of the page's paper under the name. */
 .nav-more {

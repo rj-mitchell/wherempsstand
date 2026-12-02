@@ -19,7 +19,7 @@ export function recencyLabel(v: number, minHalfLife: number = MIN_HALF_LIFE_YEAR
   return `Half-life ${halfLife >= 10 ? Math.round(halfLife) : halfLife.toFixed(1)} year${halfLife === 1 ? "" : "s"}`;
 }
 
-// The kind of answer (executive summary, chronological briefing or sources only) is chosen under the question box,
+// The kind of answer (executive summary, detailed briefing or sources only) is chosen under the question box,
 // where it can be seen; these are the finer settings of what is searched and how it is ranked.
 export function Controls({ settings, onChange, minHalfLife }: Props) {
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });

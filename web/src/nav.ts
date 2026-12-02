@@ -39,7 +39,7 @@ export const MENUS: NavMenu[] = [
     ],
   },
   {
-    label: "Topics",
+    label: "Explore",
     items: [
       { href: "/topics", label: "Topics" },
       { href: "/compare", label: "Compare" },
