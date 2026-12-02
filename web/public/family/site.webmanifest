@@ -1,0 +1,28 @@
+{
+  "name": "Where MPs Stand",
+  "short_name": "Where MPs Stand",
+  "description": "Parliament: what MPs and peers have said and done, from Hansard and the official registers. A Where They Stand project.",
+  "lang": "en-GB",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1D4535",
+  "icons": [
+    {
+      "src": "/family/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/family/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/family/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
