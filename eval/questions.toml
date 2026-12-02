@@ -7,6 +7,8 @@
 # setting a filter the question did not ask for counts as a mistake. `<field>_any` lists acceptable alternatives.
 # Dates are matched within 45 days, so "the last Parliament" can end at dissolution or at the next election.
 # `portfolios` are scored separately (any overlap counts), because they only boost ministers and never filter.
+# `min_sources` and `source_kinds` are expectations of the sources chosen, scored only by `hansard eval run`, which
+# has them: at least so many, and only of these kinds ("record", "division", "edm", "devolved", "evidence").
 # The questions are read as if today were 11 October 2026.
 
 today = "2026-10-11"
@@ -430,3 +432,55 @@ question = "And just the Lib Dems?"
 history = ["What has been said about sewage in rivers?"]
 category = "follow-up"
 expect = { parties = ["liberal-democrat"], portfolios = ["environment"] }
+
+# from the audit run of December 2026 (docs/EVALUATION.md): each failed in the audit, for the reason given
+
+[[q]]
+id = "hyphen-name"
+question = "What has Liz Saville Roberts said about the Welsh language?"
+category = "speaker"
+# the record has her as Liz Saville-Roberts: her name was not found, and the briefing was others' words about her
+expect = { speakers_any = [["Liz Saville Roberts"], ["Liz Saville-Roberts"]], houses_any = [[], ["commons"]], portfolios_any = [[], ["wales", "culture", "education"]] }
+
+[[q]]
+id = "member-alone"
+question = "What has Zarah Sultana been saying in Parliament?"
+category = "speaker"
+# no subject: searched for her name, the record gave 2 sources
+expect = { speakers = ["Zarah Sultana"], houses_any = [[], ["commons"]], portfolios_any = [[]], min_sources = 12 }
+
+[[q]]
+id = "member-alone-former"
+question = "What has Stephen Flynn been saying in Parliament?"
+category = "speaker"
+# no subject, and he has left the Commons: 3 sources
+expect = { speakers = ["Stephen Flynn"], houses_any = [[], ["commons"]], portfolios_any = [[]], min_sources = 12 }
+
+[[q]]
+id = "small-party"
+question = "What have the Greens said about climate change?"
+category = "party"
+# two sources from each of seven members, and no more: 14
+expect = { parties = ["green"], portfolios_any = [["energy_climate", "environment"]], min_sources = 20 }
+
+[[q]]
+id = "region-only-mps"
+question = "What do London MPs say about housing?"
+category = "region"
+# 14 of 34 sources were from the devolved parliaments and committee witnesses
+expect = { regions = ["London"], houses = ["commons"], portfolios = ["housing_communities"], source_kinds = ["record", "division"] }
+
+[[q]]
+id = "lords-only"
+question = "What has the House of Lords said about assisted dying?"
+category = "house"
+# a question about the Lords had 10 sources from the devolved parliaments
+expect = { houses = ["lords"], portfolios_any = [[], ["health", "justice"]], source_kinds = ["record", "division", "evidence"] }
+
+[[q]]
+id = "follow-votes"
+question = "How did they vote?"
+history = ["What did MPs say about Gaza?"]
+category = "follow-up"
+# asked without the question before it, the run searched for "voting" and found nothing on Gaza
+expect = { wants_votes = true, portfolios_any = [["foreign", "defence", "international_development"]] }

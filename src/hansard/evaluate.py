@@ -124,22 +124,64 @@ def _same(fld: str, got: Any, want: Any) -> bool:
     return got == want
 
 
-def score_plan(expect: dict[str, Any], got: dict[str, Any]) -> dict[str, bool]:
+def score_plan(expect: dict[str, Any], got: dict[str, Any], *, listed_only: bool = False) -> dict[str, bool]:
+    """Each filter of the reading ``got``, right or not. In the test set every filter is scored, and one the
+    question did not ask for (absent from ``expect``) is a mistake. ``listed_only``: score only the filters
+    ``expect`` names (with or without ``_any``), for a file of questions that lists only what each plainly asks for
+    (``expect_scope = "listed"``, as eval/audit-2026-12.toml)."""
+
+    def scored(fld: str) -> bool:
+        return not listed_only or fld in expect or f"{fld}_any" in expect
+
     out = {}
     for fld in PLAN_FIELDS:
+        if not scored(fld):
+            continue
         options = expect.get(f"{fld}_any") or [expect.get(fld, DEFAULTS.get(fld, []))]
         out[fld] = any(_same(fld, got[fld], o) for o in options)
-    # portfolios only boost ministers: any overlap with an acceptable answer counts
-    options = expect.get("portfolios_any") or [expect.get("portfolios", [])]
-    out["portfolios"] = any((not o and not got["portfolios"]) or bool(set(o) & set(got["portfolios"]))
-                            for o in options)
+    if scored("portfolios"):
+        # portfolios only boost ministers: any overlap with an acceptable answer counts
+        options = expect.get("portfolios_any") or [expect.get("portfolios", [])]
+        out["portfolios"] = any((not o and not got["portfolios"]) or bool(set(o) & set(got["portfolios"]))
+                                for o in options)
     return out
+
+
+# What a question may expect of the sources chosen for it, beside its reading, in `hansard eval run` (which has
+# them): at least so many sources ("What has Zarah Sultana been saying?" had 2), and only sources of these kinds
+# ("record", "division", "edm", "devolved", "evidence": a question about London MPs had the devolved parliaments').
+SOURCE_EXPECTATIONS = ("min_sources", "source_kinds")
+
+
+def score_sources(expect: Mapping[str, Any], sources: Sequence[Mapping[str, Any]]) -> dict[str, bool]:
+    """The expectations of the sources a question has (``SOURCE_EXPECTATIONS``), each met or not."""
+    out = {}
+    if "min_sources" in expect:
+        out["min_sources"] = len(sources) >= int(expect["min_sources"])
+    if "source_kinds" in expect:
+        out["source_kinds"] = all(s.get("kind") in expect["source_kinds"] for s in sources)
+    return out
+
+
+EXPECT_SCOPES = ("all", "listed")
+
+
+def expect_scope(path: Path) -> str:
+    """How a file of questions means its ``expect`` tables: "all" (the test set: every filter is scored, and one not
+    listed is expected to be empty) or "listed" (only the filters listed are scored), from the file's top-level
+    ``expect_scope``."""
+    scope = tomllib.loads(Path(path).read_text(encoding="utf-8")).get("expect_scope", "all")
+    if scope not in EXPECT_SCOPES:
+        raise ValueError(f"{path}: expect_scope must be one of {', '.join(EXPECT_SCOPES)}, not {scope!r}")
+    return scope
 
 
 def run_plans(settings: Settings, questions: list[Question], today: date, client, parties, model: str | None = None,
               effort: str | None = None, progress: Callable[[str], None] = print,
               party_groups: list[tuple[str, str]] | None = None,
-              group_aliases: dict[str, list[str]] | None = None) -> dict[str, Any]:
+              group_aliases: dict[str, list[str]] | None = None, listed_only: bool = False) -> dict[str, Any]:
+    """How each question is read, scored as ``score_plan`` scores it (``listed_only`` for a file whose
+    ``expect_scope`` is "listed")."""
     s = settings
     offline = model == "offline"  # the free built-in rules (used for "Sources only")
     if model and not offline:
@@ -164,7 +206,7 @@ def run_plans(settings: Settings, questions: list[Question], today: date, client
         secs = time.perf_counter() - t0
         u = usage.as_stored() if usage else None
         got = plan_values(plan) if plan else None
-        fields = score_plan(q.expect, got) if got else {f: False for f in [*PLAN_FIELDS, "portfolios"]}
+        fields = score_plan(q.expect, got, listed_only=listed_only) if got else {f: False for f in [*PLAN_FIELDS, "portfolios"]}
         filters_ok = all(v for k, v in fields.items() if k != "portfolios")
         rows.append({"id": q.id, "category": q.category, "question": q.question, "got": got, "fields": fields,
                      "filters_ok": filters_ok, "error": error, "seconds": round(secs, 2), "usage": u,
@@ -538,6 +580,7 @@ class HansardEval:
         self.settings = settings
         self.path = Path(path or "eval/questions.toml")
         self.today = read_as_if(self.path)  # the date the questions are read as if it were
+        self.listed_only = expect_scope(self.path) == "listed"
         self._pipeline = pipeline
         self._kept: dict[str, Recording] = {}
 
@@ -559,7 +602,10 @@ class HansardEval:
         def keep(documents: Any, blocks: Any, headings: Any) -> None:
             self._kept[case.id] = Recording(tuple(documents), tuple(blocks), tuple(headings))
 
-        return self.pipeline.run(AskRequest(question=case.question), keep=keep)
+        # a follow-up is asked after the questions before it, as `hansard eval plans` reads it: until the audit of
+        # December 2026 it was asked alone ("How did they vote?", with nothing to say what about)
+        history = [{"question": str(h)} for h in case.expect.get("history") or []]
+        return self.pipeline.run(AskRequest(question=case.question, history=history), keep=keep)
 
     def group_of(self, source: Mapping[str, Any]) -> str:
         """The group the evidence was balanced across (government, opposition, a party, a region; "Votes")."""
@@ -568,12 +614,16 @@ class HansardEval:
     def score(self, case: Case, plan: Mapping[str, Any] | None,
               sources: Sequence[Mapping[str, Any]]) -> Mapping[str, bool]:
         """The site's own expectations of how a question is read, each met or not (as `hansard eval plans`): every
-        filter, compared with the one a careful reader would choose. A question with nothing expected of it (the
-        sample questions) is scored on nothing."""
-        expect = {k: v for k, v in case.expect.items() if k != "category"}
+        filter, compared with the one a careful reader would choose (or, in a file whose ``expect_scope`` is "listed",
+        only the filters its ``expect`` names). A question with nothing expected of it (the sample questions) is
+        scored on nothing; its ``history`` is what was asked before it, not an expectation."""
+        expect = {k: v for k, v in case.expect.items() if k not in ("category", "history")}
         if plan is None or not expect:
             return {}
-        return score_plan(expect, plan_values(QueryPlan.from_dict({"question": case.question, **plan})))
+        out = score_plan({k: v for k, v in expect.items() if k not in SOURCE_EXPECTATIONS},
+                         plan_values(QueryPlan.from_dict({"question": case.question, **plan})),
+                         listed_only=self.listed_only)
+        return out | score_sources(expect, sources)
 
     def recording(self, case: Case) -> Recording | None:
         """What the model was given and what it wrote for the question just asked, where a briefing was written."""

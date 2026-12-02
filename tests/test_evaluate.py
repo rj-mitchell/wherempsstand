@@ -1,5 +1,6 @@
 """The test set file is valid, scoring is right, and re-ranking reorders as intended."""
 
+import tomllib
 from datetime import date
 from pathlib import Path
 
@@ -19,7 +20,8 @@ def test_questions_file_is_valid():
     assert today == date(2026, 10, 11)
     assert len(qs) >= 50
     fields = {"date_from", "date_to", "houses", "regions", "parties", "offices", "genders", "age_bands", "tenure",
-              "majority_bands", "runner_up_parties", "groups", "speakers", "group_by", "wants_votes", "portfolios"}
+              "majority_bands", "runner_up_parties", "groups", "speakers", "group_by", "wants_votes", "portfolios",
+              "min_sources", "source_kinds"}
     for q in qs:
         assert {k.removesuffix("_any") for k in q.expect} <= fields, q.id
 
@@ -117,6 +119,77 @@ def test_retrieval_runs_are_compared_without_grading(tmp_path):
         (tmp_path / name).write_text("{}")
     assert newest_plans(tmp_path).name == "20261011-2-plans-b.json"
     assert newest_plans(tmp_path / "none") is None
+
+
+def test_a_file_that_lists_only_what_each_question_asks_is_scored_on_those_filters_alone(tmp_path):
+    """The audit of December 2026 lists only what a question plainly asks for: "What has Keir Starmer been saying?"
+    expects the speaker, not "no portfolio". It was scored as the test set is, every filter not listed expected to be
+    empty, and 75 portfolios and 22 Houses it never asked about counted against it."""
+    from wts_core.eval import Case
+
+    from hansard.evaluate import HansardEval, expect_scope
+
+    got = plan_values(plan(speakers=["Keir Starmer"], houses=["commons"], portfolios=["defence"]))
+    assert score_plan({"speakers": ["Keir Starmer"]}, got, listed_only=True) == {"speakers": True}
+    assert not score_plan({"speakers": ["Keir Starmer"]}, got)["portfolios"]  # the test set: as before
+    s = score_plan({"speakers": ["Keir Starmer"], "houses_any": [["lords"]], "portfolios": []}, got, listed_only=True)
+    assert s == {"speakers": True, "houses": False, "portfolios": False}
+    assert expect_scope(ROOT / "eval" / "audit-2026-12.toml") == "listed"
+    assert expect_scope(ROOT / "eval" / "questions.toml") == "all"
+    bad = tmp_path / "bad.toml"
+    bad.write_text('expect_scope = "some"\n')
+    with pytest.raises(ValueError):
+        expect_scope(bad)
+
+    site = HansardEval(None, object(), ROOT / "eval" / "audit-2026-12.toml")  # type: ignore[arg-type]
+    case = Case("q", "What has Keir Starmer been saying in Parliament?",
+                {"speakers": ["Keir Starmer"], "category": "member", "history": ["Earlier?"]})
+    reading = {"search_text": "speeches", "filters": {"houses": ["commons"]}, "portfolios": ["defence"],
+               "speakers": [{"person_id": "p", "name": "Keir Starmer"}]}
+    assert site.score(case, reading, []) == {"speakers": True}
+    assert site.score(Case("f", "And what about Reform?", {"history": ["What about sewage?"]}), reading, []) == {}
+    # what a question expects of its sources: at least so many, and only of these kinds
+    sources = [{"kind": "record"}] * 2 + [{"kind": "devolved"}]
+    wants = Case("s", "What do London MPs say about housing?", {"min_sources": 3, "source_kinds": ["record"]})
+    assert site.score(wants, reading, sources) == {"min_sources": True, "source_kinds": False}
+    assert site.score(wants, reading, sources[:2]) == {"min_sources": False, "source_kinds": True}
+
+
+def test_the_confirming_run_asks_the_audit_and_test_set_questions_unchanged():
+    """eval/confirm-2026-12.toml repeats audit and test-set questions to see whether their fixes hold live: each must
+    be asked exactly as before (its words, its history), and scored on what it lists."""
+    from hansard.evaluate import expect_scope
+
+    def read(name):
+        return {q["id"]: q for q in tomllib.loads((ROOT / "eval" / name).read_text())["q"]}
+
+    before = read("audit-2026-12.toml") | read("questions.toml")
+    confirm = read("confirm-2026-12.toml")
+    assert expect_scope(ROOT / "eval" / "confirm-2026-12.toml") == "listed"
+    for qid, q in confirm.items():
+        assert qid in before, qid
+        assert (q["question"], q.get("history"), q["category"]) == (
+            before[qid]["question"], before[qid].get("history"), before[qid]["category"]), qid
+
+
+def test_a_follow_up_in_a_run_is_asked_after_the_questions_before_it():
+    """Until the audit of December 2026 a run asked each follow-up alone, with nothing before it ("How did they
+    vote?" about nothing): the briefing said "No records" or wandered off the subject."""
+    from wts_core.eval import Case
+
+    from hansard.evaluate import HansardEval
+
+    asked = []
+
+    class Pipeline:
+        def run(self, req, keep):
+            asked.append(req)
+            return iter(())
+
+    site = HansardEval(None, Pipeline(), ROOT / "eval" / "questions.toml")  # type: ignore[arg-type]
+    list(site.ask(Case("f", "How did they vote?", {"history": ["What did MPs say about Gaza?"]}), {}))
+    list(site.ask(Case("g", "What about Gaza?", {}), {}))
+    assert [r.history for r in asked] == [[{"question": "What did MPs say about Gaza?"}], []]
 
 
 # the shared harness: `hansard eval run`, `compare`, `replay` (wts-core, ``wts_core.eval``)

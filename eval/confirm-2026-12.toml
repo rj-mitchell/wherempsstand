@@ -1,0 +1,176 @@
+# The confirming run after the audit of December 2026 (docs/EVALUATION.md): only questions whose answer needs the
+# live model, ranked so that the most useful run first. `eval run` asks them in this order and stops at its
+# --max-cost, so the run can be cut anywhere: at $0.074 a question (the audit's measured cost), the first n cost
+# about 0.074 × n dollars, and all 20 about $1.48. deploy/confirm-2026-12.sh runs it on the server.
+#
+# Left out because they are free to check, and checked: the expectation checker (the audit run rescored on what each
+# question lists: 0.963), the speaker resolver and the source selection (unit tests), and the checks over every
+# briefing kept (replay of the 161 audit fixtures: no difference). `hansard eval plans --questions
+# eval/audit-2026-12.toml` (about $0.04 for all 172) checks how every audit question is read, follow-ups included,
+# before a cent is spent here.
+#
+# Each question: what it tests, the fix it confirms, and what a pass or a failure would mean.
+today = "2026-12-01"
+expect_scope = "listed"  # only what each question lists is scored (hansard.evaluate.score_plan)
+
+# 1. A quotation must be the record's words exactly (the new rule in the instructions, prompts.py). The audit's
+# briefing changed "the new Israeli aid system is" to "It is". Pass (no unverified quotation): the rule works where
+# it failed. Fail: the model still fits quotations to its sentence; look at 5 and 10 before changing the rule again.
+[[q]]
+id = "audit-024-what-has-david-lammy-said-about-gaza"
+question = "What has David Lammy said about Gaza?"
+category = "member-subject"
+expect = { speakers = ["David Lammy"] }
+
+# 2. A member and no subject (the pipeline searches the subjects they raised on the most separate days). The audit
+# found 2 sources. Pass (12 or more): the subjects are found on the full record and the briefing is hers. Fail with
+# few sources: look in the log for "No subject was named" (the subjects were not looked up, or the reading set a
+# subject of its own).
+[[q]]
+id = "member-alone"
+question = "What has Zarah Sultana been saying in Parliament?"
+category = "speaker"
+expect = { speakers = ["Zarah Sultana"], min_sources = 12 }
+
+# 3. A follow-up is asked after the question before it (the eval harness, evaluate.py). The audit asked it alone and
+# found votes on anything but Gaza. Pass: votes on Gaza, and the run's follow-ups mean something at last. Fail on the
+# reading: the model does not carry the subject over (a planner fault, not the harness's).
+[[q]]
+id = "follow-votes"
+question = "How did they vote?"
+history = ["What did MPs say about Gaza?"]
+category = "follow-up"
+expect = { wants_votes = true }
+
+# 4. A party with few members has its empty places filled from their further records (engine.py, share_when_short).
+# The audit had 14 sources, two from each of 7 members. Pass (20 or more): the fix works on the full record. Fail:
+# the Greens have fewer relevant records than the places, which is a fair briefing, not a fault.
+[[q]]
+id = "small-party"
+question = "What have the Greens said about climate change?"
+category = "party"
+expect = { parties = ["green"], min_sources = 20 }
+
+# 5. The quotation rule again, on a briefing with two altered quotations in the audit.
+[[q]]
+id = "audit-114-what-did-david-cameron-say-about-the-bre"
+question = "What did David Cameron say about the Brexit referendum?"
+category = "historical"
+expect = { speakers = ["David Cameron"] }
+
+# 6. Control: a member with no subject whose briefing was good (24 of his own records). Pass: searching his
+# subjects instead of his name does not make a good briefing worse. Fail (fewer sources, or off his record): the
+# subject search needs a limit for members with many records.
+[[q]]
+id = "audit-001-what-has-keir-starmer-been-saying-in-par"
+question = "What has Keir Starmer been saying in Parliament?"
+category = "member"
+expect = { speakers = ["Keir Starmer"], min_sources = 20 }
+
+# 7. A question about the Lords leaves out the devolved parliaments and motions (pipeline.py, lords_only). The
+# audit's question about bishops found 10 devolved sources and answered "no records". Pass: Lords records and a
+# briefing. Fail on "no records" with Lords sources: a writing fault, not a search one.
+[[q]]
+id = "lords-only"
+question = "What has the House of Lords said about assisted dying?"
+category = "house"
+expect = { houses = ["lords"], source_kinds = ["record", "division", "evidence"] }
+
+# 8. MPs from a region leave out the devolved parliaments and witnesses (pipeline.py, MEMBER_FILTERS). The audit had
+# 14 of 34 from them. Pass: Commons records and divisions only.
+[[q]]
+id = "region-only-mps"
+question = "What do London MPs say about housing?"
+category = "region"
+expect = { regions = ["London"], houses = ["commons"], source_kinds = ["record", "division"] }
+
+# 9. A follow-up that adds a party (the harness). The audit asked it alone: neither sewage nor Reform.
+[[q]]
+id = "audit-147-and-what-about-reform"
+question = "And what about Reform?"
+category = "follow-up"
+history = ["What has been said about sewage in rivers?"]
+expect = { parties = ["reform"] }
+
+# 10. The quotation rule on a comparison of two members (an altered verb in the audit: "shunting" to "shunt").
+[[q]]
+id = "audit-059-compare-what-yvette-cooper-and-chris-phi"
+question = "Compare what Yvette Cooper and Chris Philp have said about asylum hotels"
+category = "two-members"
+expect = { speakers = ["Yvette Cooper", "Chris Philp"] }
+
+# 11. A name with a hyphen in the record (query_parse.py, name_words). The audit's briefing was others' words about
+# her. Pass: her own words. Fail with her name resolved: a search fault on the subject, not the name.
+[[q]]
+id = "hyphen-name"
+question = "What has Liz Saville Roberts said about the Welsh language?"
+category = "speaker"
+expect = { speakers_any = [["Liz Saville Roberts"], ["Liz Saville-Roberts"]] }
+
+# 12. A bare name, the briefest question there is (the subject search). The audit found 2 sources.
+[[q]]
+id = "audit-020-iain-duncan-smith"
+question = "Iain Duncan Smith"
+category = "member"
+expect = { speakers = ["Iain Duncan Smith"], min_sources = 12 }
+
+# 13. A member no longer in the Commons, with no subject: his subjects are looked up over his years there. The
+# audit found 3. Fail with few sources: his Holyrood record is not searched (not fixed: see docs/EVALUATION.md).
+[[q]]
+id = "member-alone-former"
+question = "What has Stephen Flynn been saying in Parliament?"
+category = "speaker"
+expect = { speakers = ["Stephen Flynn"], min_sources = 12 }
+
+# 14. A follow-up that adds dates (the harness). The audit asked it alone and answered "no records".
+[[q]]
+id = "audit-150-and-in-2022"
+question = "And in 2022?"
+category = "follow-up"
+history = ["What has Ed Miliband said about energy bills?"]
+expect = { date_from = "2022-01-01", date_to = "2022-12-31" }
+
+# 15. The quotation rule on a Bill's arguments (the audit dropped "to Ofwat" inside a quotation).
+[[q]]
+id = "audit-087-what-were-the-main-arguments-for-and-aga"
+question = "What were the main arguments for and against the Water (Special Measures) Bill?"
+category = "bill"
+expect = {}
+
+# 16. A small party on a narrow subject (shared places): the audit had 12, two each from 6 members.
+[[q]]
+id = "audit-069-what-has-reform-uk-said-about-the-bbc"
+question = "What has Reform UK said about the BBC?"
+category = "party"
+expect = { parties = ["reform"], min_sources = 16 }
+
+# 17. Control: a larger party whose briefing was good. Pass: sharing places changes nothing where every member has
+# enough to say.
+[[q]]
+id = "audit-063-what-has-the-snp-said-about-scottish-ind"
+question = "What has the SNP said about Scottish independence?"
+category = "party"
+expect = { parties = ["scottish-national-party"] }
+
+# 18. A region other than London (the audit: 8 Senedd, 3 Holyrood and 6 witnesses among MPs on buses).
+[[q]]
+id = "audit-162-what-have-north-east-mps-said-about-buse"
+question = "What have North East MPs said about buses?"
+category = "region"
+expect = { regions = ["North East"], source_kinds = ["record", "division"] }
+
+# 19. Control: a question about a devolved parliament, good before. Pass: questions that ask for the devolved
+# parliaments still have them.
+[[q]]
+id = "audit-117-what-has-the-senedd-said-about-the-20mph"
+question = "What has the Senedd said about the 20mph speed limit?"
+category = "devolved"
+expect = {}
+
+# 20. Control: "no records", rightly. Pass: the stricter quotation rule does not push the model to write about
+# nothing.
+[[q]]
+id = "audit-153-what-did-mps-say-about-the-2034-world-cu"
+question = "What did MPs say about the 2034 World Cup final?"
+category = "no-records"
+expect = {}

@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import zip_longest
 from typing import Any
 
 from wts_core.briefing import current_stages
@@ -36,6 +37,7 @@ from hansard.rag.checks import checked
 from hansard.rag.prompts import NO_RECORDS
 from hansard.rag.query_parse import (
     QueryPlan,
+    name_words,
     parse_model,
     parse_offline,
     parse_with_model,
@@ -146,14 +148,40 @@ FEW_EDMS, FEW_EVIDENCE, FEW_DEVOLVED = (2, 3), (3, 5), (2, 3)
 # Filters on who a Westminster member was on the day: motions, the devolved parliaments and witnesses' evidence can't
 # meet them (their speakers have no majority, runner-up or party-group evidence here, and their parties aren't the
 # Westminster party filter), so those side searches are left out when any is set, as they are for named members.
+# The region is one: it is where an MP's seat is (the audit of December 2026: "What do London MPs say about housing?"
+# had 14 of its 34 sources from the Scottish Parliament, the Senedd, the Northern Ireland Assembly and witnesses).
 MEMBER_FILTERS = ("parties", "offices", "genders", "age_bands", "tenure", "majority_bands", "seat_types",
-                  "runner_up_parties", "groups")
+                  "runner_up_parties", "groups", "regions")
 
 
 def about_particular_members(plan: QueryPlan) -> bool:
     """The question is limited to particular Westminster members: by name, by side, or by who they were on the day."""
     return bool(plan.speakers or plan.filters.person_ids or plan.compare
                 or any(getattr(plan.filters, f, None) for f in MEMBER_FILTERS))
+
+
+# Words that say nothing of a subject in a question about named members: "What has Jim Shannon been saying in
+# Parliament?", "Rupert Lowe speeches", "what does Lee Anderson talk about in the Commons".
+NO_SUBJECT_WORDS = frozenset(["a", "about", "all", "an", "and", "any", "anything", "are", "areas", "asked", "asks", "be", "been", "being", "by", "contribution", "contributions", "commons", "concerns", "debate", "debates", "did", "do", "does", "doing", "done", "ever", "everything", "focus", "for", "from", "general", "had", "has", "have", "he", "her", "him", "his", "house", "in", "interests", "is", "issues", "it", "its", "key", "latest", "lately", "lords", "main", "matters", "member", "members", "mp", "mps", "my", "of", "on", "or", "parliament", "parliamentary", "priorities", "raise", "raised", "raises", "raising", "record", "recent", "recently", "remarks", "said", "say", "saying", "says", "she", "speak", "speaking", "speaks", "speech", "speeches", "spoke", "spoken", "statement", "statements", "subjects", "talk", "talked", "talking", "talks", "that", "the", "their", "them", "they", "things", "this", "to", "topics", "up", "views", "was", "were", "westminster", "what", "whats", "which", "who", "work"])
+
+
+def no_subject(plan: QueryPlan) -> bool:
+    """Whether a question about named members asks about no subject: what it searches for, and the question itself,
+    are only the members' names and words like "said" and "Parliament"."""
+    names = {w for s in plan.speakers for k in ("name", "query") for w in name_words(s.get(k) or "")}
+
+    def subject(text: str) -> set[str]:
+        return {w for w in re.findall(r"[a-z0-9]+", text.lower().replace("’", "").replace("'", ""))
+                if w not in NO_SUBJECT_WORDS and w not in names and not w.isdigit()}
+
+    return not subject(plan.search_text) and not subject(plan.question)
+
+
+def lords_only(plan: QueryPlan) -> bool:
+    """The question is limited to the House of Lords: early day motions (the Commons') and the devolved parliaments
+    are not what it asks about (the audit of December 2026: "What have bishops said about assisted dying in the
+    Lords?" had 10 sources from the devolved parliaments). Committee evidence stays: the Lords' committees take it."""
+    return plan.filters.houses == ["lords"]
 
 
 SIDE_CAPS = {False: {"edms": 3, "evidence": 6, "devolved": 8}, True: {"edms": 4, "evidence": 8, "devolved": 12}}
@@ -192,6 +220,7 @@ class Pipeline:
         self._evidence_vectors = None
         self._size: tuple[float, int] | None = None
         self._registers = None
+        self._people = None  # hansard.people.People, for the subjects named members raised (``_their_subjects``)
         self._side_pool: ThreadPoolExecutor | None = None
         self._side_lock = threading.Lock()
         self._overrunning: dict[str, Future] = {}  # a lookup of each kind still running after its time limit
@@ -252,7 +281,36 @@ class Pipeline:
                 self.engine.resolver.con, plan.unresolved_speakers, plan.filters)
             plan.filters.person_ids = [s["person_id"] for s in plan.speakers]
         self._set_comparison(plan, req)
+        if plan.speakers and not plan.compare and no_subject(plan):
+            self._their_subjects(plan)
         return plan, usage
+
+    def _their_subjects(self, plan: QueryPlan) -> None:
+        """A question about named members and no subject ("What has Zarah Sultana been saying in Parliament?") is
+        searched for the subjects they raised on the most separate days in the dates asked about (or their last two
+        years), from the record and without AI, as each MP's summary is (``member_summaries``). Searched for their
+        name, or for "speeches", it found only the few records that use those words: 2 sources for Zarah Sultana and
+        for Iain Duncan Smith, 3 for Stephen Flynn, in the audit of December 2026."""
+        from hansard.member_summaries import SUBJECTS
+        from hansard.people import People
+
+        if self._people is None:
+            self._people = People(self.settings, self.engine.resolver, self.today)
+        f, found = plan.filters, []
+        try:
+            for s in plan.speakers:
+                found.append([t["subject"] for t in self._people.topics(
+                    s["person_id"], limit=SUBJECTS, since=f.date_from, until=f.date_to, min_days=1)["topics"]])
+        except Exception:  # never let this step break a briefing: the search is then as the question was read
+            log.exception("could not read the subjects named members raised")
+            return
+        subjects = list(dict.fromkeys(t for row in zip_longest(*found) for t in row if t))[:SUBJECTS]
+        if not subjects:
+            return
+        plan.search_text = "; ".join(subjects)
+        plan.interpretation = ((plan.interpretation + " " if plan.interpretation else "")
+                               + "No subject was named, so their records are searched on the subjects they raised on "
+                               + "the most separate days: " + ", ".join(subjects[:5]) + ".")
 
     def person_name(self, person_id: str) -> str | None:
         row = self.engine.resolver.con.execute("SELECT latest_name FROM ref_persons WHERE person_id = ?",
@@ -526,7 +584,7 @@ class Pipeline:
 
     def find_devolved(self, plan: QueryPlan, req: AskRequest) -> list[dict[str, Any]]:
         """A few contributions from each devolved parliament on the subject (when the reader asks for them)."""
-        if about_particular_members(plan):
+        if about_particular_members(plan) or lords_only(plan):
             return []
         from hansard.devolved import LEGISLATURES, DevolvedStore, Members
         from hansard.people import person_number
@@ -559,7 +617,7 @@ class Pipeline:
 
     def find_edms(self, plan: QueryPlan, req: AskRequest) -> list[dict[str, Any]]:
         """A few early day motions on the subject, with signatures counted by party on the day (when collected)."""
-        if about_particular_members(plan):
+        if about_particular_members(plan) or lords_only(plan):
             return []  # questions about particular members or sides: their own words and votes come first
         from hansard.people import members_by_parliament_id
         from hansard.sources.edms import EdmStore

@@ -157,3 +157,25 @@ def test_members_who_keep_raising_a_subject_are_included():
                 "speaker": profiles[s.candidate.record_id], "occasions": s.candidate.data.get("occasions")}
                for s in chosen]
     assert evidence_summary(records)["raised_most"] == [{"name": "wrigley", "days": 3}]
+
+
+def test_a_party_with_few_members_fills_its_places_from_their_further_records():
+    """The audit of December 2026: "What has the Greens said about climate change?" had 14 sources (two from each of
+    seven members), and "What has Reform UK said about the BBC?" 12. When the filter itself limits who may speak,
+    the places left once every speaker has had two are shared between the same speakers; a question on a subject,
+    with no such filter, still holds each speaker to two."""
+    from hansard.rank.evidence import select_evidence
+
+    cands, profiles = [], {}
+    for person in ("lucas", "denyer", "ramsay"):
+        for i in range(6):
+            rid = f"{person}-{i}"
+            cands.append(Candidate(rid, date(2026, 1, 1 + i), bm25=10.0 - i * 0.1))
+            profiles[rid] = {"house": "commons", "settlement": "city", "offices": [], "person_id": person}
+    scored = rank(cands, set(), params(recency=0.0))
+    held = select_evidence(scored, profiles, 12)
+    assert len(held) == 6
+    shared = select_evidence(rank(cands, set(), params(recency=0.0)), profiles, 12, share_when_short=True)
+    assert len(shared) == 12
+    per = {p: sum(1 for s in shared if s.candidate.record_id.startswith(p)) for p in ("lucas", "denyer", "ramsay")}
+    assert per == {"lucas": 4, "denyer": 4, "ramsay": 4}

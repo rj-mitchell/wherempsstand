@@ -580,17 +580,24 @@ def year_start(question: str, date_from: date | None) -> date | None:
     return date_from
 
 
+def name_words(name: str) -> list[str]:
+    """A name's words, lower case, for matching: a hyphen or a space between two words is the same."""
+    return re.findall(r"[\w'’]+", name.lower())
+
+
 def resolve_speakers(resolver_con, names: list[str], f: Filters) -> tuple[list[dict[str, str]], list[str]]:
     """Map names the user mentioned to person ids. Every word of the name must be a word of the member's name (a
     first name may be a short form: "Ed Davey" is Edward Davey; "Benn" is Hilary Benn, not Andrew Bennett). Among
     several, a full-name match comes first, then people who sat in the dates asked about (or lately), then the
-    better known (government posts count most, then shadow posts, then committee chairs)."""
+    better known (government posts count most, then shadow posts, then committee chairs). A hyphen joins two words
+    and does not make one: "Liz Saville Roberts" is Liz Saville-Roberts, as the record has her, and the other way
+    round (the audit of December 2026: her name was not found, and the briefing was other members' words)."""
     from hansard.sources.donations import _same_first
 
     found, missing = [], []
     lo, hi = f.date_from or date(1997, 5, 1), f.date_to or date.today()
     for name in names:
-        want = re.findall(r"[\w'’-]+", name.lower())
+        want = name_words(name)
         if not want:
             missing.append(name)
             continue
@@ -606,7 +613,7 @@ def resolve_speakers(resolver_con, names: list[str], f: Filters) -> tuple[list[d
                GROUP BY n.person_id, n.name LIMIT 500""", [hi, lo, want[-1]]).fetchall()
 
         def matches(row: tuple, want: list[str] = want) -> bool:
-            words = re.findall(r"[\w'’-]+", row[1].lower())
+            words = name_words(row[1])
             if want[-1] not in words:
                 return False
             return all(any(w == x or _same_first(w, x) for x in words) for w in want[:-1])
@@ -615,7 +622,7 @@ def resolve_speakers(resolver_con, names: list[str], f: Filters) -> tuple[list[d
         if not rows:
             missing.append(name)
             continue
-        best = max(rows, key=lambda r: (r[1].lower() == name.lower(), r[3], r[4], r[2] or date.min))
+        best = max(rows, key=lambda r: (name_words(r[1]) == want, r[3], r[4], r[2] or date.min))
         found.append({"person_id": best[0], "name": best[1], "query": name})
     return found, missing
 

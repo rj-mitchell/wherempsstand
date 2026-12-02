@@ -116,7 +116,13 @@ def _person(profile: Any) -> str | None:
 
 def select_evidence(scored: list[Scored], profiles: dict[str, Any], k: int, *, max_per_speaker: int = 2,
                     min_relevance_ratio: float = 0.25, group_by: str = "role", min_occasions: int = 3,
-                    max_persistent: int = 4, only_groups: list[str] | None = None) -> list[Scored]:
+                    max_persistent: int = 4, only_groups: list[str] | None = None,
+                    share_when_short: bool = False) -> list[Scored]:
+    """The ``k`` records a briefing is written from, spread across speaker groups and speakers (``max_per_speaker``
+    each). ``share_when_short``: for a question whose filter itself limits who may speak (a party, a party group),
+    places still empty once every speaker has their share go to the same speakers' next records, shared between
+    them, rather than being left empty (the audit of December 2026: "What has the Greens said about climate change?"
+    had 14 sources, two from each of seven members)."""
     if not scored:
         return []
     def rel(s: Scored) -> float:  # search relevance: re-ranking reorders the evidence but must not narrow it
@@ -136,8 +142,8 @@ def select_evidence(scored: list[Scored], profiles: dict[str, Any], k: int, *, m
     def speaker(s: Scored) -> str:
         return _person(profiles.get(s.candidate.record_id)) or s.candidate.record_id
 
-    def take(s: Scored) -> bool:
-        if s.candidate.record_id in taken or per_speaker[speaker(s)] >= max_per_speaker:
+    def take(s: Scored, cap: int = max_per_speaker) -> bool:
+        if s.candidate.record_id in taken or per_speaker[speaker(s)] >= cap:
             return False
         chosen.append(s)
         taken.add(s.candidate.record_id)
@@ -174,6 +180,12 @@ def select_evidence(scored: list[Scored], profiles: dict[str, Any], k: int, *, m
         if len(chosen) >= k:
             break
         take(s)
+    if share_when_short and len(chosen) < k:
+        shared = max(max_per_speaker, -(-k // max(len({speaker(s) for s in pool}), 1)))
+        for s in pool:
+            if len(chosen) >= k:
+                break
+            take(s, shared)
     for s in chosen:
         pid = speaker(s)
         if len(days.get(pid, ())) >= min_occasions:

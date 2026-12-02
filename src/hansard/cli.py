@@ -1130,14 +1130,15 @@ def eval_plans(model: str = typer.Option(None, help="model that reads the questi
                questions: Path = typer.Option(EVAL_DIR / "questions.toml"), only: str = typer.Option(None),
                out: Path = typer.Option(EVAL_DIR / "runs")):
     """Score how each question is read (the filters chosen). Costs a little: one model call per question."""
-    from hansard.evaluate import run_plans, save
+    from hansard.evaluate import expect_scope, run_plans, save
     from hansard.rag.pipeline import Pipeline
 
     settings = _settings()
     today, qs = _eval_setup(questions, only)
     pipeline = Pipeline(settings)
     res = run_plans(settings, qs, today, _client(), pipeline.parties(), model, effort,
-                    party_groups=pipeline.group_choices(), group_aliases=pipeline.group_aliases())
+                    party_groups=pipeline.group_choices(), group_aliases=pipeline.group_aliases(),
+                    listed_only=expect_scope(questions) == "listed")
     path = save(out, f"plans-{res['model']}", res)
     typer.echo(json.dumps(res["summary"], indent=1))
     typer.echo(f"saved {path}")
