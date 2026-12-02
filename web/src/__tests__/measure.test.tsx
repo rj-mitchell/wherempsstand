@@ -95,7 +95,7 @@ describe("the marks for each conversion", () => {
 
   it("mark the site's own Donate links, and the kit marks the shelf's", () => {
     expect(readFileSync(join(web, "about.html"), "utf8")).toContain(
-      '<a data-donate href="#" data-wts-conversion="donate_click">support the site</a>',
+      '<a data-donate href="https://wheretheystand.uk/donate" data-wts-conversion="donate_click">Donate page</a>',
     );
     expect(readFileSync(join(web, "src/components/SupportReminder.tsx"), "utf8")).toContain(
       'data-wts-conversion="donate_click"',

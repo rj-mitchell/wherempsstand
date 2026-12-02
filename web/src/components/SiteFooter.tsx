@@ -19,8 +19,8 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
       </nav>
       <p className="independence">{BRAND.independence}</p>
       <p className="licence">
-        Briefings are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains
-        Parliamentary information licensed under the{" "}
+        The code is under <a href="https://github.com/rj-mitchell/wherempsstand/blob/main/LICENSE">AGPL-3.0</a> and
+        the briefings under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains Parliamentary information licensed under the{" "}
         <a href="https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/">
           Open Parliament Licence v3.0
         </a>

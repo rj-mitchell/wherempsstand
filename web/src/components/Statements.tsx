@@ -114,7 +114,7 @@ export function BriefingStatements({ paths, sources }: { paths: string[]; source
         {statements.length === 1 ? "A statement about this briefing" : "Statements about this briefing"}
       </h3>
       <p className="muted small">
-        From people it names, in their own words. <a href={NAMED_PAGE}>If you're named on this site</a>.
+        From people it names, in their own words. <a href={NAMED_PAGE}>If you’re named on this site</a>.
       </p>
       {statements.some((s) => beside.has(s.id)) && (
         <ul className="statement-pointers">

@@ -57,7 +57,7 @@ function Sitting({ path }: { path: string }) {
         {error} <a href="/devolved">Devolved parliaments</a>
       </Failed>
     );
-  if (!d) return <Pending text={TEXT}><p className="muted" role="status">Fetching the day's official report.</p></Pending>;
+  if (!d) return <Pending text={TEXT}><p className="muted" role="status">Fetching the day’s official report.</p></Pending>;
   const headings = d.items.filter((i) => i.kind === "heading");
   let minor: string | null = null;
   return (

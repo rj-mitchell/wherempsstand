@@ -726,25 +726,25 @@ export function CheckDetails({ id, answer, records }: { id: string; answer: Answ
             {quotes === 1 ? "The quotation was" : `Each of the ${quotes} quotations was`} looked for word for word in
             its source:{" "}
             {missed
-              ? `${plural(missed, "quotation")} could not be found and ${missed === 1 ? "is" : "are"} marked "Not found word for word". Check the source before relying on ${missed === 1 ? "it" : "them"}.`
+              ? `${plural(missed, "quotation")} could not be found and ${missed === 1 ? "is" : "are"} marked “Not found word for word”. Check the source before relying on ${missed === 1 ? "it" : "them"}.`
               : quotes === 1 ? "it was found." : "all were found."}
           </li>
         )}
         <li>
           {flagged
-            ? `${flagged === 1 ? "One statement is" : `${flagged} statements are`} not tied to a cited source, and ${flagged === 1 ? "is" : "are"} marked with a dotted underline, the first with "No source": be wary of anything you cannot see cited.`
+            ? `${flagged === 1 ? "One statement is" : `${flagged} statements are`} not tied to a cited source, and ${flagged === 1 ? "is" : "are"} marked with a dotted underline, the first with “No source”: be wary of anything you cannot see cited.`
             : "No statement was found without a source."}{" "}
           Short joining phrases are not counted.
         </li>
         {loaded > 0 && (
           <li>
-            {plural(loaded, "judgemental word")} in the briefing's own voice {loaded === 1 ? "is" : "are"} underlined:
+            {plural(loaded, "judgemental word")} in the briefing’s own voice {loaded === 1 ? "is" : "are"} underlined:
             the record itself should be checked.
           </li>
         )}
         {beside && (
           <li>
-            A quotation found word for word in the source cited straight after it is shown as that source's quotation.
+            A quotation found word for word in the source cited straight after it is shown as that source’s quotation.
             The words around it keep their mark.
           </li>
         )}

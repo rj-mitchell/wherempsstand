@@ -116,7 +116,7 @@ function Person({ number }: { number: string }) {
     const once = (name: string) =>
       fetch(`/api/people/${number}?part=${name}`).then(async (r) => {
         if (!r.ok) {
-          const err = new Error((await r.json().catch(() => ({}))).detail ?? "This member's page did not load.");
+          const err = new Error((await r.json().catch(() => ({}))).detail ?? "This member’s page did not load.");
           (err as Error & { status: number }).status = r.status;
           throw err;
         }
@@ -140,7 +140,7 @@ function Person({ number }: { number: string }) {
   }, [number]);
 
   if (error) return <Failed text={TEXT}>{error}</Failed>;
-  if (!core) return <Pending text={TEXT}><p className="muted" role="status">Fetching this member's record.</p></Pending>;
+  if (!core) return <Pending text={TEXT}><p className="muted" role="status">Fetching this member’s record.</p></Pending>;
   const p: PersonData = {
     ...core,
     ...(activity && activity !== "error" ? activity : {}),
@@ -231,7 +231,7 @@ function Person({ number }: { number: string }) {
           </p>
           {p.voting.recent_rebellions.length > 0 && (
             <>
-              <h3>Most recent votes against their party's majority</h3>
+              <h3>Most recent votes against their party’s majority</h3>
               <ul>
                 {p.voting.recent_rebellions.map((r) => (
                   <li key={r.date + r.title}>
@@ -386,7 +386,7 @@ function Person({ number }: { number: string }) {
       {p.committee_evidence && p.committee_evidence.length > 0 && (
         <section aria-labelledby="h-evidence">
           <h2 id="h-evidence">Evidence to committees</h2>
-          <p className="muted small">Sessions where {p.name} answered a committee's questions as a witness, most recent first.</p>
+          <p className="muted small">Sessions where {p.name} answered a committee’s questions as a witness, most recent first.</p>
           <ul className="edm-list">
             {p.committee_evidence.map((s) => (
               <li key={s.id}>
@@ -407,7 +407,7 @@ function Person({ number }: { number: string }) {
           <h2 id="h-statements">{statements.length === 1 ? "A statement" : "Statements"} in their own words</h2>
           <p className="muted small">
             Added by {p.name} or someone acting for them, beside what this site says about them.{" "}
-            <a href="/named">If you're named on this site</a>.
+            <a href="/named">If you’re named on this site</a>.
           </p>
           {statements.map((s) => (
             <StatementBox key={s.id} s={s} about={s.item !== `/people/${p.number}`} />
@@ -423,9 +423,9 @@ function Person({ number }: { number: string }) {
         <a href={`/feeds/people/${p.number}.xml`}>Follow what {p.name} says in a feed reader (RSS)</a>
       </p>
       <p className="muted small">
-        From Hansard, mySociety's member records and the UK Parliament's Members data. See the{" "}
+        From Hansard, mySociety’s member records and the UK Parliament’s Members data. See the{" "}
         <a href="/methodology">methodology</a>. If you are {p.name} or act for them, see{" "}
-        <a href="/named">If you're named on this site</a> to correct something or add a statement.
+        <a href="/named">If you’re named on this site</a> to correct something or add a statement.
       </p>
     </article>
   );
@@ -630,7 +630,7 @@ function Contributions({ number, first, more }: { number: number; first: Contrib
 function elsewhereFor(p: PersonData): Link[] {
   const house = p.current?.house === "lords" ? "lords" : p.current ? "commons" : (p.memberships.at(-1)?.house as "commons" | "lords" | undefined) ?? null;
   const links: Link[] = [];
-  if (p.parliament_id) links.push({ href: ELSEWHERE.membersProfile(p.parliament_id), text: "Parliament's profile", note: "contact details" });
+  if (p.parliament_id) links.push({ href: ELSEWHERE.membersProfile(p.parliament_id), text: "Parliament’s profile", note: "contact details" });
   if (p.number) {
     links.push({ href: ELSEWHERE.twfyPerson(p.number, house), text: "TheyWorkForYou", note: "earlier speeches and voting summaries" });
     links.push({ href: ELSEWHERE.votesPerson(p.number), text: "TheyWorkForYou Votes", note: "every recorded vote" });

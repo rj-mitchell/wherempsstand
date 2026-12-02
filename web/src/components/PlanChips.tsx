@@ -210,7 +210,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
         ))}
       </fieldset>
       <fieldset>
-        <legend>MPs' majority at the time</legend>
+        <legend>MPs’ majority at the time</legend>
         {MAJORITY_BANDS.map((b) => (
           <label key={b}>
             <input type="checkbox" checked={(f.majority_bands ?? []).includes(b)} onChange={() => toggle("majority_bands", b)} />
@@ -219,7 +219,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
         ))}
       </fieldset>
       <fieldset>
-        <legend>MPs' seats</legend>
+        <legend>MPs’ seats</legend>
         {SEAT_TYPES.map((t) => (
           <label key={t}>
             <input type="checkbox" checked={(f.seat_types ?? []).includes(t)} onChange={() => toggle("seat_types", t)} />
@@ -228,7 +228,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
         ))}
       </fieldset>
       <label>
-        Party that came second in the MP's seat (at the last election before they spoke)
+        Party that came second in the MP’s seat (at the last election before they spoke)
         <select
           multiple
           value={f.runner_up_parties ?? []}
@@ -272,7 +272,7 @@ function PlanEditor({ draft, meta, onChange }: { draft: Plan; meta: Meta | null;
         ))}
       </fieldset>
       <fieldset>
-        <legend>MPs' region (Commons only)</legend>
+        <legend>MPs’ region (Commons only)</legend>
         <div className="grid">
           {(meta?.regions ?? []).map((r) => (
             <label key={r}>

@@ -40,7 +40,7 @@ function WhatWasSaid() {
   }, [q]);
   return (
     <section aria-labelledby="h-said">
-      <h2 id="h-said">Witnesses' evidence</h2>
+      <h2 id="h-said">Witnesses’ evidence</h2>
       <p className="muted small">Search the transcripts of oral evidence sessions collected so far (from 2014, added a few hundred at a time).</p>
       <form
         className="people-search-form"

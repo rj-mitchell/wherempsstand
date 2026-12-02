@@ -49,18 +49,18 @@ function Bill({ slug }: { slug: string }) {
   useEffect(() => {
     fetch(`/api/bills/${slug}`)
       .then(async (r) => {
-        if (!r.ok) throw new Error(r.status === 404 ? "There is no bill at this address." : "The bill's page did not load. Reload the page to try again.");
+        if (!r.ok) throw new Error(r.status === 404 ? "There is no bill at this address." : "The bill’s page did not load. Reload the page to try again.");
         return r.json() as Promise<BillData>;
       })
       .then((d) => {
         setB(d);
         document.title = `${d.name}${d.years ? ` (${d.years})` : ""} | Where MPs Stand`;
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The bill's page did not load. Reload the page to try again."));
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The bill’s page did not load. Reload the page to try again."));
   }, [slug]);
 
   if (error) return <Failed text={TEXT}>{error} <a href="/bills">All bills</a></Failed>;
-  if (!b) return <Pending text={TEXT}><p className="muted" role="status">Fetching the bill's stages and votes.</p></Pending>;
+  if (!b) return <Pending text={TEXT}><p className="muted" role="status">Fetching the bill’s stages and votes.</p></Pending>;
   const range = `between ${fmtDate(b.first)} and ${fmtDate(b.last)}`;
   const question = `What arguments were made for and against the ${b.name} ${range}?`;
   return (
@@ -121,12 +121,12 @@ function Bill({ slug }: { slug: string }) {
         ))}
       </ol>
       <p className="muted small">
-        Stages are read from the record's headings and the standard wording of motions, so a few sittings are labelled
-        only "Debate".
+        Stages are read from the record’s headings and the standard wording of motions, so a few sittings are labelled
+        only “Debate”.
       </p>
       <Elsewhere
         links={[
-          { href: ELSEWHERE.bills(b.name), text: "Parliament's bills site", note: "the bill's text, amendments, stages and briefings" },
+          { href: ELSEWHERE.bills(b.name), text: "Parliament’s bills site", note: "the bill’s text, amendments, stages and briefings" },
           { href: ELSEWHERE.commonsLibrary(b.name), text: "House of Commons Library", note: "impartial briefings on the bill" },
           {
             href: ELSEWHERE.legislation(b.name.replace(/\s*\[(HL|Lords)\]\s*/gi, " ").replace(/\bBill\b/, "Act").trim()),

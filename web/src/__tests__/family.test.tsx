@@ -56,7 +56,7 @@ describe("the Where They Stand family binding", () => {
     // at most six, in this order (family/GLOSSARY.md, "Footer links"); "If you're named" is not one of them
     expect(links.map(([label]) => label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
     for (const page of ["corrections.html", "about.html"]) {
-      expect(read(page), page).toContain('<a href="/named">If you\'re named on this site</a>');
+      expect(read(page), page).toContain('<a href="/named">If you’re named on this site</a>');
     }
   });
 
@@ -75,8 +75,34 @@ describe("the Where They Stand family binding", () => {
     expect(text(container.querySelector(".licence"))).toBe(text(partial.querySelector(".licence")));
     expect(container.querySelectorAll(".footer > p.licence")).toHaveLength(1);
     expect(BRAND.independence).toBe(
-      "Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament.",
+      "Independent. Not affiliated with the UK Parliament.", // the footer's short form (family/GLOSSARY.md)
     );
+  });
+
+  it("says the family's words where the glossary fixes them, in the static pages and in the app", () => {
+    // family/GLOSSARY.md (1 December 2026): the phase banner, the skip link, the menu's label, the 404 page, the
+    // footer pages' names, and no donations policy
+    const banner =
+      'This site is still being improved. <a href="/corrections#report">Report a problem</a>';
+    const header = read("partials/header.html");
+    const app = read("src/App.tsx");
+    expect(header).toContain(`<strong class="wts-phase__tag">Beta</strong> <span>${banner}</span>`);
+    expect(app).toContain(banner);
+    expect(header).toContain('<a class="skip-link" href="#main">Skip to main content</a>');
+    expect(app).toContain("Skip to main content");
+    for (const text of [header, app]) expect(text).toContain('aria-label="Main"');
+    const missing = read("404.html");
+    expect(missing).toContain("There is no page at this address. It may have been mistyped, or the page may have moved.");
+    expect(missing).toContain('If a link on this site brought you here, please <a href="/corrections#report">tell us</a>.');
+    for (const [page, name] of [["about", "About"], ["methodology", "Methodology"], ["corrections", "Corrections"], ["accessibility", "Accessibility"], ["privacy", "Privacy"]]) {
+      expect(read(`${page}.html`), page).toContain(`<title>${name} | Where MPs Stand</title>`);
+      expect(read(`${page}.html`), page).toContain(`<h1>${name}</h1>`);
+    }
+    const about = read("about.html");
+    expect(about).toContain("are paid for by the founder and by donations.");
+    expect(about).toContain("Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament.\n");
+    expect(about).toContain('<h2 id="who">Running the site</h2>');
+    expect(about).not.toMatch(/Donations policy|donations from readers|£500/);
   });
 
   it("browsers that ask for the icons at the root get the kit's", () => {

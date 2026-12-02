@@ -31,7 +31,7 @@ function when(a: Appointment): string {
 
 export const DIRECTORSHIPS_NOTE =
   "Companies House does not link its records to Parliament. A record is shown only when the surname, a first or " +
-  "middle name and the month and year of birth all match the member's; a person can still share all three with " +
+  "middle name and the month and year of birth all match the member’s; a person can still share all three with " +
   "someone else, so check the Companies House record. Holding a company role is not a finding of wrongdoing; " +
   "what members must declare is in their register of interests.";
 

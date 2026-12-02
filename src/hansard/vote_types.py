@@ -45,7 +45,7 @@ KINDS: dict[str, tuple[str, str]] = {
                         "Bills pass back and forth until both Houses agree."),
     "commons_amendment": ("Commons amendment or reason", "Whether the Lords accepts, or insists on its own position "
                           "against, a change made by the Commons."),
-    "programme": ("Programme motion", "Sets the timetable for the bill's later stages. A vote against may object to "
+    "programme": ("Programme motion", "Sets the timetable for the bill’s later stages. A vote against may object to "
                   "the time allowed rather than to the bill."),
     "money": ("Money resolution", "Authorises spending needed for a bill. Usually a formality once the bill has "
               "passed second reading."),

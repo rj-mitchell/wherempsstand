@@ -5,7 +5,7 @@ import { reportSent } from "../measure";
 // the routes of the charity's impartiality policy, section 7.1, by their names in the family glossary
 const KINDS: { value: ReportInput["kind"]; label: string }[] = [
   { value: "correction", label: "An error: a fact, quotation, label or grouping in this briefing is wrong" },
-  { value: "complaint", label: "An unfair description: the record is right, but the briefing isn't fair" },
+  { value: "complaint", label: "An unfair description: the record is right, but the briefing isn’t fair" },
   { value: "general", label: "Something else" },
 ];
 
@@ -23,8 +23,8 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
   if (state === "sent") {
     return (
       <p className="report-sent muted small" role="status">
-        Thank you. Your report has been received{contact ? " and we will reply if we need to" : ""}. Corrections are
-        listed on the <a href="/corrections">corrections page</a>.
+        Thank you. We have your report. {contact ? "We will reply if we need to. " : ""}Corrections are listed on
+        the <a href="/corrections">Corrections page</a>.
       </p>
     );
   }

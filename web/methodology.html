@@ -45,7 +45,7 @@
         <h2 id="what">Scope</h2>
         <p>
           Hansard is the official, word-for-word record of Parliament.
-          <a href="https://hansard.parliament.uk/search">Parliament's own Hansard search</a> is the right tool for
+          <a href="https://hansard.parliament.uk/search">Parliament’s own Hansard search</a> is the right tool for
           finding something you know is there: a phrase, a debate, or everything one member said on a day. It is
           fast, complete and authoritative, and every source shown here links back to the official record.
         </p>
@@ -57,21 +57,21 @@
 
         <h2 id="ai-briefings">AI briefings</h2>
         <p>
-          Briefings are written by AI. Anyone can put a question about Parliament to a general AI chatbot; the
-          difference here is what the AI is given and how its work is checked. The rest of this page gives the detail.
+          Briefings are written by AI from the official record only, and every citation is checked. The rest of this
+          page gives the detail.
         </p>
         <h3>What the model is given</h3>
         <p>
           The AI is given only the records found for your question and may use nothing else
           (<a href="#how">step 5</a>): Hansard and, when they bear on the question, early day motions, committee
-          evidence and the devolved parliaments' official reports. A follow-up question also carries a short summary of
+          evidence and the devolved parliaments’ official reports. A follow-up question also carries a short summary of
           the briefings before it, for context only. Hansard is read in twice a day, at about 07:15 and 19:15 UK time,
           and the <a href="/status">status page</a> shows the most recent record and the last update.
         </p>
         <p>
           Evidence is drawn from across ministers, the opposition and backbenchers, with no more than two contributions
           from any one speaker, and the spread is shown with each briefing (<a href="#how">step 3</a>). The site holds
-          Parliament's debates and votes since 1997 (written answers since 2001), each MP's votes, interests and
+          Parliament’s debates and votes since 1997 (written answers since 2001), each MP’s votes, interests and
           donations, all searchable and linked; <a href="#coverage">Coverage</a> gives the date each part starts. Every
           record is found by keyword search, and meaning-based search is built gradually, newest records first
           (<a href="#limits">limitations</a>).
@@ -87,7 +87,7 @@
         </p>
         <p>
           The method is this page, and the <a href="https://github.com/rj-mitchell/wherempsstand">code</a> is
-          published. Every briefing is labelled as written by AI, the site is free, and it doesn't track you
+          published. Every briefing is labelled as written by AI, the site is free, and it doesn’t track you
           (<a href="/privacy">privacy</a>).
         </p>
 
@@ -96,12 +96,12 @@
           <li>House of Commons and House of Lords debates, and Westminster Hall debates.</li>
           <li>Written questions and answers, and written ministerial statements, from both Houses.</li>
           <li>Public Bill Committee debates.</li>
-          <li>Every division (vote) in both Houses, with how each member voted. TheyWorkForYou's files for the 1997
+          <li>Every division (vote) in both Houses, with how each member voted. TheyWorkForYou’s files for the 1997
             Parliament (May 1997 to May 2001) have no division lists, so the Commons votes of those years come from
             <a href="https://www.publicwhip.org.uk/">Public Whip</a>, which took them from Hansard, with thanks. Each is matched to the
             result printed in Hansard (“The House divided: Ayes …, Noes …”) by its counts, which gives it its place in
-            the debate and its kind of vote; the few that cannot be matched keep Public Whip's title and link to the
-            day's debates.</li>
+            the debate and its kind of vote; the few that cannot be matched keep Public Whip’s title and link to the
+            day’s debates.</li>
         </ul>
         <p>
           The record runs from the general election of 1 May 1997 to the present, and is updated twice a day. Some parts start later: the Lords in November 1999, Westminster Hall in 2000, written questions in 2001, written statements in 2002 and Public Bill Committees (then Standing Committees) in 2001. Early day motions, Commons votes and election results (general and by-elections) start in 1997. The
@@ -123,7 +123,7 @@
             relevance, by how recent they are, and by whether the speaker held a relevant office at the time, such
             as the minister for the department concerned (or, with less weight, a seat on a select committee on the
             subject). The weight given to recency and to office can be changed
-            in Settings. A contribution mainly about one place, such as a town's bus route or a constituency's
+            in Settings. A contribution mainly about one place, such as a town’s bus route or a constituency’s
             station, counts for a little less when the question is about a national subject, so national points
             lead; it counts in full when the question names a place, a region, a kind of seat or a member. The same
             filters and settings always return the same sources.
@@ -141,7 +141,7 @@
           </li>
           <li>
             The rest of the record takes the room its relevance earns. Early day motions, the
-            Scottish Parliament, the Senedd, the Northern Ireland Assembly and witnesses' evidence to committees are
+            Scottish Parliament, the Senedd, the Northern Ireland Assembly and witnesses’ evidence to committees are
             searched alongside. Everything found is compared in meaning with the question by the same local model, so
             all of it is on one scale: a weak match is left out, and the closest take up to ten places (fifteen in
             a comprehensive briefing) beside the Westminster sources, with no more than three from any one devolved
@@ -151,15 +151,15 @@
             committee brings in more of that record, and the number of sources stays the same. When a question is
             about particular Westminster members (named members or sides, or members chosen by party, role, gender,
             age, time in the House, majority, the party that came second in their seat, or party group), motions,
-            the devolved parliaments and witnesses' evidence are left out, since their speakers can't meet those
+            the devolved parliaments and witnesses’ evidence are left out, since their speakers can’t meet those
             conditions.
           </li>
           <li>
-            The briefing is written only from those sources. The briefing is written by an AI model
+            The briefing is written only from those sources. The briefing is written by AI
             (Claude, made by Anthropic). It receives only the sources found, is instructed to use no other knowledge,
             and must attach a citation to every statement about what anyone said. It connects the sources where they
             meet (a concern raised in the Commons and put to witnesses, a policy decided differently in Holyrood),
-            but always names a devolved parliament, and presents a witness's words as evidence to a committee, never
+            but always names a devolved parliament, and presents a witness’s words as evidence to a committee, never
             as the view of Parliament.
           </li>
           <li>
@@ -167,7 +167,7 @@
             against the original text, and any citation that does not match is removed. Every quotation the briefing
             puts in quotation marks is also checked, word for word, against the speech it is attributed to; one that
             cannot be found is marked. Statements without a source are always shown, each marked with a dotted underline and
-            counted at the top of the briefing. Judgemental words used in the briefing's own voice are underlined. Spelling is set to
+            counted at the top of the briefing. Judgemental words used in the briefing’s own voice are underlined. Spelling is set to
             British English, never inside quotations.
           </li>
           <li>
@@ -176,11 +176,11 @@
           </li>
         </ol>
         <p>
-          The “Where they stand” table at the top of a briefing is taken from the briefing's own section
+          The “Where they stand” table at the top of a briefing is taken from the briefing’s own section
           headings (“Ministers: setting out measures”), with the number of sources each section cites; it adds no
-          judgement of its own, so it always matches the text below it. On a member's page, “Speaks most
+          judgement of its own, so it always matches the text below it. On a member’s page, “Speaks most
           about” counts the debate titles and question topics they spoke or asked about on the most separate days
-          in their last two years in Parliament, leaving out routine business such as Prime Minister's engagements. No
+          in their last two years in Parliament, leaving out routine business such as Prime Minister’s engagements. No
           AI is used for it.
         </p>
 
@@ -201,16 +201,16 @@
         </p>
         <ul>
           <li>
-            A city seat is one where most of the constituency's residents live in one urban area of about 200,000
+            A city seat is one where most of the constituency’s residents live in one urban area of about 200,000
             people or more. Reading and Bolton can count; small cathedral cities do not.
           </li>
           <li>A rural seat is one where fewer than half of the residents live in urban areas of 10,000 or more.</li>
           <li>Every other seat is a town seat.</li>
         </ul>
         <p>
-          The calculation uses official data from each nation: the Office for National Statistics' built-up areas
+          The calculation uses official data from each nation: the Office for National Statistics’ built-up areas
           and Census 2011 populations for England and Wales, National Records of Scotland settlements and Census
-          2022 for Scotland, and the Northern Ireland Statistics and Research Agency's settlement classification and
+          2022 for Scotland, and the Northern Ireland Statistics and Research Agency’s settlement classification and
           Census 2021 for Northern Ireland. A large conurbation is not allowed to swallow neighbouring counties, so
           commuter towns around London, such as Watford and St Albans, count as towns.
         </p>
@@ -223,7 +223,7 @@
         </p>
         <ul>
           <li>
-            Age is the member's age on the day they spoke. Age groups are under
+            Age is the member’s age on the day they spoke. Age groups are under
             40, 40 to 54, 55 to 69, and 70 and over.
           </li>
           <li>
@@ -231,10 +231,10 @@
             few members Wikidata has no date for (mostly recently elected MPs and new peers), the date in the
             birth-date field of their English Wikipedia article is used, found through the same Wikidata entry,
             never by name. Where only the year of birth is recorded, the age is shown as approximate (“about 54”).
-            Some members' dates of birth are not published anywhere, and they are left out of age groupings.
+            Some members’ dates of birth are not published anywhere, and they are left out of age groupings.
           </li>
           <li>
-            Gender is as recorded by Parliament's own Members data, which records it as female or male. It is shown
+            Gender is as recorded by Parliament’s own Members data, which records it as female or male. It is shown
             in the details of each source and is never inferred from a name.
           </li>
           <li>
@@ -245,7 +245,7 @@
 
         <h2 id="majorities">Majorities, who came second, and first-term MPs</h2>
         <p>
-          Each MP's source shows their majority at the time they spoke, from the most recent election
+          Each MP’s source shows their majority at the time they spoke, from the most recent election
           in their seat before that day (a general election or a by-election), the party that
           came second at that same election, and, for current MPs, their majority now. Questions can
           be limited to, or compare, MPs in marginal and safe seats, MPs in seats where a given party came second, or
@@ -257,8 +257,8 @@
             marginal (majority under 10%), 10% to 20%, and safe (over 20%).
           </li>
           <li>
-            Who came second is the party that came second in the MP's seat at the most recent election
-            before the day they spoke, with its votes; the MP's majority is their margin over it. It is the result of
+            Who came second is the party that came second in the MP’s seat at the most recent election
+            before the day they spoke, with its votes; the MP’s majority is their margin over it. It is the result of
             that election: the site uses no polls or projections, and does not decide which seats
             are “threatened”, “at risk” or “targets”. A question worded that way (“seats threatened by Reform”,
             “Reform-facing seats”) is read as the fact, and the filter shown with the briefing says so: seats where
@@ -266,11 +266,11 @@
             since it is the same registered party, renamed in January 2021, but each result names the party as it
             stood at that election. The Green parties of England and Wales, Scotland and Northern Ireland are counted
             together, as they do not stand against each other. For 2010 onwards the runner-up comes from each result
-            in the UK Parliament's Members data; for the by-elections of 1997 to 2010, from the papers listed below;
-            for the general elections of 1997 to 2005, from the House of Commons Library's results, which add smaller
+            in the UK Parliament’s Members data; for the by-elections of 1997 to 2010, from the papers listed below;
+            for the general elections of 1997 to 2005, from the House of Commons Library’s results, which add smaller
             parties and independents together, so where one of them won or came second, who came second is shown as
             not known. It is also not known where two parties tied for second place, or where only one candidate
-            stood; it is never guessed, and never taken from an earlier election. In the Speaker's seat the main
+            stood; it is never guessed, and never taken from an earlier election. In the Speaker’s seat the main
             parties traditionally do not stand, so the runner-up there is often an independent or a smaller party.
           </li>
           <li>
@@ -278,13 +278,13 @@
             who arrived at a by-election. An MP who served before, left and later returned counts as re-elected.
           </li>
           <li>
-            Results come from the UK Parliament's Members data, matched to each MP by their UK Parliament identifier.
+            Results come from the UK Parliament’s Members data, matched to each MP by their UK Parliament identifier.
             Notional results (estimates for new boundaries) are not used. That data starts in 2010: for the general
-            elections of 1997, 2001 and 2005 the site uses the House of Commons Library's results by constituency,
+            elections of 1997, 2001 and 2005 the site uses the House of Commons Library’s results by constituency,
             matched to each seat by its name, for the by-elections of 2001 to 2010 its research papers 05/34 and
-            10/50, and for those of 1997 to 2001 the House of Commons Information Office's Factsheet M16. The Library adds smaller parties and independents
+            10/50, and for those of 1997 to 2001 the House of Commons Information Office’s Factsheet M16. The Library adds smaller parties and independents
             together, so where one of them won or came second at a general election the majority is not shown. Some
-            MPs of those years have no UK Parliament identifier in ParlParse; they were matched to Parliament's
+            MPs of those years have no UK Parliament identifier in ParlParse; they were matched to Parliament’s
             records by surname, and only where a seat and its dates also agreed.
           </li>
           <li>
@@ -295,7 +295,7 @@
 
         <h2 id="votes">Kinds of vote</h2>
         <p>
-          A division's title usually names only the bill or the debate, so a vote can look like a vote on a whole policy
+          A division’s title usually names only the bill or the debate, so a vote can look like a vote on a whole policy
           when it was on an amendment, a single clause, the timetable, or a motion to decline the bill. Each division is
           therefore labelled with the kind of vote it was, read from the record itself: the question put
           just before the division (for example “That the Bill be now read a Second time”) and the outcome recorded just
@@ -341,7 +341,7 @@
             by AI and are not part of the briefing itself.
           </li>
           <li>
-            They simplify the devolution settlements, which have many exceptions. The UK Government's
+            They simplify the devolution settlements, which have many exceptions. The UK Government’s
             <a href="https://www.gov.uk/guidance/devolution-of-powers-to-scotland-wales-and-northern-ireland">guidance
             on devolution</a> sets out the full position.
           </li>
@@ -354,7 +354,7 @@
         <h2 id="donations">Donations</h2>
         <p>
           MP pages and the <a href="/donations">donations</a> page show political donations from the Electoral
-          Commission's register, which lists donations above the reporting limits since 2001. The Commission names
+          Commission’s register, which lists donations above the reporting limits since 2001. The Commission names
           each recipient but gives no Parliament ID, so donations are matched to MPs by name and date:
         </p>
         <ul>
@@ -368,8 +368,8 @@
             must point to the same MP; if they point to different people, none is linked.
           </li>
           <li>
-            Donations to an MP's local party are linked only when the local party's name is exactly
-            the constituency's name (apart from words such as “CLP” or “Conservative Association”) and the seat's MP
+            Donations to an MP’s local party are linked only when the local party’s name is exactly
+            the constituency’s name (apart from words such as “CLP” or “Conservative Association”) and the seat’s MP
             on that date was from the same party. They are shown separately, as donations to the local party.
           </li>
         </ul>
@@ -377,7 +377,7 @@
           Contains Electoral Commission Information © Electoral Commission and/or database right.
           Around 99% of donations recorded as given to an MP are linked; the rest were mostly made before the person
           was elected or after they left. Donations to central parties are not linked to anyone. Every entry links to
-          the Commission's own record. A donation is not a finding of wrongdoing, and does not show that it
+          the Commission’s own record. A donation is not a finding of wrongdoing, and does not show that it
           influenced anything a member said or did.
         </p>
 
@@ -392,14 +392,14 @@
         </p>
         <ul>
           <li>the month and year of birth (Companies House publishes no more than that);</li>
-          <li>the surname (any surname the member has had in Parliament, or a peer's title name);</li>
+          <li>the surname (any surname the member has had in Parliament, or a peer’s title name);</li>
           <li>a first or middle name, allowing short forms such as Ed for Edward.</li>
         </ul>
         <p>
           Members whose birth month is not known are not looked up, and peers known by a title unlike their surname
           may be missed. Two people can share a name and a month of birth, so a match can occasionally be wrong:
           every entry links to the Companies House record, a wrong match can be reported and is then removed, and a
-          company also named in the member's register of interests is marked as such. Addresses and nationality are
+          company also named in the member’s register of interests is marked as such. Addresses and nationality are
           not shown. Companies House records no resignation when a company is dissolved, so a role in a dissolved
           company is shown as ended (“until the company closed”), not as current. Members are checked a few hundred
           at a time at each update and again about every four weeks.
@@ -409,26 +409,26 @@
         <h2 id="interests">Registered interests in briefings</h2>
         <p>
           When a briefing quotes an MP or a peer, their entries in the
-          <a href="https://www.parliament.uk/mps-lords-and-offices/standards-and-financial-interests/parliamentary-commissioner-for-standards/registers-of-interests/register-of-members-financial-interests/">Register of Members' Financial Interests</a>
+          <a href="https://www.parliament.uk/mps-lords-and-offices/standards-and-financial-interests/parliamentary-commissioner-for-standards/registers-of-interests/register-of-members-financial-interests/">Register of Members’ Financial Interests</a>
           or the <a href="https://members.parliament.uk/members/lords/interests/register-of-lords-interests">Register of
-          Lords' Interests</a>, and donations to them in the Electoral Commission's register of donations, are checked
+          Lords’ Interests</a>, and donations to them in the Electoral Commission’s register of donations, are checked
           against what they said. Only entries that applied on the day count: ongoing
           interests (jobs, directorships, shareholdings, land, unpaid roles) registered on or before it and not ended
           by then, and one-off ones (gifts, hospitality, visits, donations, single payments) registered in the twelve
-          months before it (donations: accepted in those twelve months). An AI model (Claude Haiku) then judges,
+          months before it (donations: accepted in those twelve months). AI (Claude Haiku) then judges,
           strictly, which of those concern the same organisation, industry, profession or subject as the
           contribution, and describes the link in one neutral sentence. Broad ties do not count: membership of a
-          professional or learned body, a member's own profession on its own, or a donation from a private individual
-          or an unrelated business. Posts in government, Parliament or a party (a minister's salary, a whip's role) are
-          the member's public job, not an outside interest, and are never flagged. A matched source's chip in the briefing says “Registered interest”, its card is marked, a note
+          professional or learned body, a member’s own profession on its own, or a donation from a private individual
+          or an unrelated business. Posts in government, Parliament or a party (a minister’s salary, a whip’s role) are
+          the member’s public job, not an outside interest, and are never flagged. A matched source’s chip in the briefing says “Registered interest”, its card is marked, a note
           under the briefing lists who was flagged, and the source panel opens on the entries.
         </p>
         <p>
           A match is a connection to check. Members register interests so that they can be seen, and
           having one is not wrongdoing. The model can miss a relevant entry or link one that is not. For MPs,
-          every edition of the Commons register since November 2000 is kept, so an MP's entries are those on the
+          every edition of the Commons register since November 2000 is kept, so an MP’s entries are those on the
           register at the time they spoke (registered by then and still listed then), including interests that have
-          since ended. The Lords register is current only, so for peers' older contributions an interest that has
+          since ended. The Lords register is current only, so for peers’ older contributions an interest that has
           since ended may not be seen. Where a member declared an interest
           when speaking, the source shows that too, in their own words.
         </p>
@@ -436,23 +436,23 @@
         <h2 id="groups">All-party groups</h2>
         <p>
           The <a href="/groups">all-party groups</a> pages, and the groups on MP and peer pages, come from the Register
-          of All-Party Parliamentary Groups and the devolved parliaments' lists of cross-party groups, via mySociety's
+          of All-Party Parliamentary Groups and the devolved parliaments’ lists of cross-party groups, via mySociety’s
           <a href="https://github.com/mysociety/appg-membership">APPG dataset</a> (CC BY 4.0), refreshed weekly.
-          Parliament's own register site turns away automated downloads, so the site uses mySociety's copy.
+          Parliament’s own register site turns away automated downloads, so the site uses mySociety’s copy.
         </p>
         <ul>
           <li>
             Officers, secretariats and registered benefits are as given in the register. Benefits in
-            kind are registered in bands of £1,500, so funders' totals are the least they could be.
+            kind are registered in bands of £1,500, so funders’ totals are the least they could be.
           </li>
           <li>
             Members other than officers come from lists the groups supplied (or the devolved
-            parliaments' official lists), so they may be incomplete or out of date. Lists that mySociety found by AI web
+            parliaments’ official lists), so they may be incomplete or out of date. Lists that mySociety found by AI web
             search are left out, because mySociety says they are not yet checked.
           </li>
           <li>
             People are linked to MPs and peers by their ParlParse or UK Parliament ID. Where a list gives only a name,
-            it is linked only if it is exactly the name of one member sitting when the list was published (peers'
+            it is linked only if it is exactly the name of one member sitting when the list was published (peers’
             titles are unique). Anything else, such as companies listed as members, is shown as listed.
           </li>
         </ul>
@@ -467,15 +467,15 @@
         </p>
         <ul>
           <li>
-            The group's own list of its parliamentarians, such as the Conservative Environment
-            Network's page (undated, so it is shown with the date it was read, and checked again from time to time;
+            The group’s own list of its parliamentarians, such as the Conservative Environment
+            Network’s page (undated, so it is shown with the date it was read, and checked again from time to time;
             only sitting MPs and peers are taken from it, not its Fellows or MSPs).
           </li>
           <li>
-            A letter or statement they signed that the group published with its signatories' names,
-            such as the Labour Growth Group's letter of July 2024, Mainstream's founding statement of September 2025,
-            the Socialist Campaign Group's statements of 2020 and 2021 or the Common Sense Group's letter of November
-            2020. The source is named, including where it is a reproduction of the group's letter by a news site or a
+            A letter or statement they signed that the group published with its signatories’ names,
+            such as the Labour Growth Group’s letter of July 2024, Mainstream’s founding statement of September 2025,
+            the Socialist Campaign Group’s statements of 2020 and 2021 or the Common Sense Group’s letter of November
+            2020. The source is named, including where it is a reproduction of the group’s letter by a news site or a
             signatory.
           </li>
           <li>
@@ -496,16 +496,16 @@
           Parliament in which it was made. Groups change between Parliaments, so nothing is carried from one to the
           next.
         </p>
-        <h3>Payments for a group's research service</h3>
+        <h3>Payments for a group’s research service</h3>
         <p>
           Some groups, such as the European Research Group,
           run a research service that MPs can pay for from their office budgets, as the Independent Parliamentary
-          Standards Authority (IPSA) allows. IPSA publishes these payments by law. Where an MP's office paid, the site
-          says exactly that: “Paid for the group's research service (IPSA records, years)”. It is not membership, and
+          Standards Authority (IPSA) allows. IPSA publishes these payments by law. Where an MP’s office paid, the site
+          says exactly that: “Paid for the group’s research service (IPSA records, years)”. It is not membership, and
           the site never calls it that: IPSA says paying for a service is not the same as belonging to a group, and
-          some members of a group don't pay while some who pay aren't members. The site shows only that a payment was
-          made, and in which years: not amounts, and no view on the group's research. A claim that IPSA's records
-          describe as one group's but file under another group's service is left out as unclear. IPSA's records are
+          some members of a group don’t pay while some who pay aren’t members. The site shows only that a payment was
+          made, and in which years: not amounts, and no view on the group’s research. A claim that IPSA’s records
+          describe as one group’s but file under another group’s service is left out as unclear. IPSA’s records are
           used under the Open Government Licence.
         </p>
 
@@ -515,7 +515,7 @@
           names and others never do; a group with no evidence for anyone is not offered at all. Signatory lists
           under-count a group, since not every member signs every letter. No evidence is not evidence that someone does
           not belong, and briefings never say so. Press estimates and lists, Wikipedia and lists of authors or
-          contributors are not used. The lists are in <code>data_static/groups</code> with the site's code, each with its source.
+          contributors are not used. The lists are in <code>data_static/groups</code> with the site’s code, each with its source.
         </p>
 
         <h2 id="neutrality">Neutrality</h2>
@@ -537,8 +537,7 @@
           </li>
           <li>The example questions on the home page rotate across parties, both Houses and all four nations.</li>
           <li>
-            The site is independent. It is not affiliated with or endorsed by the UK Parliament, any party or any
-            campaign.
+            Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament.
           </li>
         </ul>
 
@@ -552,7 +551,7 @@
           <dt class="wts-cloth--mps"><span class="wts-quote wts-quote--checked">“Quotation”<span class="wts-quote__tick"
             aria-hidden="true">✓ word for word</span><span class="wts-vh"> (quotation, found word for word in
             its source)</span></span></dt>
-          <dd>The record's own words: a quotation found word for word in the source cited for it, in the record's
+          <dd>The record’s own words: a quotation found word for word in the source cited for it, in the record’s
             typeface and highlight. The same words are highlighted in the passage beside the briefing.</dd>
           <dt class="wts-cloth--mps"><span class="wts-chip"><span class="wts-chip__in"><span class="wts-chip__n"><span
             class="wts-vh">Source</span> 3</span> <span>Emma Reynolds, Commons, 3 November 2026</span></span></span></dt>
@@ -565,14 +564,14 @@
             underline, the first also marked “No source”, and their number is at the top of the briefing. Treat them
             with caution.</dd>
           <dt><span class="loaded">Underlined word</span></dt>
-          <dd>A judgemental word in the briefing's own voice rather than in a quotation. Check the sources.</dd>
+          <dd>A judgemental word in the briefing’s own voice rather than in a quotation. Check the sources.</dd>
           <dt><span class="wts-quote wts-quote--missing">“Quotation”<span class="wts-quote__tick" aria-hidden="true">Not
             found word for word</span></span></dt>
           <dd>Words in quotation marks that were not found, word for word, in the source cited for them. Check the
             source before relying on them.</dd>
           <dt>A quotation beside its citation</dt>
           <dd>When the AI attached a citation to the words just after a quotation (a date, say) and the quotation was
-            found word for word in that source, the quotation is shown as that source's quotation. The words around it
+            found word for word in that source, the quotation is shown as that source’s quotation. The words around it
             keep their mark, and the checks and the counts are unchanged.</dd>
           <dt>“No records found”</dt>
           <dd>The record, with the filters shown, contains nothing sufficiently relevant. No briefing was written.</dd>
@@ -595,8 +594,8 @@
         <ul>
           <li>Briefings are written by AI. The checks catch many errors but not all: always check the sources.</li>
           <li>
-            The official record's data does not include a link to each individual speech in debates. The official
-            link opens the day's record, and the column number and the TheyWorkForYou link pinpoint the speech.
+            The official record’s data does not include a link to each individual speech in debates. The official
+            link opens the day’s record, and the column number and the TheyWorkForYou link pinpoint the speech.
             Written questions and statements link to the exact record.
           </li>
           <li>Region filters apply to MPs only, because members of the House of Lords do not have constituencies.</li>
@@ -604,7 +603,7 @@
             Seats before the 2010 boundary changes are not in the official lookups used for later seats. A seat
             that kept its name takes the region and seat type of its later namesake; the rest (about 120 seats
             that were abolished or renamed) take their region from a short list kept by hand, and have no seat type.
-            Roles held by members who left before 2010 come from mySociety's earlier list of ministers and
+            Roles held by members who left before 2010 come from mySociety’s earlier list of ministers and
             spokespeople.
           </li>
           <li>
@@ -617,8 +616,8 @@
             <a href="https://api.parliament.uk/historic-hansard/" rel="noreferrer">Historic Hansard</a>.
           </li>
           <li>
-            The site is in beta: new and still being tested. Committee evidence transcripts are collected from 2014
-            (when Parliament's committees service starts them), and committee reports are linked rather than read; the <a href="/resources">other resources</a>
+            The site is in beta: it is still being improved. Committee evidence transcripts are collected from 2014
+            (when Parliament’s committees service starts them), and committee reports are linked rather than read; the <a href="/resources">other resources</a>
             page lists other sites, and what each does best.
           </li>
           <li>
@@ -635,16 +634,16 @@
             information licensed under the
             <a href="https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/">Open Parliament Licence v3.0</a>.
           </li>
-          <li>Member, party, constituency and office-holder data from mySociety's ParlParse.</li>
+          <li>Member, party, constituency and office-holder data from mySociety’s ParlParse.</li>
           <li>
             The registers of interests of the House of Lords (read weekly for each sitting peer from the UK Parliament
             Members API, under the Open Parliament Licence), the Scottish Parliament, the Senedd and the Northern
-            Ireland Assembly (from the copies published by TheyWorkForYou). Each is shown on the member's page under
+            Ireland Assembly (from the copies published by TheyWorkForYou). Each is shown on the member’s page under
             its own name, with what has changed over the past year.
           </li>
           <li>
-            The Register of Members' Financial Interests, from the copy of each edition published by TheyWorkForYou,
-            under the Open Parliament Licence v3.0. MP pages show the latest edition as registered; donors' addresses
+            The Register of Members’ Financial Interests, from the copy of each edition published by TheyWorkForYou,
+            under the Open Parliament Licence v3.0. MP pages show the latest edition as registered; donors’ addresses
             are left out. A registered interest is a declaration, not a finding of wrongdoing.
           </li>
           <li>
@@ -652,37 +651,37 @@
             <a href="https://committees.parliament.uk/">Committees</a> data, under the Open Parliament Licence v3.0,
             refreshed weekly. Organisations are counted by name as given, so one body listed under two names is
             counted twice. Oral evidence transcripts (from 2014) come from the same service. Briefings may cite
-            witnesses' answers, found both by their words and by meaning (the same local model as the rest of the
+            witnesses’ answers, found both by their words and by meaning (the same local model as the rest of the
             record): a transcript speaker is used only when they match a listed
-            witness, so the chair's and members' questions are left out, and the answers are presented as evidence
+            witness, so the chair’s and members’ questions are left out, and the answers are presented as evidence
             to a committee, not as the view of the committee or of Parliament.
           </li>
           <li>
             The official reports of the Scottish Parliament, the Senedd and the Northern Ireland Assembly, via
             TheyWorkForYou, under the Open Parliament Licence and the equivalent licences of each parliament, with
-            members' devolved seats and parties from ParlParse. They are searched apart from Westminster, and appear
+            members’ devolved seats and parties from ParlParse. They are searched apart from Westminster, and appear
             in briefings, always labelled with their parliament, unless you turn them off.
           </li>
           <li>
-            Political donations from the <a href="https://search.electoralcommission.org.uk/">Electoral Commission's
+            Political donations from the <a href="https://search.electoralcommission.org.uk/">Electoral Commission’s
             register of donations</a>, refreshed weekly and matched to MPs as described under
-            <a href="#donations">Donations</a>. Donors' addresses and postcodes are left out.
+            <a href="#donations">Donations</a>. Donors’ addresses and postcodes are left out.
           </li>
           <li>
-            All-party and cross-party groups from mySociety's
+            All-party and cross-party groups from mySociety’s
             <a href="https://github.com/mysociety/appg-membership">APPG groups and memberships</a> dataset, under
             Creative Commons Attribution 4.0, built from the Register of All-Party Parliamentary Groups (Open
-            Parliament Licence) and the devolved parliaments' lists.
+            Parliament Licence) and the devolved parliaments’ lists.
           </li>
           <li>
             Early day motions and their signatures from the UK Parliament
             <a href="https://edm.parliament.uk/">early day motions service</a>, under the Open Parliament Licence
             v3.0, matched to members by their UK Parliament ID. Briefings may cite the two or three motions that best
-            match a question, with signatures counted by each member's party on the day they signed; they are told that
-            signing shows support for a motion's wording only, and that not signing shows nothing.
+            match a question, with signatures counted by each member’s party on the day they signed; they are told that
+            signing shows support for a motion’s wording only, and that not signing shows nothing.
           </li>
           <li>
-            Members' gender and election results from the <a href="https://members.parliament.uk/">UK Parliament Members data</a>, and
+            Members’ gender and election results from the <a href="https://members.parliament.uk/">UK Parliament Members data</a>, and
             general election results from 1997 to 2005 and by-election results from 1997 to 2010 from the
             <a href="https://commonslibrary.parliament.uk/research-briefings/cbp-8647/">House of Commons Library</a> and
             the House of Commons Information Office, under the Open Parliament Licence v3.0. Dates of birth from <a href="https://www.wikidata.org/">Wikidata</a>,
@@ -694,7 +693,7 @@
             of Scotland and the Northern Ireland Statistics and Research Agency, under the
             <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.
           </li>
-          <li>Briefings are written by Claude, an AI model made by Anthropic.</li>
+          <li>Briefings are written by AI: Claude, made by Anthropic.</li>
         </ul>
       </main>
       <!--#include footer-->

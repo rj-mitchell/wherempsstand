@@ -109,7 +109,7 @@ function Week({ start }: { start: string | null }) {
         {error} <a href="/this-week">The latest week</a>
       </Failed>
     );
-  if (!w) return <Pending text={TEXT}><p className="muted" role="status">Fetching the week's business.</p></Pending>;
+  if (!w) return <Pending text={TEXT}><p className="muted" role="status">Fetching the week’s business.</p></Pending>;
   const debates = w.days.reduce((n, d) => n + d.chambers.reduce((m, c) => m + c.debates.length, 0), 0);
   return (
     <article className="week">
@@ -124,14 +124,14 @@ function Week({ start }: { start: string | null }) {
         Every debate can be read in full.
       </p>
       <p className="muted small">
-        This page is usually a day or two behind, because it is built from the published record. For today's
-        business, Parliament's own sites will be quicker:{" "}
+        This page is usually a day or two behind, because it is built from the published record. For today’s
+        business, Parliament’s own sites will be quicker:{" "}
         <a href="https://hansard.parliament.uk/" rel="noreferrer">
           Hansard
         </a>{" "}
         publishes each debate within hours, and{" "}
         <a href="https://whatson.parliament.uk/" rel="noreferrer">
-          What's on
+          What’s on
         </a>{" "}
         lists what is coming up.
       </p>
@@ -214,7 +214,7 @@ function Week({ start }: { start: string | null }) {
       <Elsewhere
         label="Coming up"
         links={[
-          { href: ELSEWHERE.whatsOn, text: "Parliament's What's on calendar", note: "business for the days ahead" },
+          { href: ELSEWHERE.whatsOn, text: "Parliament’s What’s on calendar", note: "business for the days ahead" },
           { href: ELSEWHERE.parliamentTv, text: "Parliament TV", note: "watch live or catch up" },
         ]}
       />

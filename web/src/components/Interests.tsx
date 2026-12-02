@@ -71,7 +71,7 @@ function Item({ item }: { item: InterestItem }) {
 export function InterestsSection({ interests, name, isMP }: { interests: Interests; name: string; isMP: boolean }) {
   if (!interests.listed && !isMP) return null;
   const total = interests.categories.reduce((n, c) => n + c.items.length, 0);
-  const register = interests.register_name ?? "Register of Members' Financial Interests";
+  const register = interests.register_name ?? "Register of Members’ Financial Interests";
   const id = `h-interests${interests.register ? `-${interests.register}` : ""}`;
   return (
     <section aria-labelledby={id}>
@@ -79,7 +79,7 @@ export function InterestsSection({ interests, name, isMP }: { interests: Interes
       <p>
         {interests.former
           ? `When ${name} left the Commons, they had ${total} entr${total === 1 ? "y" : "ies"} in the Register of ` +
-            `Members' Financial Interests (the last edition before they left, published ${interests.edition ? fmtDate(interests.edition) : ""}).`
+            `Members’ Financial Interests (the last edition before they left, published ${interests.edition ? fmtDate(interests.edition) : ""}).`
           : `${
               interests.listed && total > 0
                 ? `${name} has ${total} entr${total === 1 ? "y" : "ies"} in the ${register}`

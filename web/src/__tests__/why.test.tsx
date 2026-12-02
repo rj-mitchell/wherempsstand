@@ -45,7 +45,8 @@ describe("How the briefings are checked", () => {
       expect(section).toContain('<h2 id="ai-briefings">AI briefings</h2>');
       expect(section).toContain("<h3>What the model is given</h3>");
       expect(section).toContain("<h3>How it is checked</h3>");
-      expect(section).toContain("Briefings are written by AI.");
+      expect(section).toContain("Briefings are written by AI from the official record only, and every citation is checked.");
+      expect(section).not.toMatch(/chatbot/i); // no comparison with other AI services (family/GLOSSARY.md)
       expect(section).toContain("sentences that no source supports are flagged");
       expect(section).toContain("“No records found”");
       expect(section).not.toContain("<strong>");

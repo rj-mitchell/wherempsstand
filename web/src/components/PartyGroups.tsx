@@ -40,4 +40,4 @@ export function PartyGroupList({ groups, parliaments = false }: { groups: PartyG
 
 /** Said wherever groups are shown: membership rests on published evidence, which is uneven. */
 export const GROUPS_CAVEAT =
-  "On published evidence only: a group's own list, a letter or statement the member signed, or their own words in Parliament. Most groups publish no lists, so no evidence is not evidence of not belonging.";
+  "On published evidence only: a group’s own list, a letter or statement the member signed, or their own words in Parliament. Most groups publish no lists, so no evidence is not evidence of not belonging.";

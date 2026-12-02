@@ -669,7 +669,7 @@ export default function App() {
               )}
               <FamilyEndorsement />
             </div>
-            <nav className="masthead-actions page-nav wts-nav" aria-label="Site">
+            <nav className="masthead-actions page-nav wts-nav" aria-label="Main">
               {NAV.map((n) => (
                 <a key={n.href} href={n.href} aria-current={n.href === "/" ? "page" : undefined}>
                   {n.label}
@@ -699,7 +699,7 @@ export default function App() {
           <p>
             <strong className="wts-phase__tag">Beta</strong>{" "}
             <span>
-              This is a new service and it is still being tested. <a href="/corrections#report">Tell us about a problem</a>.
+              This site is still being improved. <a href="/corrections#report">Report a problem</a>
             </span>
           </p>
         </div>
@@ -751,7 +751,7 @@ export default function App() {
                 </ul>
                 <h3 className="examples-head">Searching by meaning</h3>
                 <p>
-                  Hansard's own search and TheyWorkForYou list every mention of the words you type, in date order, for
+                  Hansard’s own search and TheyWorkForYou list every mention of the words you type, in date order, for
                   you to read through. Here the question is read for its meaning, so the MPs and peers who spoke on it
                   are found even when they put it differently, and the speeches, answers, statements and votes since{" "}
                   {meta ? meta.archive_start.slice(0, 4) : "1997"} that answer it are brought together in one briefing.
@@ -779,7 +779,7 @@ export default function App() {
                   relevant records without a written briefing, choose &ldquo;Sources only&rdquo;. To find every mention
                   of a word, use{" "}
                   <a href="https://hansard.parliament.uk/search" target="_blank" rel="noreferrer">
-                    Hansard's own search
+                    Hansard’s own search
                   </a>
                   . The <a href="/resources">other resources</a> page lists more sites worth using alongside this one.
                 </p>

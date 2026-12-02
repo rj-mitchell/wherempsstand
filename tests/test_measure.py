@@ -109,7 +109,7 @@ def test_off_every_page_is_the_built_file_byte_for_byte_and_no_policy_is_sent(si
         assert "content-security-policy" not in r.headers, path
         assert not re.search(r"measure\.js|data-wts-measure-open|Measurement choices", r.text), path
     privacy = client.get("/privacy").text
-    assert "Where MPs Stand uses no cookies, no advertising and no tracking" in privacy
+    assert "This site uses no cookies, advertising or tracking, and needs no account." in privacy
     assert 'id="measurement"' not in privacy and not GOOGLE.search(privacy)
     # the measurement notice is never at an address of its own
     for path in ("/privacy-measurement", "/privacy-measurement.html"):
@@ -157,7 +157,7 @@ def test_on_the_privacy_notice_is_the_measurement_version(site, dist):
                   'href="https://business.safety.google/privacy/"',
                   'href="https://business.safety.google/adscontrollerterms/"', "“Measurement choices”",
                   "Nothing is loaded from Google until you choose",
-                  "only the path is sent, never anything after a “?” or a “#”, so a question in a page's address", "No ads are ever shown",
+                  "only the path is sent, never anything after a “?” or a “#”, so a question in a page’s address", "No ads are ever shown",
                   "nothing on them is personalised", "registered in England and Wales (charity number 1234567)",
                   "Last updated 1 March 2027.", '<link rel="canonical" href="https://wherempsstand.com/privacy" />'):
         assert words in html, words

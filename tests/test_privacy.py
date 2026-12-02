@@ -228,7 +228,7 @@ def test_the_privacy_notice_says_what_the_site_now_keeps():
     kept = "waiting or shown, and deleted three months after it is withdrawn, declined or removed"
     assert kept in page and kept in words("named.html")
     assert REPLY_RULES.email_kept_months == 3
-    assert ("Backups of the site's database are kept for up to two months, so a deleted address can remain in a "
+    assert ("Backups of the site’s database are kept for up to two months, so a deleted address can remain in a "
             "backup until then.") in page
     assert BACKUPS.keep_offsite == 60  # one a night: about two months
     assert "requests are not logged" in page  # and the structured log holds no request: stages and times only

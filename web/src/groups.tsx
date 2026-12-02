@@ -89,7 +89,7 @@ function Page() {
         <section aria-labelledby="h-funders">
           <h2 id="h-funders">Biggest registered funders</h2>
           <p className="muted small">
-            Money and benefits in kind (such as running a group's secretariat) registered by groups in the current
+            Money and benefits in kind (such as running a group’s secretariat) registered by groups in the current
             register. Values are often given in bands, so totals are the least they could be.
           </p>
           <ol className="edm-list">
@@ -102,7 +102,7 @@ function Page() {
           </ol>
         </section>
       )}
-      <nav aria-label="Other parliaments' groups">
+      <nav aria-label="Other parliaments’ groups">
         <p className="small">
           Groups in the{" "}
           {PARLIAMENTS.filter(([k]) => k !== parliament).map(([k, label], i) => (

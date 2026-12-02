@@ -150,7 +150,7 @@ function statementCard(s: AdminStatement): HTMLElement {
     const form = el("form");
     form.innerHTML = `
       <label>How you confirmed who sent it (private)<input name="checked" required minlength="3" /></label>
-      <label>Member number, if the address isn't their page (as in /people/&lt;number&gt;)<input name="person" inputmode="numeric" /></label>
+      <label>Member number, if the address isn’t their page (as in /people/&lt;number&gt;)<input name="person" inputmode="numeric" /></label>
       <div class="form-actions"><button type="submit" class="secondary">Publish as written</button></div>`;
     const person = form.querySelector<HTMLInputElement>("input[name=person]")!;
     if (s.person) person.value = String(s.person);
@@ -174,11 +174,11 @@ function statementCard(s: AdminStatement): HTMLElement {
     if (reason && reason.trim().length >= 3) void act(`${base}/decline`, { reason: reason.trim() }, "decline it");
   });
   button("Update the words", () => {
-    const text = prompt("The author's new words, exactly as they sent them:", s.text);
+    const text = prompt("The author’s new words, exactly as they sent them:", s.text);
     if (text && text.trim() !== s.text.trim()) void act(`${base}/update`, { text }, "update it");
   });
-  button("Withdraw (author's request)", () => {
-    if (confirm("Withdraw this statement at its author's request?")) void act(`${base}/withdraw`, {}, "withdraw it");
+  button("Withdraw (author’s request)", () => {
+    if (confirm("Withdraw this statement at its author’s request?")) void act(`${base}/withdraw`, {}, "withdraw it");
   });
   box.append(buttons);
   return box;
@@ -310,7 +310,7 @@ async function load() {
       el(
         "p",
         "Opening a source is the clearest sign a briefing is being checked and used; a low share of follow-ups or sources " +
-          "opened, or many 'not useful' ratings, are worth looking into.",
+          "opened, or many ‘not useful’ ratings, are worth looking into.",
         "muted small",
       ),
     );

@@ -111,7 +111,7 @@ export function Timeline({ query, showSpeaker }: { query: string; showSpeaker: b
                 <p className="timeline-excerpt">
                   {i.vote
                     ? `Voted ${VOTE[i.vote] ?? i.vote}${i.against_party ? ", against the majority of their party" : ""}.`
-                    : `The party's members: ${i.party_ayes ?? 0} Aye, ${i.party_noes ?? 0} No.`}{" "}
+                    : `The party’s members: ${i.party_ayes ?? 0} Aye, ${i.party_noes ?? 0} No.`}{" "}
                   Result: Ayes {i.ayes}, Noes {i.noes} ({i.house === "lords" ? "Lords" : "Commons"} division {i.number}).
                 </p>
                 {i.vote_type && (

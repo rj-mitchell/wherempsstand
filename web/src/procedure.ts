@@ -17,14 +17,14 @@ const NOTES: Record<string, { title: string; text: string }> = {
   westminsterHall: {
     title: "Westminster Hall debates",
     text:
-      "Westminster Hall is the Commons' second debating chamber. Debates there are usually on subjects raised by " +
+      "Westminster Hall is the Commons’ second debating chamber. Debates there are usually on subjects raised by " +
       "backbench MPs, a minister replies, and no decisions on legislation are taken.",
   },
   writtenAnswer: {
     title: "Written questions and answers",
     text:
       "MPs and peers can put questions to government departments for a written answer. The answer is the " +
-      "government's formal response; it is not part of a debate.",
+      "government’s formal response; it is not part of a debate.",
   },
   writtenStatement: {
     title: "Written ministerial statements",
@@ -35,7 +35,7 @@ const NOTES: Record<string, { title: string; text: string }> = {
   publicBill: {
     title: "Public Bill Committee debates",
     text:
-      "After a bill's second reading in the Commons, a committee of MPs goes through it line by line and may first " +
+      "After a bill’s second reading in the Commons, a committee of MPs goes through it line by line and may first " +
       "hear from expert witnesses. Its debates are reported in their own Hansard.",
   },
   devolved: {
@@ -43,27 +43,27 @@ const NOTES: Record<string, { title: string; text: string }> = {
     text:
       "The Scottish Parliament, the Senedd and the Northern Ireland Assembly make laws for their own nations on " +
       "devolved subjects such as health, education and housing. Their members are not members of the UK Parliament, " +
-      "and what they say is recorded in each parliament's own official report.",
+      "and what they say is recorded in each parliament’s own official report.",
   },
   evidence: {
     title: "Oral evidence to committees",
     text:
       "Select committees question witnesses (experts, officials, ministers and others) in public evidence " +
-      "sessions. What a witness says is their own evidence to the committee: it is not the committee's view or " +
-      "Parliament's, and the committee's conclusions are in its reports.",
+      "sessions. What a witness says is their own evidence to the committee: it is not the committee’s view or " +
+      "Parliament’s, and the committee’s conclusions are in its reports.",
   },
   edm: {
     title: "Early day motions",
     text:
       "MPs put down early day motions to record a view and gather support; few are ever debated. Signing one shows " +
       "support for its wording. Ministers, whips and the Speaker do not sign them, so not signing says nothing " +
-      "about a member's view.",
+      "about a member’s view.",
   },
   division: {
     title: "Divisions (votes)",
     text:
       "A division is a formal vote. Members walk through the Aye or No lobbies (Content or Not Content in the " +
-      "Lords), and each member's vote is recorded. A member is shown here as rebelling when they voted against " +
+      "Lords), and each member’s vote is recorded. A member is shown here as rebelling when they voted against " +
       "the majority of their own party in that division.",
   },
 };

@@ -48,8 +48,8 @@ export function touchesForeignAffairs(plan: Pick<Plan, "portfolios">): boolean {
 }
 
 const RULES: { id: string; note: string; test: (plan: Plan, question: string) => boolean }[] = [
-  { id: "councils", note: "from councils' minutes and named votes", test: touchesLocalServices },
-  { id: "countries", note: "from the United Nations' records", test: (plan) => touchesForeignAffairs(plan) },
+  { id: "councils", note: "from councils’ minutes and named votes", test: touchesLocalServices },
+  { id: "countries", note: "from the United Nations’ records", test: (plan) => touchesForeignAffairs(plan) },
 ];
 
 export interface SameQuestionLink {

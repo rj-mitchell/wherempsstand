@@ -133,7 +133,7 @@ function Debate({ path }: { path: string }) {
       {d.official_url && (
         <p className="small">
           <a href={d.official_url} target="_blank" rel="noreferrer">
-            {statement ? "The statement on Parliament's website" : "The official record for this day"}
+            {statement ? "The statement on Parliament’s website" : "The official record for this day"}
           </a>
         </p>
       )}
