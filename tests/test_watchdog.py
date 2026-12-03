@@ -136,7 +136,7 @@ def test_nothing_is_restarted_while_an_update_holds_the_lock(server):
     assert server.restarts() == []
     mail = server.read("mail")
     assert mail.count("while an update is running") == 2  # one email per site, not one per run
-    assert "fuser -v" in mail
+    assert "lslocks | grep wheretheystand" in mail
     server.run()  # the update has finished
     assert server.restarts() == ["hansardgpt", "wherecountriesstand"]
 
