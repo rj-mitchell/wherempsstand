@@ -299,8 +299,9 @@ site's update unit wraps its command in `flock /var/lock/wheretheystand-update.l
 holds the lock; a new site joins by doing the same. Backups do not take the lock, since they are small and quick.
 
 While an update waits, `systemctl status hansard-sync --no-pager` shows `flock` as the running command, and
-`journalctl -u hansard-sync` then says how long it waited. `fuser -v /var/lock/wheretheystand-update.lock` shows
-which update holds the lock. If `check.sh` reports less than 3 GB of memory free for long, the server needs more
+`journalctl -u hansard-sync` then says how long it waited. `lslocks | grep wheretheystand` shows which process holds
+the lock (the line without a `*` after `WRITE`; the others are waiting), and `docker ps` which site's job it is
+(`fuser` is not installed on the server). If `check.sh` reports less than 3 GB of memory free for long, the server needs more
 memory or a second server is needed.
 
 ## The watchdog

@@ -69,7 +69,7 @@ check() {
 server-wide update lock). The watchdog leaves it alone until the update has finished, then restarts it if it is \
 still not answering.
 
-Which update holds the lock: fuser -v $LOCK"
+Which update holds the lock (the line without a * after WRITE; the others wait): lslocks | grep wheretheystand"
     return 0
   fi
 
