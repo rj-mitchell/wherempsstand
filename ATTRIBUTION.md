@@ -29,7 +29,7 @@ v3.0). With thanks to mySociety for maintaining these datasets.
 TheyWorkForYou's [API terms](https://www.theyworkforyou.com/api/terms) put mySociety's own data (lists of MPs, Lords,
 constituencies and so on) under Creative Commons Attribution-ShareAlike 2.5 and ask for the credit "Data service
 provided by TheyWorkForYou", linked, where it is used. The site takes these terms to cover the bulk files it uses
-too (the letter in `outreach/2026-11/mysociety.txt` asks mySociety to confirm), and every page's footer carries that
+too (the letter in `outreach/2026-11/mysociety.txt`, sent on 20 November 2026, asked mySociety to confirm), and every page's footer carries that
 credit, as does the attribution in the API's responses.
 
 ## Early day motions, committees and the devolved parliaments
@@ -49,8 +49,9 @@ the Northern Ireland Assembly.
 TheyWorkForYou Votes states no licence for its descriptions of divisions (from
 `theyworkforyou.com/pwdata/votes/divisions.parquet`), and the API terms that put mySociety's own data under CC BY-SA
 2.5 do not mention them. The site labels each description "(TheyWorkForYou Votes)" and credits mySociety on the
-methodology page and here. A letter asking mySociety to confirm the terms is drafted (`outreach/2026-11/mysociety.txt`) but not yet sent. If the
-descriptions may not be used, they will be removed; the site's own labels for kinds of vote are not affected.
+methodology page and here. A letter asking mySociety to confirm the terms (`outreach/2026-11/mysociety.txt`) was sent on 20 November 2026,
+and no reply has come. The owner is not chasing it: mySociety has been told how the descriptions are used, and they
+stay unless mySociety objects. If it does, they will be removed; the site's own labels for kinds of vote are not affected.
 
 ## Registers of interests
 
