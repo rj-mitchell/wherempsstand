@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./pages";
 import { Failed, Pending, serverText } from "./serverText";
 import { getJSON } from "./committeeApi";
-import { fmtDate } from "./render";
+import { fmtDate, witnessParts } from "./render";
 
 interface Transcript {
   session_id: number;
@@ -78,12 +78,15 @@ function Page({ id }: { id: string }) {
         <>
           <h2 id="h-witnesses">Witnesses</h2>
           <ul>
-            {t.witnesses.map((w, k) => (
-              <li key={k}>
-                {w.name}
-                {(w.role || w.organisation) && <span className="muted">, {[w.role, w.organisation].filter(Boolean).join(", ")}</span>}
-              </li>
-            ))}
+            {t.witnesses.map((w, k) => {
+              const { lead, rest } = witnessParts(w);
+              return (
+                <li key={k}>
+                  {lead}
+                  {rest && <span className="muted">, {rest}</span>}
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

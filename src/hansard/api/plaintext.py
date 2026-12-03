@@ -5,6 +5,7 @@ Plain HTML only, every value escaped."""
 from __future__ import annotations
 
 import re
+from collections import Counter
 from html import escape as e
 from typing import Any
 
@@ -319,12 +320,17 @@ def inquiry_text(d: dict[str, Any]) -> str:
             for p in d["publications"][:MAX_ITEMS]) + "</ul>")
     if d.get("sessions"):
         parts.append("<h2>Evidence sessions</h2><ul>")
-        for s in d["sessions"][:MAX_ITEMS]:
-            who = "; ".join(", ".join(x for x in (w.get("name"), w.get("organisation")) if x)
+        shown = d["sessions"][:MAX_ITEMS]
+        days = Counter(s.get("date") for s in shown)
+        for s in shown:
+            # name, role and organisation, whichever the record gives: a body's witness may have no name
+            who = "; ".join(", ".join(x for x in (w.get("name"), w.get("role"), w.get("organisation")) if x)
                             for w in s.get("witnesses") or [])
+            when = fmt_date(s["date"]) if s.get("date") else ""
+            if when and s.get("start") and days[s["date"]] > 1:     # two sessions on one day are told apart
+                when += f" at {s['start']}"
             transcript = f" ({_link(f'/evidence/{s['id']}', 'transcript')})" if s.get("transcript") and s.get("id") else ""
-            parts.append(f"<li>{e(fmt_date(s['date'])) if s.get('date') else ''}: {e(who) or 'witnesses not listed'}"
-                         f"{transcript}</li>")
+            parts.append(f"<li>{e(when)}: {e(who) or 'witnesses not listed'}{transcript}</li>")
         parts.append("</ul>")
     return "".join(parts)
 

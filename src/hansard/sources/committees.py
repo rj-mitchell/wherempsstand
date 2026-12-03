@@ -46,7 +46,7 @@ CREATE TABLE publications (id INTEGER PRIMARY KEY, type TEXT, title TEXT, date T
                            hc TEXT, hl TEXT, response_to INTEGER, document_id INTEGER);
 CREATE TABLE publication_inquiries (publication_id INTEGER, inquiry_id INTEGER,
                                     PRIMARY KEY (publication_id, inquiry_id));
-CREATE TABLE sessions (id INTEGER PRIMARY KEY, date TEXT);
+CREATE TABLE sessions (id INTEGER PRIMARY KEY, date TEXT, start TEXT);
 CREATE TABLE session_committees (session_id INTEGER, committee_id INTEGER, PRIMARY KEY (session_id, committee_id));
 CREATE TABLE session_inquiries (session_id INTEGER, inquiry_id INTEGER, PRIMARY KEY (session_id, inquiry_id));
 CREATE TABLE witnesses (session_id INTEGER, name TEXT, organisation TEXT, role TEXT, mnis INTEGER);
@@ -63,6 +63,20 @@ CREATE TABLE committee_business (committee_id INTEGER, inquiry_id INTEGER, PRIMA
 
 def _day(v: Any) -> str | None:
     return str(v)[:10] if v else None
+
+
+def _start(s: dict[str, Any]) -> str | None:
+    """The time an evidence session began, "10:15", as the committees API gives it (``activityStartDate``, UK time):
+    a committee may take evidence for one inquiry in two or three sessions on one day, each its own panel and
+    transcript. None where the API gives no time, or a different day."""
+    v = str(s.get("activityStartDate") or "")
+    if len(v) < 16 or v[:10] != _day(s.get("meetingDate")) or v[11:16] == "00:00":
+        return None
+    return v[11:16]
+
+
+def _start_of(row: sqlite3.Row) -> str | None:
+    return row["start"] if "start" in row.keys() else None  # noqa: SIM118 (a Row's "in" looks at its values)
 
 
 def _plain(text: str | None, limit: int = 600) -> str | None:
@@ -257,7 +271,7 @@ def _write(path: Path, committees: list, businesses: list, pubs: list, sessions:
             if not s.get("id") or s["id"] in seen:
                 continue
             seen.add(s["id"])
-            con.execute("INSERT OR REPLACE INTO sessions VALUES (?, ?)", (s["id"], _day(s.get("meetingDate"))))
+            con.execute("INSERT OR REPLACE INTO sessions VALUES (?, ?, ?)", (s["id"], _day(s.get("meetingDate")), _start(s)))
             cids = [c["id"] for c in s.get("committees") or [] if c.get("id")]
             for cid in cids:
                 con.execute("INSERT OR IGNORE INTO session_committees VALUES (?, ?)", (s["id"], cid))
@@ -457,8 +471,10 @@ class Committees:
                                         ON ic.committee_id = c.id WHERE ic.inquiry_id = ?""", (iid,)).fetchall()
             pubs = con.execute("""SELECT p.* FROM publications p JOIN publication_inquiries pi ON pi.publication_id = p.id
                                   WHERE pi.inquiry_id = ? ORDER BY p.date""", (iid,)).fetchall()
-            sessions = con.execute("""SELECT s.id, s.date FROM sessions s JOIN session_inquiries si ON si.session_id = s.id
-                                      WHERE si.inquiry_id = ? ORDER BY s.date""", (iid,)).fetchall()
+            # s.*: a database built before sessions had a start time has no such column (until the weekly rebuild)
+            sessions = con.execute("""SELECT s.* FROM sessions s JOIN session_inquiries si ON si.session_id = s.id
+                                      WHERE si.inquiry_id = ? ORDER BY s.date, s.id""", (iid,)).fetchall()
+            sessions = sorted(sessions, key=lambda s: (s["date"] or "", _start_of(s) or "", s["id"]))
             witnesses = con.execute(f"""SELECT session_id, name, organisation, role, mnis FROM witnesses
                                        WHERE session_id IN ({','.join('?' for _ in sessions) or 'NULL'})""",
                                     [s["id"] for s in sessions]).fetchall()
@@ -475,7 +491,7 @@ class Committees:
             out_pubs.append(d)
         return {**dict(i), "url": links("inquiry", iid), "committees": [dict(c) for c in committees],
                 "publications": out_pubs,
-                "sessions": [{"id": s["id"], "date": s["date"], "url": links("session", s["id"]),
+                "sessions": [{"id": s["id"], "date": s["date"], "start": _start_of(s), "url": links("session", s["id"]),
                               "witnesses": by_session.get(s["id"], [])} for s in sessions]}
 
     def witnesses(self, q: str, limit: int = 50) -> dict[str, Any]:

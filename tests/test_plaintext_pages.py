@@ -24,6 +24,17 @@ def test_committee_and_inquiry_text():
                       "sessions": [{"date": "2025-02-03", "witnesses": [{"name": "A Person", "organisation": "Org"}]}]})
     assert "<h1>Bank &amp; money</h1>" in i and "Inquiry by the Treasury Committee, 2 January 2025 to 1 June 2025" in i
     assert "3 February 2025: A Person, Org" in i
+    # two sessions on one day are told apart by the time each began; a body's witness may have no name, and its
+    # role and organisation are given, once each, with no comma before them (the UX audit of December 2026)
+    i = inquiry_text({"title": "Football", "sessions": [
+        {"date": "2026-11-18", "start": "09:30", "witnesses": [{"name": None, "role": "Chair",
+                                                                "organisation": "Independent Football Regulator"}]},
+        {"date": "2026-11-18", "start": "10:15", "witnesses": [{"name": "A Person", "role": "Director",
+                                                                "organisation": "Independent Football Regulator"}]},
+        {"date": "2026-11-25", "start": "14:00", "witnesses": []}]})
+    assert "18 November 2026 at 09:30: Chair, Independent Football Regulator</li>" in i
+    assert "18 November 2026 at 10:15: A Person, Director, Independent Football Regulator</li>" in i
+    assert "<li>25 November 2026: witnesses not listed</li>" in i, "a session alone on its day has no time"
 
 
 def test_group_devolved_and_motion_text():
