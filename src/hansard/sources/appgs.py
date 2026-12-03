@@ -131,6 +131,23 @@ class Linker:
         return None, None
 
 
+_SMALL_WORDS = {"a", "an", "and", "for", "in", "of", "on", "the", "to", "with"}
+_CAPITALS = {"uk", "eu", "nhs", "un", "us"}
+
+
+def _title(g: dict[str, Any]) -> str:
+    """The group's name as the register gives it; where its row has none (the British Muslims group in December
+    2026, a real group with officers and benefits, so not left out), a name from its address on the register,
+    "british-muslims" -> "British Muslims All-Party Parliamentary Group", as most of the UK groups are named."""
+    title = " ".join((g.get("title") or "").split())
+    if title:
+        return title
+    words = [w.upper() if w in _CAPITALS else w if k and w in _SMALL_WORDS else w.capitalize()
+             for k, w in enumerate(str(g["slug"]).split("-")) if w]
+    name = " ".join(words)
+    return f"{name} All-Party Parliamentary Group" if g["parliament"] == "uk" else name
+
+
 def build(path: Path, files: dict[str, Path], con: Any) -> dict[str, Any]:
     """Write data/appgs.sqlite from the three dataset files (DuckDB connection with the reference attached)."""
     import duckdb
@@ -155,7 +172,7 @@ def build(path: Path, files: dict[str, Path], con: Any) -> dict[str, Any]:
                 continue
             stats["groups"] += 1
             out.execute("INSERT OR REPLACE INTO groups VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
-                g["slug"], g["parliament"], g["title"], g["purpose"] or None, g["category"] or None,
+                g["slug"], g["parliament"], _title(g), g["purpose"] or None, g["category"] or None,
                 g["categories"] or None, _tidy(g["secretariat"]), g["website"] or None, g["source_url"] or None,
                 g["registrable_benefits"] or None, _day(g.get("date_of_most_recent_agm")),
                 None if g.get("published_income_expenditure_statement") is None
