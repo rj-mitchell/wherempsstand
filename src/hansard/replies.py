@@ -37,6 +37,7 @@ from wts_core.state import StateDB as CoreDB
 from wts_core.usage import SavedBriefings
 
 from hansard.config import SITE
+from hansard.wording import curly
 
 MAX_WORDS = 150
 DAILY_STATEMENTS = 5   # statements per visitor per day
@@ -277,5 +278,7 @@ def corrections(replies_: Replies, briefings: SavedBriefings) -> list[dict[str, 
     withdrawn = [{"date": b.withdrawn_at, "briefing_id": b.id, "question": b.question, "note": b.withdrawn_reason}
                  for b in briefings.withdrawn()]
     entries = replies_.corrections(limit=1_000_000, withdrawn=withdrawn)
+    # the owner's note with the site's curly apostrophes and quotation marks, as it is shown (it is stored as typed);
+    # the question is a reader's words and is quoted as asked
     return [{"date": e["date"], "kind": e["kind"], "briefing_id": e.get("briefing_id"),
-             "question": e.get("question"), "note": e["note"]} for e in entries]
+             "question": e.get("question"), "note": curly(e["note"]) if e["note"] else e["note"]} for e in entries]
