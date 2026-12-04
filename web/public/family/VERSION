@@ -1,6 +1,6 @@
 Where They Stand family kit
-kit 2.5.2
+kit 2.6.0
 site mps
 base /family/
-sha256 e1cf2666d8fe2521b945187f97262f4ff26c3e2c0ad902669ccebce64fb4ca80
+sha256 d7c21d20f50da9f174d07f7b434032c19b3e1478b9e9159186b4ea05cbb60008
 Written by family/kit/sync.mjs. Don't edit these files: change the kit and sync again.

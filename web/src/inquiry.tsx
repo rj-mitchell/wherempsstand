@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./pages";
 import { Failed, Pending, serverText } from "./serverText";
 import { getJSON } from "./committeeApi";
-import { fmtDate } from "./render";
+import { fmtDate, sessionWhen, witnessParts } from "./render";
 
 interface Witness {
   name: string | null;
@@ -20,7 +20,7 @@ interface Inquiry {
   url: string;
   committees: { id: number; name: string; house: string }[];
   publications: { id: number; type: string; title: string; date: string | null; hc: string | null; hl: string | null; url: string; days_after_report?: number }[];
-  sessions: { id: number; date: string | null; url: string; witnesses: Witness[]; transcript?: boolean }[];
+  sessions: { id: number; date: string | null; start?: string | null; url: string; witnesses: Witness[]; transcript?: boolean }[];
 }
 
 function Page({ id }: { id: string }) {
@@ -110,25 +110,23 @@ function Page({ id }: { id: string }) {
               <li key={s.id}>
                 <p className="timeline-head">
                   {s.transcript ? (
-                    <a href={`/evidence/${s.id}`}>{s.date ? fmtDate(s.date) : "Session"}: read the transcript</a>
+                    <a href={`/evidence/${s.id}`}>{sessionWhen(s, d.sessions)}: read the transcript</a>
                   ) : (
                     <a href={s.url} target="_blank" rel="noreferrer">
-                      {s.date ? fmtDate(s.date) : "Session"}
+                      {sessionWhen(s, d.sessions)}
                     </a>
                   )}
                 </p>
                 <ul className="witness-list">
-                  {s.witnesses.map((w, k) => (
-                    <li key={k}>
-                      {w.name}
-                      {(w.role || w.organisation) && (
-                        <span className="muted">
-                          {", "}
-                          {[w.role, w.organisation].filter(Boolean).join(", ")}
-                        </span>
-                      )}
-                    </li>
-                  ))}
+                  {s.witnesses.map((w, k) => {
+                    const { lead, rest } = witnessParts(w);
+                    return (
+                      <li key={k}>
+                        {lead}
+                        {rest && <span className="muted">, {rest}</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </li>
             ))}

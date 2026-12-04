@@ -77,3 +77,14 @@ describe("site navigation", () => {
     expect(footer.filter((l) => header.has(l.href))).toEqual([]);
   });
 });
+
+describe("the report form's trap for spam", () => {
+  it("is in the form but never drawn, so its words are not in the page's text", () => {
+    const css = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
+    expect(css).toMatch(/\.report-form \.trap \{\s*display: none;\s*\}/);
+    for (const page of ["../../corrections.html", "../../named.html"]) {
+      const html = readFileSync(resolve(__dirname, page), "utf8");
+      expect(html).toMatch(/<label class="trap" aria-hidden="true">\s*Leave this empty\s*<input name="website" tabindex="-1"/);
+    }
+  });
+});

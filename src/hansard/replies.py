@@ -26,7 +26,12 @@ the statement is waiting or shown, and deleted three months after the statement 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+import tomllib
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -34,9 +39,10 @@ from wts_core import replies
 from wts_core.ports import SYSTEM_CLOCK, Clock
 from wts_core.replies import Item, NotDone, Refused, Replies, ReplyMessages, ReplyRules
 from wts_core.state import StateDB as CoreDB
-from wts_core.usage import SavedBriefings
+from wts_core.usage import BriefingListing, SavedBriefings
 
-from hansard.config import SITE
+from hansard.config import REPO_ROOT, SITE
+from hansard.wording import curly
 
 MAX_WORDS = 150
 DAILY_STATEMENTS = 5   # statements per visitor per day
@@ -270,12 +276,74 @@ def published(replies_: Replies, *, paths: list[str] | tuple[str, ...] = (), per
     return [as_shown(s) for s in replies_.published(items=items, about=str(person) if person is not None else None)]
 
 
-def corrections(replies_: Replies, briefings: SavedBriefings) -> list[dict[str, Any]]:
+# Withdrawn briefings the owner has asked to be left off the public corrections log, with the reason for each: the
+# briefings written as tests before launch, say. The list is config/corrections.toml; without the file nothing is
+# left off. A briefing on it is still withdrawn and still kept: its address says so. Only the log (the corrections
+# page, /api/corrections and the corrections feed, all made by ``corrections``) leaves it out.
+CORRECTIONS_FILE = REPO_ROOT / "config" / "corrections.toml"
+
+
+@dataclass(frozen=True)
+class LeftOff:
+    """One withdrawn briefing left off the corrections log: named by its id, or by the day it was withdrawn and the
+    note it was withdrawn with, word for word. Every key given must match; ``why`` says why it is left off."""
+
+    why: str
+    briefing_id: str | None = None
+    withdrawn_on: str | None = None     # the day it was withdrawn, as 2026-11-18
+    withdrawn_note: str | None = None   # the note it was withdrawn with, as the log shows it
+
+    def matches(self, b: BriefingListing) -> bool:
+        if not b.withdrawn_at:
+            return False
+        return ((self.briefing_id is None or b.id == self.briefing_id)
+                and (self.withdrawn_on is None or str(b.withdrawn_at)[:10] == self.withdrawn_on)
+                and (self.withdrawn_note is None
+                     or curly((b.withdrawn_reason or "").strip()) == curly(self.withdrawn_note.strip())))
+
+
+def left_off_the_log(path: Path | None = None) -> tuple[LeftOff, ...]:
+    """The list in config/corrections.toml (or ``path``). An entry that could match more than the briefing it means
+    (one with no id, and not both the day and the note), or with a key it doesn't know, is refused (ValueError)."""
+    return _read_left_off(path or CORRECTIONS_FILE)
+
+
+@lru_cache(maxsize=8)
+def _read_left_off(path: Path) -> tuple[LeftOff, ...]:
+    if not path.exists():
+        return ()
+    entries = tomllib.loads(path.read_text(encoding="utf-8")).get("left_off", [])
+    out = []
+    for k, entry in enumerate(entries, 1):
+        where = f"{path.name}, left_off entry {k}"
+        unknown = set(entry) - {"why", "briefing_id", "withdrawn_on", "withdrawn_note"}
+        if unknown:
+            raise ValueError(f"{where}: unknown keys {sorted(unknown)}")
+        if not str(entry.get("why", "")).strip():
+            raise ValueError(f"{where}: say why it is left off (why)")
+        on = entry.get("withdrawn_on")
+        on = on.isoformat() if isinstance(on, date) else (str(on) if on is not None else None)
+        if on is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", on):
+            raise ValueError(f"{where}: withdrawn_on is a day, as 2026-11-18")
+        left = LeftOff(why=str(entry["why"]).strip(), briefing_id=entry.get("briefing_id"), withdrawn_on=on,
+                       withdrawn_note=entry.get("withdrawn_note"))
+        if not left.briefing_id and not (left.withdrawn_on and (left.withdrawn_note or "").strip()):
+            raise ValueError(f"{where}: name the briefing by its id, or by both withdrawn_on and withdrawn_note")
+        out.append(left)
+    return tuple(out)
+
+
+def corrections(replies_: Replies, briefings: SavedBriefings, *, left_off: Iterable[LeftOff] | None = None
+                ) -> list[dict[str, Any]]:
     """The public log: withdrawn briefings and public notes on closed reports, newest first. Of a closed report
     only the date, the kind and what the owner chose to say publicly: never what its sender typed, the page they
-    named or a briefing they reported. Every entry there is: the log is not cut short."""
+    named or a briefing they reported. Every entry there is: the log is not cut short, except for the withdrawn
+    briefings the owner has left off it (``left_off``, else config/corrections.toml: ``left_off_the_log``)."""
+    leave = tuple(left_off_the_log() if left_off is None else left_off)
     withdrawn = [{"date": b.withdrawn_at, "briefing_id": b.id, "question": b.question, "note": b.withdrawn_reason}
-                 for b in briefings.withdrawn()]
+                 for b in briefings.withdrawn() if not any(entry.matches(b) for entry in leave)]
     entries = replies_.corrections(limit=1_000_000, withdrawn=withdrawn)
+    # the owner's note with the site's curly apostrophes and quotation marks, as it is shown (it is stored as typed);
+    # the question is a reader's words and is quoted as asked
     return [{"date": e["date"], "kind": e["kind"], "briefing_id": e.get("briefing_id"),
-             "question": e.get("question"), "note": e["note"]} for e in entries]
+             "question": e.get("question"), "note": curly(e["note"]) if e["note"] else e["note"]} for e in entries]

@@ -1049,14 +1049,11 @@ legend:not(.wts-label),
   align-items: start;
 }
 
-/* A field people never see; spam bots fill it in. Kept out of view and out of the tab order. */
+/* A field people never see; spam bots fill it in. Not drawn at all, so its words ("Leave this empty") are not in the
+ * page's text either, for reader views, copying or a page read as text (the UX audit of December 2026); the field is
+ * still in the form, sent empty, for a bot that fills in every field it finds. */
 .report-form .trap {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  display: none;
 }
 
 .form-actions {

@@ -200,3 +200,35 @@ def test_one_organisation_however_its_name_is_written():
     rows = [{"organisation": n, "session_id": i, "date": f"2025-0{i + 1}-01"} for i, n in enumerate(same)]
     [only] = group_organisations(rows, 10)
     assert only["organisation"] in same and only["sessions"] == 4 and len(only["also_written"]) == 3
+
+
+def test_sessions_on_one_day_are_told_apart_by_their_start_time(tmp_path, monkeypatch):
+    """The UX audit of December 2026: a committee that heard two panels for an inquiry on one day showed two lines
+    the same ("18 November 2026: read the transcript"), in no set order. Each session keeps the time it began, and
+    the day's sessions come in that order. A witness who is a body, with no name, keeps its role and organisation."""
+    morning = {"id": 80, "meetingDate": "2024-05-07T00:00:00", "activityStartDate": "2024-05-07T09:30:00",
+               "committees": [COMMITTEE], "committeeBusinesses": [INQ],
+               "witnesses": [{"name": None, "organisations": [{"name": "Rail Regulator", "role": "Chair"}]}]}
+    later = {**morning, "id": 79, "activityStartDate": "2024-05-07T10:15:00",
+             "witnesses": [{"name": "Cy Third", "organisations": [{"name": "Rail Regulator", "role": "Director"}]}]}
+    no_time = {**morning, "id": 81, "meetingDate": "2024-05-08T00:00:00", "activityStartDate": "2024-05-08T00:00:00"}
+    monkeypatch.setitem(DATA, "/api/OralEvidence", [*DATA["/api/OralEvidence"], later, morning, no_time])
+    path = tmp_path / "committees.sqlite"
+    build(path, fake_api(), no_wait)
+    sessions = Committees(path).inquiry(900)["sessions"]
+    assert [(s["id"], s["date"], s["start"]) for s in sessions] == [
+        (77, "2024-03-05", None), (78, "2024-04-05", None),
+        (80, "2024-05-07", "09:30"), (79, "2024-05-07", "10:15"), (81, "2024-05-08", None)]
+    assert sessions[2]["witnesses"] == [{"session_id": 80, "name": None, "organisation": "Rail Regulator",
+                                         "role": "Chair", "mnis": None}]
+
+
+def test_a_copy_built_before_sessions_had_a_start_time_is_still_read(tmp_path):
+    import sqlite3
+    path = tmp_path / "committees.sqlite"
+    build(path, fake_api(), no_wait)
+    con = sqlite3.connect(path)
+    con.execute("ALTER TABLE sessions DROP COLUMN start")
+    con.commit()
+    con.close()
+    assert [(s["id"], s["start"]) for s in Committees(path).inquiry(900)["sessions"]] == [(77, None), (78, None)]

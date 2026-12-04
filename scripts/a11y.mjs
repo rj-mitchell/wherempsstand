@@ -61,7 +61,8 @@ async function check(page, label) {
   }
 }
 for (const scheme of ["light", "dark"]) {
-  for (const width of [1280, 390]) {
+  // 320px: a desktop screen at 400% zoom, where the accessibility statement says nothing scrolls sideways (WCAG 1.4.10)
+  for (const width of [1280, 390, 320]) {
     const ctx = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme, bypassCSP: true });
     const page = await ctx.newPage();
     for (const path of pages) {

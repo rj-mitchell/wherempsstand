@@ -138,6 +138,12 @@ To withdraw a briefing for good (after a complaint, say), use the admin page or
 Its page, data and card then return 410 Gone, the reason is shown publicly on the corrections page, and the same
 question asked again is written afresh.
 
+A withdrawal that was not a correction, such as a briefing written as a test before launch, can be left off the
+corrections log (the page, `/api/corrections` and the corrections feed) on the owner's say-so: add it to
+`config/corrections.toml`, by its id (or by the day it was withdrawn and its note, word for word), with the reason,
+and deploy. Nothing on the server needs changing. It stays withdrawn and kept: its address still says so. The test
+briefing withdrawn on 18 November 2026 (`hi4zxfp9hp`) is left off so (DECISIONS.md, 59).
+
 <a id="hiding-a-briefing"></a>
 ### Hiding a briefing
 

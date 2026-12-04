@@ -26,6 +26,8 @@ def write_dataset(folder):
          'https://example.org/rail.htm', 'Transport', 'A Person', '1 Secret Street', 'a@example.org', '', '',
          'Policy Shop acts as the group''s secretariat.https://policyshop.example/', '', 'register', ?, DATE '2026-01-20',
          true, '2025-26', NULL::DATE),
+        ('women-in-the-uk', '', '', '', 'uk', '', '', '', '', '', '', '', '', '', '', 'register', '', NULL::DATE,
+         NULL::BOOLEAN, NULL, NULL::DATE),
         ('ferries', 'Ferries Cross-Party Group', 'Ferries.', '', 'senedd-cy', '', '', '', '', '', '', '', '', '', '',
          'register', '', NULL::DATE, NULL::BOOLEAN, NULL, NULL::DATE))
         AS t(slug, title, purpose, category, parliament, registrable_benefits, source_url, categories,
@@ -61,7 +63,10 @@ def test_build_links_members_and_leaves_out_ai_search(indexed_settings, tmp_path
     attach_reference(con, indexed_settings.reference_dir)
     path = tmp_path / "appgs.sqlite"
     stats = build(path, {"register": tmp_path / "register.parquet", "members": tmp_path / "members.parquet"}, con)
-    assert stats["groups"] == 1, "the Welsh-language copy of the Senedd list is not counted twice"
+    assert stats["groups"] == 2, "the Welsh-language copy of the Senedd list is not counted twice"
+    # a group whose row on the register has no name is named from its address there, not listed blank (the UX
+    # audit of December 2026: the British Muslims group)
+    assert Groups(path).group("women-in-the-uk")["title"] == "Women in the UK All-Party Parliamentary Group"
     assert stats["left_out_ai_search"] == 1 and stats["members"] == 3 and stats["linked"] == 2
     g = Groups(path).group("rail")
     assert "Secret Street" not in json.dumps(g) and "a@example.org" not in json.dumps(g), "no contact details"

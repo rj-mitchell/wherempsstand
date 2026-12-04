@@ -260,3 +260,14 @@ def test_the_privacy_notice_names_the_cookie_and_the_logs_as_the_code_keeps_them
     assert 'max-size: "10m"' in compose and 'max-file: "3"' in compose
     assert "SystemMaxUse=500M" in (deploy / "housekeeping.sh").read_text()
     assert not re.search(r"^\s*log\b", (deploy / "Caddyfile").read_text(), flags=re.M)  # no access log
+
+
+def test_the_privacy_notices_headings_are_the_familys():
+    """The family's glossary ("The privacy page"): after "Outside the UK" come "Legal basis", "Your rights" and
+    "Complaints", in that order, under those names (the UX audit of December 2026 found "Legal basis and how long it
+    is kept")."""
+    for name in ("privacy.html", "privacy-measurement.html"):
+        headings = re.findall(r"<h2[^>]*>([^<]+)</h2>", (REPO_ROOT / "web" / name).read_text())
+        assert headings.index("Outside the UK") < headings.index("Legal basis") < headings.index("Your rights") \
+            == headings.index("Complaints") - 1, name
+        assert headings[0] == "Data controller", name

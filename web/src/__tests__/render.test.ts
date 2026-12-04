@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseChunk } from "../api";
-import { demoteHeadings, highlightParts, renderAnswer, segmentsToMarkdown, shorten, typographic } from "../render";
+import { demoteHeadings, highlightParts, renderAnswer, segmentsToMarkdown, sessionWhen, shorten, typographic, witnessParts } from "../render";
 import type { Segment } from "../types";
 
 const seg = (text: string, status: Segment["status"], sources: number[] = []): Segment => ({
@@ -212,5 +212,35 @@ describe("shorten", () => {
     const cut = shorten(long, 60);
     expect(cut.length).toBeLessThanOrEqual(60);
     expect(cut).toBe("All-Party Parliamentary Group on Something Very Long Indeed…");
+  });
+});
+
+describe("evidence sessions and witnesses", () => {
+  it("leads with the role and organisation when a witness has no name", () => {
+    expect(witnessParts({ name: "Ann Expert", role: "Chair", organisation: "Rail Regulator" })).toEqual({
+      lead: "Ann Expert",
+      rest: "Chair, Rail Regulator",
+    });
+    expect(witnessParts({ name: null, role: "Chair", organisation: "Independent Football Regulator" })).toEqual({
+      lead: "Chair, Independent Football Regulator",
+      rest: "",
+    });
+    expect(witnessParts({ name: "Bo Other", role: null, organisation: null })).toEqual({ lead: "Bo Other", rest: "" });
+  });
+
+  it("gives the time a session began only where another is on the same day", () => {
+    const all = [
+      { date: "2026-11-18", start: "09:30" },
+      { date: "2026-11-18", start: "10:15" },
+      { date: "2026-11-25", start: "14:00" },
+      { date: null, start: null },
+    ];
+    expect(all.map((s) => sessionWhen(s, all))).toEqual([
+      "18 November 2026 at 09:30",
+      "18 November 2026 at 10:15",
+      "25 November 2026",
+      "Session",
+    ]);
+    expect(sessionWhen({ date: "2026-11-18" }, all)).toBe("18 November 2026"); // a copy with no times yet
   });
 });

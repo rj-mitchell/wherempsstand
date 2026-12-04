@@ -1,0 +1,16 @@
+# Withdrawn briefings left off the public corrections log: the corrections page (/corrections), /api/corrections and
+# the corrections feed (/feeds/corrections.xml). Read by hansard.replies (``left_off_the_log``).
+#
+# The log tells readers what the site got wrong and put right. A withdrawal that was not that, such as a briefing
+# written as a test before launch, goes here, on the owner's say-so and with the reason. A briefing listed here
+# stays withdrawn, and is kept in the database: its own address, /b/<id>, still says it was withdrawn.
+#
+# Each [[left_off]] names one withdrawn briefing: by its id (briefing_id, the <id> in /b/<id>), or by the day it was
+# withdrawn (withdrawn_on) together with the note it was withdrawn with, word for word (withdrawn_note). Every key
+# given must match. `why` says why it is left off. docs/OPERATIONS.md, "Saved briefings", says how to add one.
+
+[[left_off]]
+# The one entry on the log at launch: "Written as a test during a pre-launch check; not a reader's question."
+briefing_id = "hi4zxfp9hp"
+withdrawn_on = 2026-11-18
+why = "Written as a test during a pre-launch check, not a reader's question. The owner asked for the pre-launch test entries to be removed from the log (4 December 2026)."

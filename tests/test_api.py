@@ -493,7 +493,7 @@ def test_reports_are_private_until_closed_with_a_public_note(indexed_settings, t
     rid = reports[0]["id"]
     closed = client.post(f"/api/admin/reports/{rid}/close", headers=admin,
                          json={"status": "resolved", "resolution": "Checked; quote was wrong.",
-                               "public_note": "A quotation in a briefing on jury trials was corrected."})
+                               "public_note": "A quotation in a briefing on jury trials wasn't right; corrected."})
     assert closed.status_code == 200
     after = client.get("/api/admin/reports", headers=admin).json()["reports"][0]
     assert after["status"] == "resolved" and after["contact"] is None  # contact details deleted on closing
@@ -504,6 +504,9 @@ def test_reports_are_private_until_closed_with_a_public_note(indexed_settings, t
     assert "Checked" not in json.dumps(log)  # the private resolution never appears publicly
     withdrawn = next(c for c in log if c["kind"] == "withdrawn")
     assert withdrawn["note"] == "Misquoted a minister." and withdrawn["briefing_id"] == bid
+    # typed with a straight apostrophe, shown with the site's curly one (the UX audit of December 2026)
+    assert next(c for c in log if c["kind"] == "correction")["note"] == \
+        "A quotation in a briefing on jury trials wasn’t right; corrected."
 
 
 def test_open_takedown_requests_are_listed_first(settings):

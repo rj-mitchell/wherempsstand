@@ -234,6 +234,28 @@ export function fmtDate(iso: string | null | undefined): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** A witness as the committees list them: the name, then the role and organisation, whichever are given. A witness
+ * who is a body may have no name; then the role and organisation lead, with no comma before them ("Chair,
+ * Independent Football Regulator", not ", Chair, Independent Football Regulator"). */
+export function witnessParts(w: { name?: string | null; role?: string | null; organisation?: string | null }): {
+  lead: string;
+  rest: string;
+} {
+  const more = [w.role, w.organisation].filter(Boolean).join(", ");
+  return w.name ? { lead: w.name, rest: more } : { lead: more, rest: "" };
+}
+
+/** An evidence session's date, with the time it began where the list has another session on the same day (a
+ * committee may hear two or three panels for one inquiry in a morning): "18 November 2026 at 09:30". */
+export function sessionWhen(
+  s: { date: string | null; start?: string | null },
+  all: { date: string | null }[],
+): string {
+  if (!s.date) return "Session";
+  const day = fmtDate(s.date);
+  return s.start && all.filter((o) => o.date === s.date).length > 1 ? `${day} at ${s.start}` : day;
+}
+
 /** Words that read wrongly split across two lines, such as a date ("4 / November 2026"), joined by no-break spaces.
  * For text set straight into the page only: questions and copied text keep ordinary spaces. */
 export function keepTogether(s: string): string {

@@ -181,11 +181,9 @@ function Witnesses() {
                     <a href={s.url} target="_blank" rel="noreferrer">
                       {s.date ? fmtDate(s.date) : "Session"}
                     </a>
-                    : {s.name}
-                    {s.role || s.organisation ? `, ${[s.role, s.organisation].filter(Boolean).join(", ")}` : ""}
+                    : {[s.name, s.role, s.organisation].filter(Boolean).join(", ")}
                     <span className="muted small">
-                      {" "}
-                      , {s.committees}
+                      {s.committees ? `, ${s.committees}` : ""}
                       {s.inquiry_id && s.inquiry ? (
                         <>
                           {", "}
