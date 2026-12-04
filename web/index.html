@@ -6,6 +6,8 @@
     <meta name="description" content="Where MPs Stand: sourced briefings on what MPs, peers and the devolved parliaments have said, with each point linked to Hansard." />
     <title>Where MPs Stand: what MPs and peers have said and done in Parliament</title>
     <link rel="canonical" href="https://wherempsstand.com/" />
+    <!-- With scripts off the home page shows its fallback below, so not the drawn copy of the app in the root -->
+    <noscript><style>#root > .home-static { display: none; }</style></noscript>
   </head>
   <body class="wts-base wts-headings wts-cloth--mps">
     <!-- For readers with scripts off. The server removes it from pages that put their own text in the root. -->
@@ -30,6 +32,43 @@
         <!--#include footer-->
       </div>
     </noscript>
+    <!-- The home page as the app first draws it, for the app's root before its scripts arrive, so a reader sees the
+         page at once rather than a blank one for the second or two the scripts take on a slow phone. The build moves
+         it into the root of home.html, the page the server sends for "/" (vite.config.ts, homePage), and leaves it out
+         of index.html, which the other pages are built on. It is the app's own markup (App.tsx, the home page with no
+         briefing yet: its header, "Ask about the record of Parliament", the question box and the proof); the app
+         replaces it when it starts, keeping anything typed into the box (main.tsx). web/src/__tests__/home.test.tsx
+         checks that the two still match. -->
+    <template id="home-static">
+      <div class="app home-static">
+        <!--#include header-->
+        <main class="wts-wrap thread" id="main" tabindex="-1">
+          <section class="empty">
+            <h2>Ask about the record of Parliament</h2>
+            <p class="intro-text wts-lede">
+              Ask in your own words. Get a short briefing on who said what, from which side and in what role, with every
+              point cited to Hansard, or the most relevant records on their own, without AI.
+            </p>
+            <form class="wts-ask composer composer-inline" role="search" aria-label="Ask a question" action="/" method="get">
+              <label for="q" class="wts-visually-hidden">Your question</label>
+              <textarea id="q" name="q" class="wts-field wts-ask__box" placeholder="Ask a question about what Parliament has said or done" rows="2"></textarea>
+              <button type="submit" class="wts-button wts-ask__go">Ask</button>
+              <div class="wts-ask__under">
+                <fieldset class="wts-ask__kind">
+                  <legend class="wts-visually-hidden">What to show</legend>
+                  <label class="wts-choice"><input type="radio" name="kind" checked />Executive summary <span class="wts-ask__note">(AI)</span></label>
+                  <label class="wts-choice"><input type="radio" name="kind" />Detailed briefing <span class="wts-ask__note">(AI, longer)</span></label>
+                  <label class="wts-choice"><input type="radio" name="kind" />Sources only <span class="wts-ask__note">(no AI)</span></label>
+                </fieldset>
+                <button type="button" id="settings" class="link ask-settings" aria-expanded="false" aria-controls="search-settings">Settings</button>
+                <p id="q-hint" class="wts-ask__hint" role="status"></p>
+              </div>
+            </form>
+            <div class="proof-holder"><!--#include proof--></div>
+          </section>
+        </main>
+      </div>
+    </template>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

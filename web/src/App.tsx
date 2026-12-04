@@ -125,7 +125,9 @@ function loadSettings(defaults?: Meta["defaults"]): Settings {
   };
 }
 
-export default function App() {
+/** ``typed``: a question typed into the home page's box before the app started, and ``typing``: whether the cursor
+ * was still in the box (main.tsx). */
+export default function App({ typed = "", typing = false }: { typed?: string; typing?: boolean } = {}) {
   const [auth, setAuth] = useState<"unknown" | "in" | "out">("unknown");
   const [user, setUser] = useState<string | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -143,6 +145,7 @@ export default function App() {
   }, [turns]);
   // a question handed over from another page, such as an MP's page ("What has … said about …?")
   const [question, setQuestion] = useState(() => {
+    if (typed) return typed.slice(0, 500);
     try {
       return new URLSearchParams(window.location.search).get("q")?.slice(0, 500) ?? "";
     } catch {
@@ -171,6 +174,10 @@ export default function App() {
     }
   })();
   const questionRef = useRef<HTMLTextAreaElement>(null);
+  // the cursor stays in the box if the reader was typing in the home page's first drawing when the app started
+  useEffect(() => {
+    if (typing) questionRef.current?.focus();
+  }, [typing]);
   const compareStarted = useRef(false);
   const [drawer, setDrawer] = useState<{ turn: string; h: Highlight } | null>(null);
   const [showControls, setShowControls] = useState(false);
@@ -511,7 +518,9 @@ export default function App() {
     void run(q);
   }, [auth, meta, compare, question]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (auth === "unknown") return <div className="loading">Opening Where MPs Stand.</div>;
+  // The page is drawn at once, before the server has said whether this reader may use the site: the public site
+  // never asks anyone to sign in, so waiting for the answer only kept every reader on a loading line. A server that
+  // does ask (a private copy) answers 401, and the sign-in form takes the page's place then.
   if (auth === "out") return <Login onDone={() => void refresh()} />;
 
   // Once a briefing is being written it comes first; how it was found (the search, its filters, the spread of

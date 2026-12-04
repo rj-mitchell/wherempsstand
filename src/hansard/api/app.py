@@ -2502,8 +2502,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             if path.startswith("api/"):
                 return JSONResponse({"detail": "Not found"}, status_code=404)
             name = path.strip("/").removesuffix(".html")
-            # a page's frame, empty without its address; and the measurement privacy notice, never at its own
-            if name in TEMPLATES or name == measure.NOTICE.removesuffix(".html"):
+            # a page's frame, empty without its address; the home page, only at "/"; and the measurement privacy
+            # notice, never at its own
+            if name in TEMPLATES or name in ("home", measure.NOTICE.removesuffix(".html")):
                 missing = dist / "404.html"
                 return FileResponse(missing if missing.is_file() else dist / "index.html", status_code=404)
             if measuring and name == "privacy":  # while measuring, the privacy notice is the measurement version
@@ -2515,7 +2516,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             if path and "/" not in path.strip("/") and page.is_file() and page.name != "404.html":
                 return FileResponse(page)
             if path.strip("/") in ("", "index.html"):
-                return FileResponse(dist / "index.html")
+                # the home page with the app's first drawing already in it (web/vite.config.ts, homePage)
+                home = dist / "home.html"
+                return FileResponse(home if home.is_file() else dist / "index.html")
             # anything else is not a page: say so, so search engines do not index it as one
             missing = dist / "404.html"
             return FileResponse(missing if missing.is_file() else dist / "index.html", status_code=404)
