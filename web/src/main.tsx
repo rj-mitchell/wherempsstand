@@ -9,9 +9,15 @@ window.addEventListener("beforeprint", () => {
   for (const d of document.querySelectorAll("details.sources")) (d as HTMLDetailsElement).open = true;
 });
 
+// The home page arrives with the app's first drawing already in the root (vite.config.ts, homePage), so a reader may
+// have started typing a question before the app starts: the app takes over what they typed, and the cursor.
+const early = document.querySelector<HTMLTextAreaElement>("#root textarea#q");
+const typed = early?.value ?? "";
+const typing = early !== null && document.activeElement === early;
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <App typed={typed} typing={typing} />
   </StrictMode>,
 );
 setUpNavMore();

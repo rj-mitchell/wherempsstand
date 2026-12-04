@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -42,8 +42,46 @@ function partials(): Plugin {
   };
 }
 
+/** The home page, drawn before its scripts arrive. web/index.html carries the app's first drawing of the home page in
+ * <template id="home-static">; after the build this writes dist/home.html, the page the server sends for "/", with
+ * that drawing in the app's root, and takes the template out of dist/index.html, which the other pages are built on
+ * (they bring their own text: hansard/api/plaintext.py). The header partial is the static pages' header, so the two
+ * things the app does differently on the home page are made the same here: the site's name is the page's main
+ * heading, and "Ask" is marked as the current page. */
+export function homePage(html: string): { home: string; index: string } {
+  const template = /(?:\s*<!--(?:(?!-->)[\s\S])*-->)?\s*<template id="home-static">([\s\S]*?)<\/template>/;
+  const m = html.match(template);
+  if (!m) throw new Error("index.html has no <template id=\"home-static\">");
+  const index = html.replace(template, "\n    ");
+  let drawn = m[1].trim();
+  const swaps: [string, string][] = [
+    ['<a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>',
+      '<h1 class="wordmark wts-masthead__name"><a href="/">Where MPs Stand</a></h1>'],
+    ['<a href="/">Ask</a>', '<a href="/" aria-current="page">Ask</a>'],
+  ];
+  for (const [from, to] of swaps) {
+    if (!drawn.includes(from)) throw new Error(`the home page's header no longer has ${from}`);
+    drawn = drawn.replace(from, to);
+  }
+  if (!index.includes('<div id="root"></div>')) throw new Error('index.html has no empty <div id="root">');
+  return { home: index.replace('<div id="root"></div>', `<div id="root">${drawn}</div>`), index };
+}
+
+function homePageFile(): Plugin {
+  return {
+    name: "home-page",
+    apply: "build",
+    writeBundle(options) {
+      const dir = options.dir ?? here("./dist");
+      const { home, index } = homePage(readFileSync(`${dir}/index.html`, "utf8"));
+      writeFileSync(`${dir}/home.html`, home);
+      writeFileSync(`${dir}/index.html`, index);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [partials(), react()],
+  plugins: [partials(), react(), homePageFile()],
   server: {
     proxy: { "/api": "http://127.0.0.1:8000" },
   },

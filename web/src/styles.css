@@ -307,11 +307,6 @@ legend:not(.wts-label),
   }
 }
 
-.loading {
-  padding-block: var(--space-l);
-  color: var(--ink-soft);
-}
-
 /* The header: the family's (the kit's wts-masthead, wts-nav and wts-phase; decisions 52 and 54). The kit sets the
    band (Commons green from wts-cloth--mps), the mark, the name, the endorsement and its spine's edge, the menu and
    its hover, its phone layout and the phase banner. What follows is only this site's own: its name as a link or

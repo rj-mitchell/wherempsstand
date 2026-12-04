@@ -349,6 +349,10 @@ def test_static_pages_are_served_at_clean_addresses(indexed_settings, tmp_path):
         assert client.get(path).status_code == 404, path
     assert client.get("/this-week").status_code == 200 and client.get("/bills/no-such-bill").status_code == 404
     assert client.get("/methodology").status_code == 200
+    # the home page is home.html once the build has made it (the app's first drawing in its root), and only at "/"
+    (dist / "home.html").write_text("home")
+    assert client.get("/").text == "home"
+    assert client.get("/home").status_code == 404 and client.get("/home.html").status_code == 404
 
 
 def test_a_head_request_is_still_one_when_its_answer_is_sent(indexed_settings, tmp_path):
