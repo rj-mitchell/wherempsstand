@@ -315,6 +315,31 @@ def server_timing(timings: dict[str, float]) -> str:
 
 
 STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+
+# How long browsers and Cloudflare may keep the family kit's files (web/public/family). Its style sheets keep fixed
+# names, so every page asks for them with the kit's hash in the address (/family/family.css?v=<hash>, from the kit's
+# VERSION file; web/vite.config.ts): asked for with the current hash, a style sheet is kept for a year, because a
+# changed kit gives it a new address; without a hash, or with an old one, it is checked on every visit. The fonts keep
+# their names when the kit changes, so they are kept for a week (docs/DECISIONS.md, 62).
+FOREVER = "public, max-age=31536000, immutable"
+A_WEEK = "public, max-age=604800"
+KIT_HASH = re.compile(r"^sha256 ([0-9a-f]{12})", re.M)
+
+
+def kit_hash(family: Path) -> str | None:
+    """The short hash in the kit's VERSION file, which the pages put in the style sheets' addresses."""
+    version = family / "VERSION"
+    found = KIT_HASH.search(version.read_text(encoding="utf-8")) if version.is_file() else None
+    return found[1] if found else None
+
+
+def kit_cache_control(path: str, v: str | None, current: str | None) -> str | None:
+    """How long one of the kit's files (``path``, under /family/) may be kept, asked for with ``?v=v``."""
+    if path.endswith(".css"):
+        return FOREVER if current and v == current else "no-cache"
+    if path.startswith("fonts/") and path.endswith(".woff2"):
+        return A_WEEK
+    return None
 SITEMAP_LIMIT = 50_000  # the most addresses one sitemap may hold (sitemaps.org)
 COMMITTEE_HOUSES = {"Commons": "House of Commons", "Lords": "House of Lords", "Joint": "Joint committees"}
 EMPTY_PAGE = "<!doctype html><html><head></head><body></body></html>"
@@ -2497,8 +2522,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         # WebSite and the charity as its publisher), is the family kit's publisher.html, in every page's head
         # (web/partials/head.html; kit 2.5.0). The server adds nothing to the home page.
 
+        kit = kit_hash(dist / "family")
+
         @app.get("/{path:path}", include_in_schema=False)
-        def spa(path: str):
+        def spa(path: str, v: str | None = None):
             if path.startswith("api/"):
                 return JSONResponse({"detail": "Not found"}, status_code=404)
             name = path.strip("/").removesuffix(".html")
@@ -2511,7 +2538,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
                 return FileResponse(dist / measure.NOTICE)
             f = (dist / path).resolve()
             if path and f.is_file() and f.is_relative_to(dist.resolve()):  # never serve outside the build
-                return FileResponse(f)
+                keep = kit_cache_control(path.removeprefix("family/"), v, kit) if path.startswith("family/") else None
+                return FileResponse(f, headers={"Cache-Control": keep} if keep else None)
             page = dist / f"{path.strip('/')}.html"  # static pages: /methodology -> methodology.html
             if path and "/" not in path.strip("/") and page.is_file() and page.name != "404.html":
                 return FileResponse(page)

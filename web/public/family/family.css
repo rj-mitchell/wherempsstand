@@ -4,8 +4,10 @@
    Every class and custom property is prefixed wts- so nothing clashes with a site's own styles. */
 
 :root {
-  --wts-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --wts-sans: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  /* each font, then its stand-ins sized to match it (fonts.css, kit 2.7.0), then the faces they stand in for */
+  --wts-serif: "Source Serif 4", "WTS Serif Fallback", "WTS Serif Fallback Noto", "WTS Serif Fallback Times", Georgia,
+    "Times New Roman", serif;
+  --wts-sans: "Source Sans 3", "WTS Sans Fallback", "Segoe UI", Helvetica, Arial, sans-serif;
 
   --wts-ink: #1C2427;
   --wts-ink-muted: #4F5A5E;

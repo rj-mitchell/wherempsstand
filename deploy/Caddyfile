@@ -16,12 +16,8 @@
 	# built files have a fingerprint in their name, so a browser can keep them for a year without asking again
 	@fingerprinted path /assets/*
 	header @fingerprinted Cache-Control "public, max-age=31536000, immutable"
-	# the family kit's files have no fingerprint, so none is kept for ever: the fonts never change between versions
-	# of the kit, and are kept for 30 days; its style sheets change when the kit is synced, and are kept for an hour
-	@familyfonts path /family/fonts/*
-	header @familyfonts Cache-Control "public, max-age=2592000"
-	@familycss path /family/*.css
-	header @familycss Cache-Control "public, max-age=3600"
+	# how long the family kit's files are kept is the app's to say: it knows the kit's hash, which the pages put in
+	# the style sheets' addresses (src/hansard/api/app.py, kit_cache_control)
 	# flush_interval -1 streams answers to the browser as they are written (server-sent events)
 	reverse_proxy app:8000 {
 		flush_interval -1
