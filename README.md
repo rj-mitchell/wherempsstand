@@ -53,8 +53,9 @@ then checks. [docs/METHOD.md](docs/METHOD.md) has the details and a diagram.
   settings, spending caps, the answer cache, saved briefings, the checks on briefings, the model client, the
   embedder, reports and the right of reply, backups and the evaluation harness, at the version fixed in
   `pyproject.toml`.
-- `config/` holds the settings (`settings.toml`) and the topic briefings (`topics.toml`); `data_static/` holds
-  lookups and saved copies of reference data; `eval/` holds the test set.
+- `config/` holds the settings (`settings.toml`), the topic briefings (`topics.toml`) and the withdrawn briefings
+  left off the corrections log (`corrections.toml`); `data_static/` holds lookups and saved copies of reference
+  data; `eval/` holds the test set.
 - `deploy/` holds the server's Docker Compose setup, Caddy configuration, scripts and systemd timers.
 
 The Python package is called `hansard`, and the server checkout `/opt/hansardgpt`, for historical reasons
