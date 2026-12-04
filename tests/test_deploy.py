@@ -821,9 +821,8 @@ def test_the_front_door_compresses_answers_that_tell_cloudflare_not_to_change_th
     for block in with_no_transform:
         assert re.search(r"^\t\t(defer|-\w)", block, flags=re.M), block
     assert caddyfile.count("encode zstd gzip") == 3
-    # the family kit's files carry no fingerprint: kept a while, never for ever
-    assert 'header @familyfonts Cache-Control "public, max-age=2592000"' in caddyfile
-    assert "immutable" not in caddyfile.split("@familyfonts", 1)[1].split("reverse_proxy", 1)[0]
+    # how long the family kit's files are kept is the app's to say (decision 62; tests/test_kit_cache.py)
+    assert "/family/" not in caddyfile
 
 
 # The front door's policies while a site measures for Google Ad Grants (the charity's family/MEASUREMENT.md and its
