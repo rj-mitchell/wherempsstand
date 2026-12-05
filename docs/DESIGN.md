@@ -1,17 +1,20 @@
 # Design
 
-The visual design of Where MPs Stand, which follows version 2.7.0 of the Where They Stand family kit (decisions 54, 55, 56 and 63).
+The visual design of Where MPs Stand, which follows version 2.8.0 of the Where They Stand family kit (decisions 54, 55, 56, 63 and 65).
 The site's own styles are in `web/src/styles.css`; the kit's shared tokens, fonts, page, controls, header, footer and
 briefing parts are in `web/public/family/`.
 
 ## Layout
 
-- White pages with light grey panels. The briefing, source cards, the settings panel, forms and the footer shelf sit
-  on panels (`--panel`); the page itself is `--paper`.
-- The family's header (the kit's `wts-masthead`, `wts-nav` and `wts-phase`, since kit 2.4.1; decision 52): a solid band
+- White pages and no grey boxes (kit 2.8.0; decision 65): blocks are set apart by space, a rule above them, a thin
+  edge for a passage of the record, or the kit's panel, a book's spine down its left edge (`wts-panel`, on the home
+  page's proof). Only a warning, an error or a success keeps a tint. Type is large: the kit's headings, its lede, and
+  on the home page one display heading (`wts-display`).
+- The family's header (the kit's `wts-masthead`, `wts-nav` and phase tag, since kit 2.8.0; decision 52): a solid band
   of Commons green across the top of every page, holding the site's mark, its name, the family endorsement and the
   menu in white (the mark and the name both link to the home page, and only the name is met by Tab and screen
-  readers; decision 56), and under it the phase banner, a grey strip that says the service is in beta. The menu is Ask, This
+  readers; decision 56), with the kit's phase tag beside the name ("Beta", linking to the report form; its words for
+  a screen reader are the glossary's "Beta. This site is still being improved. Report a problem"). The menu is Ask, This
   week and three drop-downs (People, Parliaments, Explore), at 17px on a computer and 16px on a phone, where it is
   one line under the name from 360px wide and wraps to a second line on narrower screens. The kit sets the sizes,
   the gaps, the current page's mark and the phone layout. The site's stylesheet adds only the drop-downs: each is a
@@ -22,8 +25,12 @@ briefing parts are in `web/public/family/`.
   grids and lists of sources use the full column.
 - Nearly square corners: panels have none (`--radius` is 0), and buttons, fields, tags and citation numbers have a
   small radius (`--radius-small`, 3px).
-- On the home page the family's line on how briefings are written and its fold-out sit just under the question box,
-  then the block that shows the checking (below), then the example questions beside other ways in. Under a briefing
+- On the home page the question box has the latest week's most discussed debates beside it from 56rem (the kit's
+  `wts-ask-live` and `wts-live`, put in by the server as it sends the page: `src/hansard/api/live.py`), and above it
+  on a phone. Then the proof of the checking on the kit's panel: the family's line on how briefings are written, the
+  pair (a sentence of a real briefing beside the passage it quotes), the kit's line "Every quotation is checked word
+  for word against the record before you see it." with "How it's checked", and the fold-out; then the example
+  questions beside other ways in. Under a briefing
   the question box is pinned to the foot of the screen.
 - One marker for every fold-out (`<details>`): a triangle in the accent colour that turns down when it is open (the
   turn is animated only for people who have not asked for reduced motion). The header's menus and the Export menu
@@ -71,7 +78,8 @@ Where MPs Stand carries the same family elements as every Where They Stand site,
 copied into `web/public/family/` by the kit's `sync.mjs`:
 
 - the header (new in kit 2.4.0): the band in the site's cloth (`--wts-band`), the mark, the name, the menu and the phase
-  banner, on the kit's classes in `web/partials/header.html` and `web/src/App.tsx` (Layout, above);
+  tag (`phase.html`, kit 2.8.0, which replaced the grey phase strip; `FamilyPhase` in the app), on the kit's classes
+  in `web/partials/header.html` and `web/src/App.tsx` (Layout, above);
 - the endorsement under the site's name in the header band: the site's spine and "A Where They Stand project",
   linking to wheretheystand.uk;
 - the family shelf at the foot of every page: the charity, its status, wheretheystand.uk, the Donate page, and every
@@ -180,5 +188,5 @@ scripts (`src/hansard/api/plaintext.py`); the briefing's line is drawn by the ap
 
 The target is WCAG 2.2 AA. CI runs axe (`scripts/a11y.mjs`) on the main pages, light and dark, at desktop and phone
 widths, against the built site on sample data, and on three real saved briefings with every kind of mark (from
-`web/src/__tests__/fixtures/briefings/`, with the bottom sheet open on a phone) and on the wait part-way through. The site's accessibility statement is at
-[/accessibility](https://wherempsstand.com/accessibility).
+`web/src/__tests__/fixtures/briefings/`, with the bottom sheet open on a phone) and on the wait part-way through. The site's accessibility statement is a section of
+the small print, [/small-print#accessibility](https://wherempsstand.com/small-print#accessibility).
