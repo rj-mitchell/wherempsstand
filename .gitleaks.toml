@@ -21,6 +21,7 @@ regexes = [
   '''from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----''',
   # a test's name for a day's file of debates
   '''source_key = .debates\d{4}-\d{2}-\d{2}''',
-  # deploy/.env.example's empty setting
-  '''^HANSARD_B2_KEY_ID=$''',
+  # deploy/.env.example's empty settings: the scanner reads "KEY_ID=" and the next line's name as a key and its
+  # value. (A key's ID is not the secret; the application key on the next line is, and is not allowed here.)
+  '''HANSARD_B2_KEY_ID=''',
 ]
