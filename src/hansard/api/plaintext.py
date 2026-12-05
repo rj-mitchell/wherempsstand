@@ -250,9 +250,18 @@ def debate_text(d: dict[str, Any]) -> str:
     return "".join(parts)
 
 
-def week_text(w: dict[str, Any]) -> str:
-    # as the app heads it (web/src/week.tsx): "In Parliament" above, the week as the heading
-    parts = ['<p class="page-context">In Parliament</p>', f"<h1>Week of {e(fmt_date(w['start']))}</h1>"]
+def week_text(w: dict[str, Any], pause: dict[str, Any] | None = None) -> str:
+    # as the app heads it (web/src/week.tsx): "In Parliament" above, the week as the heading; in a recess, the
+    # heading names the last week Parliament sat, with the recess beside it (the owner, 5 December 2026)
+    from hansard.api.live import pause_line, span
+
+    days = w.get("days") or []
+    if pause and days:
+        parts = ['<p class="page-context">In Parliament</p>',
+                 f"<h1>The last week Parliament sat: {e(span(days[0]['date'], days[-1]['date']))}</h1>",
+                 f'<p class="recess-note">{e(pause_line(pause))}</p>']
+    else:
+        parts = ['<p class="page-context">In Parliament</p>', f"<h1>Week of {e(fmt_date(w['start']))}</h1>"]
     for day in w.get("days") or []:
         parts.append(f"<h2>{e(fmt_date(day['date']))}</h2>")
         for ch in day.get("chambers") or []:

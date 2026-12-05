@@ -234,6 +234,17 @@ export function fmtDate(iso: string | null | undefined): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** Two days as a reader says them: "24 to 27 November 2026", "30 November to 3 December 2026" (as
+ * hansard/api/live.py's span). */
+export function fmtSpan(first: string, last: string): string {
+  if (first === last) return fmtDate(last);
+  const [a, b] = [first, last].map((x) => new Date(x + "T00:00:00Z"));
+  const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
+  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${fmtDate(first)} to ${fmtDate(last)}`;
+  if (a.getUTCMonth() !== b.getUTCMonth()) return `${a.getUTCDate()} ${month(a)} to ${fmtDate(last)}`;
+  return `${a.getUTCDate()} to ${fmtDate(last)}`;
+}
+
 /** A witness as the committees list them: the name, then the role and organisation, whichever are given. A witness
  * who is a body may have no name; then the role and organisation lead, with no comma before them ("Chair,
  * Independent Football Regulator", not ", Chair, Independent Football Regulator"). */

@@ -35,7 +35,7 @@ from wts_core.ports import SYSTEM_CLOCK, SYSTEM_RANDOM, BriefingConfig, Clock, R
 from wts_core.replies import NotDone, Refused, Replies
 from wts_core.usage import RateLimiter, cache_key, network_of
 
-from hansard.api import measure
+from hansard.api import live, measure
 from hansard.api import usage as use
 from hansard.api.auth import (
     COOKIE,
@@ -1116,6 +1116,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             return {**w, "pause": get_weeks().pause(date.today())}
         return w
 
+    def home_live() -> str:
+        """The home page's live element: the latest week's most discussed debates, or "" if it can't be made."""
+        try:
+            w = find_week(None)
+            return live.live_html(w, get_weeks().pause(date.today()) if w else None)
+        except Exception as exc:  # never keep the home page from a reader
+            log.warning("the home page's live element was left out: %s", exc)
+            return ""
+
     def week_page(start: str | None, request: Request) -> Response:
         w = find_week(start)
         index = dist / "week.html"
@@ -1134,7 +1143,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         return Response(with_text(page_with_meta(
             page, title=f"In Parliament, week of {fmt_date(w['start'])} | Where MPs Stand",
             description=f"The debates, votes, bills and statements in Parliament, {span}, from the official record.",
-            url=url, image=None, noindex=False), readable(lambda: week_text(w))), media_type="text/html")
+            url=url, image=None, noindex=False),
+            readable(lambda: week_text(w, get_weeks().pause(date.today()) if start is None else None))),
+            media_type="text/html")
 
     @app.get("/this-week", include_in_schema=False)
     def this_week_page(request: Request):
@@ -2562,9 +2573,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             if path and "/" not in path.strip("/") and page.is_file() and page.name != "404.html":
                 return FileResponse(page)
             if path.strip("/") in ("", "index.html"):
-                # the home page with the app's first drawing already in it (web/vite.config.ts, homePage)
+                # the home page with the app's first drawing already in it (web/vite.config.ts, homePage), and the
+                # latest week's most discussed debates beside the question box, put in as it is sent (api/live.py)
                 home = dist / "home.html"
-                return FileResponse(home if home.is_file() else dist / "index.html")
+                if not home.is_file():
+                    return FileResponse(dist / "index.html")
+                html = home.read_text(encoding="utf-8")
+                if live.PLACE in html:
+                    html = html.replace(live.PLACE, remembered("home:live", home_live))
+                return Response(html, media_type="text/html")
             # anything else is not a page: say so, so search engines do not index it as one
             missing = dist / "404.html"
             return FileResponse(missing if missing.is_file() else dist / "index.html", status_code=404)
