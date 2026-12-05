@@ -316,6 +316,9 @@ def server_timing(timings: dict[str, float]) -> str:
 
 STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
+# Old page addresses and where they are now (kit 2.8.0; the owner, 5 December 2026)
+MOVED_PAGES = {"press": "/use-it", "terms": "/small-print#terms", "accessibility": "/small-print#accessibility"}
+
 # How long browsers and Cloudflare may keep the family kit's files (web/public/family). Its style sheets keep fixed
 # names, so every page asks for them with the kit's hash in the address (/family/family.css?v=<hash>, from the kit's
 # VERSION file; web/vite.config.ts): asked for with the current hash, a style sheet is kept for a year, because a
@@ -2304,6 +2307,21 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     @app.get("/changelog", include_in_schema=False)
     def changelog_gone():  # the changelog page was retired: old links go to the About page
         return RedirectResponse("/about", status_code=301)
+
+    # Pages renamed by the family's kit 2.8.0 (the owner, 5 December 2026; docs/DECISIONS.md, 65): Press is "Use it",
+    # and Terms and Accessibility are sections of "The small print". Every form of the old address (with ".html" or
+    # a trailing slash) is sent on, keeping its query string. /press keeps no fragment of its own, so a link to one
+    # of its sections (/press#logo) lands on the same section of /use-it; the other two go to their section.
+    def moved_to(target: str):
+        def moved(request: Request):
+            query = f"?{request.url.query}" if request.url.query else ""
+            path, _, fragment = target.partition("#")
+            return RedirectResponse(f"{path}{query}{'#' + fragment if fragment else ''}", status_code=301)
+        return moved
+
+    for old, target in MOVED_PAGES.items():
+        for form in (f"/{old}", f"/{old}/", f"/{old}.html"):
+            app.add_api_route(form, moved_to(target), methods=["GET"], include_in_schema=False)
 
     # feedback, visit counts and public status
     @app.post("/api/feedback")

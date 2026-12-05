@@ -15,9 +15,9 @@ import { chromium } from "playwright";
 const require = createRequire(import.meta.url);
 const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = process.argv[2] ?? "http://localhost:8000";
-const pages = ["/", "/about", "/methodology", "/glossary", "/developers", "/press", "/topics", "/bills", "/people",
+const pages = ["/", "/about", "/methodology", "/glossary", "/developers", "/use-it", "/topics", "/bills", "/people",
   "/charts", "/this-week", "/committees", "/witnesses", "/devolved", "/edms", "/timeline", "/compare", "/corrections",
-  "/named", "/accessibility", "/privacy", "/terms", "/status", "/groups", "/donations", "/directorships",
+  "/named", "/privacy", "/small-print", "/status", "/groups", "/donations", "/directorships",
   "/resources", "/lighter-side", "/no-such-page"];
 
 const repo = process.argv[3] ?? process.env.GITHUB_WORKSPACE ?? join(new URL(".", import.meta.url).pathname, "..");

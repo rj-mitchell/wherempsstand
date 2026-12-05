@@ -338,3 +338,16 @@ describe("elsewhere", () => {
     expect(screen.getByRole("link", { name: "email alerts" })).toBeInTheDocument();
   });
 });
+
+describe("the tab's title while a briefing is prepared", () => {
+  it("names each stage, then says the briefing is ready", async () => {
+    const { tabTitle } = await import("../components/Wait");
+    const t = turnOf(answer, { status: "planning", sources: [] });
+    expect(tabTitle(t)).toBe("Searching the record…");
+    expect(tabTitle({ ...t, status: "answering", sources: [source] })).toBe("Writing…");
+    expect(tabTitle({ ...t, status: "verifying", sources: [source] })).toBe("Checking…");
+    expect(tabTitle({ ...t, status: "done" })).toBe("✓ Briefing ready");
+    expect(tabTitle({ ...t, status: "done", answer: { ...answer, no_records: true } })).toBeNull();
+    expect(tabTitle({ ...t, status: "error" })).toBeNull();
+  });
+});

@@ -32,11 +32,11 @@ describe("site navigation", () => {
     for (const href of ["/about", "/methodology", "/glossary", "/corrections"]) expect(header.has(href), href).toBe(false);
   });
 
-  it("the header is the family's: the kit's band, brand, menu and phase banner, in the static pages and the app", () => {
+  it("the header is the family's: the kit's band, brand, phase tag and menu, in the static pages and the app", () => {
     const html = readFileSync(resolve(__dirname, "../../partials/header.html"), "utf8");
     const app = readFileSync(resolve(__dirname, "../App.tsx"), "utf8");
     const kit = readFileSync(resolve(__dirname, "../../public/family/family.css"), "utf8");
-    for (const rule of [".wts-masthead {", ".wts-masthead__inner {", ".wts-masthead__brand {", ".wts-nav {", ".wts-phase {"])
+    for (const rule of [".wts-masthead {", ".wts-masthead__inner {", ".wts-masthead__brand {", ".wts-nav {", ".wts-phase-tag {"])
       expect(kit, rule).toContain(rule);
     for (const classes of [
       "masthead-band wts-masthead",
@@ -45,13 +45,14 @@ describe("site navigation", () => {
       "home-link wts-masthead__mark",
       "wordmark wts-masthead__name",
       "masthead-actions page-nav wts-nav",
-      "phase-banner wts-phase",
-      "wts-wrap",
-      "wts-phase__tag",
     ]) {
       expect(html, classes).toContain(`class="${classes}"`);
       expect(app, classes).toContain(`className="${classes}"`);
     }
+    // the phase tag beside the name is the kit's phase.html (kit 2.8.0), and the strip under the band is gone
+    expect(html).toContain('<a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>\n        <!--#include family/phase-->');
+    expect(app).toContain("<FamilyPhase />");
+    for (const text of [html, app]) expect(text).not.toMatch(/phase-banner|wts-phase"|wts-phase__tag/);
     // the kit decides the menu's size, gaps, current-page mark and phone layout: the site's stylesheet sets none
     const css = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
     // its band, link colour and focus ring come from the cloth class on every page (kit 2.5.0)
@@ -69,9 +70,9 @@ describe("site navigation", () => {
     expect(app.indexOf('className="title-block ')).toBeLessThan(app.indexOf('className="masthead-actions'));
   });
 
-  it("the footer is the kit's everywhere and holds at most six pages about the site, none of them in the header", () => {
+  it("the footer is the kit's everywhere and holds the family's pages about the site, none of them in the header", () => {
     const footer = links("public/family/footer.html");
-    expect(footer.map((l) => l.label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
+    expect(footer.map((l) => l.label)).toEqual(["About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status", "Source code"]);
     expect(footer.find((l) => l.label === "Source code")?.href).toBe("https://github.com/rj-mitchell/wherempsstand");
     const header = new Set(HEADER_LINKS.map((l) => l.href));
     expect(footer.filter((l) => header.has(l.href))).toEqual([]);

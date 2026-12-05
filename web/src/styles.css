@@ -402,7 +402,7 @@ legend:not(.wts-label),
   padding-block: var(--space-s) var(--space-l);
 }
 
-.empty h2 {
+.empty h2:not(.wts-display) {
   font-size: var(--step-3);
   font-weight: 600;
 }
@@ -2278,17 +2278,12 @@ main:focus {
   outline: none;
 }
 
-/* the home page: the checking, shown (the kit's .wts-proof, kit 2.3.0), on a panel under the question box: the
-   heading with the family's line on AI briefings, the three steps, the two cards (the page's own white, the kit's
-   default), and the fold-out and the methodology link at its foot */
+/* the home page: the checking, shown (the kit's .wts-proof, kit 2.8.0), on the kit's panel (a spine down its edge,
+   no grey) under the question box: the heading with the family's line on AI briefings, the two cards, the kit's
+   line "Every quotation is checked ..." with "How it's checked", and the fold-out at its foot */
 .proof {
-  padding: var(--space-m);
-  background: var(--panel);
-}
-
-/* the steps sit level with each other in the page for readers without scripts too (.prose spaces list items apart) */
-.prose .wts-proof__steps li + li {
-  margin-block-start: 0;
+  display: grid;
+  gap: var(--space-s);
 }
 
 .proof__head {
@@ -2315,8 +2310,70 @@ main:focus {
   font-family: var(--sans);
 }
 
-.proof__more {
+/* The kit's 2.8.0 look: no grey boxes (the owner, 5 December 2026). The site's blocks that sat on a grey panel
+   are set apart by a rule above them, or a thin edge for a passage of the record, and line up with the column. */
+:is(.toc, .report-form, .status-list, .glance, .controls, .plan-editor, .debate-division) {
+  background: none;
+  padding-inline: 0;
+  border-block-start: 1px solid var(--rule-strong);
+}
+:is(.verbatim, .edm-text, .evidence-note) {
+  background: none;
+  border: 1px solid var(--rule);
+}
+.answer {
+  background: none;
+  padding-inline: 0;
+}
+
+/* the home page's question box, with the latest week's most discussed debates beside it from 56rem (the kit's
+   wts-ask-live and wts-live; hansard/api/live.py): the box has the row to itself when there is nothing to show */
+.home-ask:not(:has(.wts-live)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-ask__box {
+  display: grid;
+  gap: var(--space-s);
+  align-content: start;
+}
+.home-live:empty {
+  display: none;
+}
+.home-ask .wts-live h2.wts-live__label,
+.prose .wts-live h2.wts-live__label {
   margin: 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.wts-live .wts-live__title {
+  font-size: 1.625rem;
+}
+.wts-live__list a {
+  font-weight: 600;
+}
+.home-live__pause {
+  font-weight: 600;
+}
+.wts-live .home-live__most {
+  margin-block-start: var(--space-2xs);
+}
+.prose .home-live {
+  margin-block: var(--space-m);
+  max-inline-size: 30rem;
+}
+
+/* "The last week Parliament sat", with the recess beside the heading (week.tsx; the owner, 5 December 2026) */
+.recess-note {
+  max-inline-size: var(--measure);
+  margin-block: 0 var(--space-m);
+  font-size: var(--step-0);
+}
+
+/* the 404 page's line from Hansard, set as Hansard sets an interjection */
+.interjection {
+  font-style: italic;
 }
 
 @media print {

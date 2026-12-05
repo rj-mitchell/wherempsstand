@@ -1,6 +1,6 @@
 <a class="wts-skip" href="#main">Skip to main content</a>
-<!-- The family's header (the kit's wts-masthead, wts-nav and wts-phase; kit 2.5.0): the band, the mark, the name, the
-     menu and the phase banner are styled by the kit, in Commons green (wts-cloth--mps on <body>) and the family's
+<!-- The family's header (the kit's wts-masthead, wts-nav and phase tag; kit 2.8.0): the band, the mark, the name, the
+     phase tag and the menu are styled by the kit, in Commons green (wts-cloth--mps on <body>) and the family's
      column (wts-wrap) (docs/DECISIONS.md, decisions 52 and 54). The site's own classes are kept where its scripts,
      print styles and tests use them, and the three drop-downs are the site's own (styles.css, "The header's drop-down menus"). App.tsx draws the same header. -->
 <header class="masthead">
@@ -11,6 +11,7 @@
           <!--#include seal-->
         </a>
         <a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>
+        <!--#include family/phase-->
         <div class="family-endorse"><!--#include family/endorsement--></div>
       </div>
       <nav class="masthead-actions page-nav wts-nav" aria-label="Main">
@@ -49,8 +50,5 @@
         </details>
       </nav>
     </div>
-  </div>
-  <div class="phase-banner wts-phase">
-    <p class="wts-wrap"><strong class="wts-phase__tag">Beta</strong> <span>This site is still being improved. <a href="/corrections#report">Report a problem</a></span></p>
   </div>
 </header>

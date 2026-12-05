@@ -1,0 +1,10 @@
+/* TEAM */
+Maker: Rob Mitchell
+LinkedIn: https://www.linkedin.com/in/rj-mitchell
+Contact: admin@wheretheystand.uk
+
+/* SITE */
+Part of Where They Stand: https://wheretheystand.uk
+Typefaces: Source Serif 4 and Source Sans 3
+Records: Hansard and member data from TheyWorkForYou and ParlParse (mySociety) and the UK Parliament's APIs; the Scottish Parliament, the Senedd and the Northern Ireland Assembly; the Electoral Commission, Companies House, the ONS and the House of Commons Library
+Source code: https://github.com/rj-mitchell/wherempsstand

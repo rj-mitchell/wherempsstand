@@ -36,7 +36,7 @@ KIT_CSP = json.loads((WEB / "public" / "family" / "measure-csp.json").read_text(
 # what of Google only the measurement notice has: the tag, its cookies and its terms (today's notice names Google only
 # as the home of the charity's email, docs/DECISIONS.md, 57)
 GOOGLE = re.compile(r"googletagmanager|doubleclick|_gcl_|Google tag|Ad Grants|business\.safety\.google", re.I)
-PAGES = ["/", "/about", "/methodology", "/corrections", "/named", "/privacy", "/accessibility", "/terms",
+PAGES = ["/", "/about", "/methodology", "/corrections", "/named", "/privacy", "/small-print", "/use-it",
          "/no-such-page"]
 
 
@@ -135,10 +135,12 @@ def test_on_every_page_loads_measure_js_once_and_the_footer_has_measurement_choi
         footers = re.findall(r'<footer class="footer">.*?</footer>', body, flags=re.S)
         assert footers, path
         for footer in footers:
-            # still the family's six links; "Measurement choices" a second line of notices after the first
-            assert len(re.findall(r"<a ", footer.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 6
+            # still the family's eight links (kit 2.8.0); "Measurement choices" a second line of notices after the
+            # first, and the maker's credit last
+            assert len(re.findall(r"<a ", footer.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 8
             assert re.search(r'<p class="wts-foot__notices">Independent\. .*?mySociety</a>\.</p>\s*'
-                             + re.escape(measure.CHOICES) + r"\s*</div>\s*</div>", footer, flags=re.S), path
+                             + re.escape(measure.CHOICES) + r'\s*<p class="wts-foot__maker">.*?</p>\s*</div>\s*</div>',
+                             footer, flags=re.S), path
             assert footer.count("Measurement choices") == 1, path
     # a HEAD answer says what the GET would send
     head = client.head("/about")

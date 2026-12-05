@@ -4,7 +4,7 @@ import { AnswerView } from "./components/AnswerView";
 import { Controls } from "./components/Controls";
 import { Login } from "./components/Login";
 import { PlanChips } from "./components/PlanChips";
-import { announcement } from "./components/Wait";
+import { announcement, tabTitle } from "./components/Wait";
 import { ElsewhereForSearch } from "./elsewhere";
 import { EvidenceBar } from "./components/Evidence";
 import { SourceDrawer, SourceList } from "./components/Sources";
@@ -14,7 +14,7 @@ import { TopicHeader } from "./components/TopicHeader";
 import { BRAND } from "./brand";
 import { Mark } from "./components/Mark";
 import { fmtDate } from "./render";
-import { FamilyEndorsement } from "./components/Family";
+import { FamilyEndorsement, FamilyPhase } from "./components/Family";
 import { SameQuestion } from "./components/SameQuestion";
 import { SiteFooter } from "./components/SiteFooter";
 import { Proof } from "./components/WhyChatbot";
@@ -53,6 +53,9 @@ const plainCopy = (id: string, settings: Settings): Turn => ({
   fallbackHtml: TEXT ?? "",
 });
 const TOPIC = /^\/topics\/([a-z0-9-]+)\/?$/;
+// the home page's live element (the latest week's most discussed debates), which the server puts in the page as it
+// sends it (hansard/api/live.py), kept as it is when the app takes over: the server's own markup, from the record
+const LIVE = document.querySelector("#root .home-live .wts-live")?.outerHTML ?? "";
 
 /**
  * Example questions, one set a day. Each set spans parties, both Houses, the nations and kinds of seat, and
@@ -651,10 +654,11 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
 
   return (
     <div className={drawerSource ? "app with-drawer" : "app"}>
+      <TabTitle turn={turns.at(-1)} />
       <a className="wts-skip" href="#main">
         Skip to main content
       </a>
-      {/* the family's header (the kit's wts-masthead, wts-nav and wts-phase), the same as partials/header.html */}
+      {/* the family's header (the kit's wts-masthead, wts-nav and phase tag), the same as partials/header.html */}
       <header className="masthead">
         <div className="masthead-band wts-masthead">
           <div className="masthead-row wts-wrap wts-masthead__inner">
@@ -674,6 +678,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
                   <a href="/">{BRAND.name}</a>
                 </h1>
               )}
+              <FamilyPhase />
               <FamilyEndorsement />
             </div>
             <nav className="masthead-actions page-nav wts-nav" aria-label="Main">
@@ -702,14 +707,6 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             </nav>
           </div>
         </div>
-        <div className="phase-banner wts-phase">
-          <p className="wts-wrap">
-            <strong className="wts-phase__tag">Beta</strong>{" "}
-            <span>
-              This site is still being improved. <a href="/corrections#report">Report a problem</a>
-            </span>
-          </p>
-        </div>
       </header>
 
       {supportCount > 0 && meta?.donate_url && (
@@ -737,12 +734,16 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
       <main className="wts-wrap thread" id="main" tabIndex={-1}>
         {turns.length === 0 && (
           <section className="empty">
-            <h2>Ask about the record of Parliament</h2>
+            <h2 className="wts-display">Ask about the record of Parliament</h2>
             <p className="intro-text wts-lede">
-              Ask in your own words. Get a short briefing on who said what, from which side and in what role, with every
-              point cited to Hansard, or the most relevant records on their own, without AI.
+              Ask in your own words. You’ll get a short briefing on who said what, from which side and in what role, with
+              every point cited to Hansard, or the most relevant records on their own, without AI.
             </p>
-            {composer("composer composer-inline")}
+            {/* the question box, with the latest week's most discussed debates beside it (the kit's wts-ask-live) */}
+            <div className="wts-ask-live home-ask">
+              <div className="home-ask__box">{composer("composer composer-inline")}</div>
+              <div className="home-live" dangerouslySetInnerHTML={{ __html: LIVE }} />
+            </div>
             <Proof />
             <div className="home-grid">
               <div className="home-try">
@@ -895,6 +896,47 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
       </SiteFooter>
     </div>
   );
+}
+
+/** The tab's title while a briefing asked in this visit is prepared (Wait.tsx, tabTitle), and the page's own title
+ * again once the reader has seen it is ready. */
+function TabTitle({ turn }: { turn: Turn | undefined }) {
+  const plain = useRef<string | null>(null);
+  const words = turn && (turn.status !== "done" || turn.live) ? tabTitle(turn) : null;
+  const finished = !turn || turn.status === "done" || turn.status === "error";
+  useEffect(() => {
+    if (!finished) {
+      if (plain.current === null) plain.current = document.title;
+      if (words) document.title = `${words} | ${BRAND.name}`;
+      return;
+    }
+    const before = plain.current;
+    if (before === null) return;
+    plain.current = null;
+    if (!words) {
+      document.title = before;
+      return;
+    }
+    const ready = `${words} | ${BRAND.name}`;
+    document.title = ready;
+    let timer = 0;
+    // back to the page's title a few seconds after the reader can see the page, unless a new question has begun
+    const restore = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", restore);
+      timer = window.setTimeout(() => {
+        if (document.title === ready) document.title = before;
+      }, 4000);
+    };
+    document.addEventListener("visibilitychange", restore);
+    restore();
+    return () => {
+      document.removeEventListener("visibilitychange", restore);
+      window.clearTimeout(timer);
+      if (document.title === ready) document.title = before;
+    };
+  }, [finished, words]);
+  return null;
 }
 
 /** Under a briefing: which quoted members had registered interests that may relate to what they said. */

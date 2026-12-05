@@ -56,8 +56,12 @@ describe("the Where They Stand family binding", () => {
     partial.innerHTML = FAMILY.footer;
     expect(partial.querySelector("nav")?.getAttribute("aria-label")).toBe("About this site");
     const links = [...partial.querySelectorAll(".wts-foot__links a")].map((a) => [a.textContent, a.getAttribute("href")]);
-    // at most six, in this order (family/GLOSSARY.md, "Footer links"); "If you're named" is not one of them
-    expect(links.map(([label]) => label)).toEqual(["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]);
+    // in this order (family/GLOSSARY.md, "Footer links", kit 2.8.0); "If you're named" is not one of them
+    expect(links.map(([label]) => label)).toEqual(["About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status", "Source code"]);
+    // and last, the maker's credit
+    expect(partial.querySelector(".wts-foot__inner > :last-child")?.outerHTML).toBe(
+      '<p class="wts-foot__maker">Made by <a href="https://wheretheystand.uk/about#rob-mitchell">Rob Mitchell</a></p>',
+    );
     for (const page of ["corrections.html", "about.html"]) {
       expect(read(page), page).toContain('<a href="/named">If you’re named on this site</a>');
     }
@@ -85,50 +89,64 @@ describe("the Where They Stand family binding", () => {
   });
 
   it("says the family's words where the glossary fixes them, in the static pages and in the app", () => {
-    // family/GLOSSARY.md (1 December 2026): the phase banner, the skip link, the menu's label, the 404 page, the
+    // family/GLOSSARY.md (5 December 2026): the phase tag, the skip link, the menu's label, the 404 page, the
     // footer pages' names, and no donations policy
-    const banner =
-      'This site is still being improved. <a href="/corrections#report">Report a problem</a>';
     const header = read("partials/header.html");
     const app = read("src/App.tsx");
-    expect(header).toContain(`<strong class="wts-phase__tag">Beta</strong> <span>${banner}</span>`);
-    expect(app).toContain(banner);
+    // the phase tag is the kit's phase.html, in the static pages and the app; the report form's introduction says
+    // its sentence for a sighted reader
+    expect(FAMILY.phase).toContain(
+      '<a class="wts-phase-tag" href="/corrections#report"><span class="wts-phase-tag__word">Beta</span><span class="wts-visually-hidden">. This site is still being improved. Report a problem</span></a>',
+    );
+    expect(header).toContain("<!--#include family/phase-->");
+    expect(app).toContain("<FamilyPhase />");
+    expect(read("corrections.html").replace(/\s+/g, " ")).toContain(
+      '<h2 id="report">Report a problem</h2> <p> This site is still being improved.',
+    );
     expect(header).toContain('<a class="wts-skip" href="#main">Skip to main content</a>');
     expect(app).toContain("Skip to main content");
     for (const text of [header, app]) expect(text).toContain('aria-label="Main"');
     const missing = read("404.html");
-    expect(missing).toContain("There is no page at this address. It may have been mistyped, or the page may have moved.");
+    expect(missing).toContain("We can’t find a page at this address. It may have been mistyped, or the page may have moved.");
+    expect(missing).toContain("[Hon. Members: “Where?”]");
     expect(missing).toContain('If a link on this site brought you here, please <a href="/corrections#report">tell us</a>.');
-    for (const [page, name] of [["about", "About"], ["methodology", "Methodology"], ["corrections", "Corrections"], ["accessibility", "Accessibility"], ["privacy", "Privacy"]]) {
+    for (const [page, name] of [["about", "About"], ["methodology", "Methodology"], ["use-it", "Use it"], ["corrections", "Corrections"], ["privacy", "Privacy"], ["small-print", "The small print"]]) {
       expect(read(`${page}.html`), page).toContain(`<title>${name} | Where MPs Stand</title>`);
       expect(read(`${page}.html`), page).toContain(`<h1>${name}</h1>`);
     }
     const about = read("about.html");
-    expect(about).toContain("are paid for by the founder and by donations.");
+    expect(about.replace(/\s+/g, " ")).toContain("The sites are paid for by the founder and by donations");
     expect(about).toContain("Where MPs Stand is independent. It is not affiliated with or endorsed by the UK Parliament.\n");
-    expect(about).toContain('<h2 id="who">Running the site</h2>');
+    // About in the site's own words (the owner, 5 December 2026): no shared headings, the maker credited, and the
+    // anchors other pages link to kept
+    expect(about).not.toMatch(/Running the site|In the family|More about the site/);
+    expect(about).toContain('<a href="https://wheretheystand.uk/about#rob-mitchell">Rob Mitchell</a>');
+    expect(about.replace(/\s+/g, " ")).toContain("Where They Stand is applying to register as a charity in England and Wales");
+    for (const id of ["who", "family", "funding", "beta", "purpose", "features", "ai-briefings", "covered", "next", "more"])
+      expect(about, id).toContain(`id="${id}"`);
     expect(about).not.toMatch(/Donations policy|donations from readers|£500/);
   });
 
   it("follows the owner's decisions of 2 December 2026 in the glossary (decision 56)", () => {
     // the home page's title: the name, a colon and what the site does
     expect(read("index.html")).toContain("<title>Where MPs Stand: what MPs and peers have said and done in Parliament</title>");
-    // the Terms' liability sentence, the same on every site
-    expect(read("terms.html").replace(/\s+/g, " ")).toContain(
+    // the small print's liability sentence, the same on every site
+    expect(read("small-print.html").replace(/\s+/g, " ")).toContain(
       "To the extent the law allows, Where They Stand is not liable for any loss arising from use of, or reliance on, the site or its briefings.",
     );
     // Methodology's section on staying fair to every party is "Impartiality", and its old address still lands there
     const method = read("methodology.html");
     expect(method).toContain('<span id="neutrality"></span>\n        <h2 id="impartiality">Impartiality</h2>');
     expect(method).not.toMatch(/Neutrality|href="#neutrality"/);
-    // the press page is "Press", as its link, title and heading
-    expect(read("press.html")).toContain("<title>Press | Where MPs Stand</title>");
-    expect(read("press.html")).toContain("<h1>Press</h1>");
-    expect(read("about.html")).toContain('<a href="/press">Press</a>');
+    // the page for reusing the site is "Use it" (kit 2.8.0; it was "Press"), as its link, title and heading
+    expect(read("use-it.html")).toContain("<title>Use it | Where MPs Stand</title>");
+    expect(read("use-it.html")).toContain('<link rel="canonical" href="https://wherempsstand.com/use-it" />');
+    expect(read("about.html")).toContain('<a href="/use-it">Use it</a>');
+    expect(existsSync(join(web, "press.html"))).toBe(false);
     // and it opens, straight after its heading, with the family's permission to use it ("Use and quote", the owner,
     // 5 December 2026)
-    expect(read("press.html").replace(/\s+/g, " ")).toContain(
-      "<h1>Press</h1> <p class=\"intro-text wts-lede\"> Use it. Quote it, cite it, screenshot it and share it, in print, " +
+    expect(read("use-it.html").replace(/\s+/g, " ")).toContain(
+      "<h1>Use it</h1> <p class=\"intro-text wts-lede\"> Use it. Quote it, cite it, screenshot it and share it, in print, " +
         "on air or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where MPs " +
         "Stand and link to the page. </p>",
     );
@@ -160,5 +178,31 @@ describe("the Where They Stand family binding", () => {
     expect(PROJECTS.map((p) => p.id)).toEqual(["mps", "councils", "landlords", "countries", "lives"]);
     expect(sister("councils")).toMatchObject({ name: "Where Councils Stand", url: "https://wherecouncilsstand.com/" });
     expect(sister("countries")?.spine).toMatch(/^<svg class="wts-spine wts-cloth--countries"[\s\S]*<\/svg>$/);
+  });
+});
+
+describe("the small print (kit 2.8.0; the owner, 5 December 2026)", () => {
+  it("is one page holding the terms and the accessibility statement, linked to the status page", () => {
+    const page = read("small-print.html");
+    const flat = page.replace(/\s+/g, " ");
+    expect(page).toContain("<title>The small print | Where MPs Stand</title>");
+    expect(page).toContain("<h1>The small print</h1>");
+    for (const id of ["terms", "reuse", "accessibility"]) expect(page, id).toContain(`id="${id}"`);
+    expect(flat).toContain("<h2 id=\"accessibility\">Accessibility</h2> <p> The site should work for everyone,");
+    expect(flat).toContain("We reply within 5 working days, and decide within 20 working days.");
+    expect(flat).toContain("licence (CC BY 4.0)");
+    expect(page).toContain('<a href="/status">status page</a>');
+    for (const gone of ["terms.html", "accessibility.html"]) expect(existsSync(join(web, gone)), gone).toBe(false);
+  });
+
+  it("every page's head says hello in its source, and the built pages keep no maintainer's notes", async () => {
+    expect(read("partials/head.html").split("\n")[0]).toBe(
+      "<!-- Hello. You’re reading the source of Where MPs Stand. All of it is at https://github.com/rj-mitchell/wherempsstand (AGPL-3.0). Made by Rob Mitchell: https://wheretheystand.uk/about#rob-mitchell. Found a bug, or want to help? admin@wheretheystand.uk -->",
+    );
+    const { withoutNotes } = await import("../../vite.config");
+    expect(withoutNotes("<head>\n<!-- Hello. You’re here. -->\n  <!-- decision 52 -->\n<b>x</b><!--wts:live--></head>")).toBe(
+      "<head>\n<!-- Hello. You’re here. -->\n<b>x</b><!--wts:live--></head>",
+    );
+    expect(read("public/humans.txt")).toContain("Source code: https://github.com/rj-mitchell/wherempsstand");
   });
 });

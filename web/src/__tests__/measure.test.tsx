@@ -50,18 +50,20 @@ describe("the footer", () => {
     expect(container.querySelector("[data-wts-measure-open]")).toBeNull();
   });
 
-  it("has Measurement choices on a line of its own after the notices while it does, and the six links stay six", () => {
+  it("has Measurement choices on a line of its own after the notices while it does, and the links stay as they are", () => {
     withMeasureScript();
     expect(measuring()).toBe(true);
     const { container } = render(<SiteFooter />);
-    const line = container.querySelector(".wts-foot__inner > p.wts-foot__notices:last-child");
+    // after the licence paragraph, and before the maker's credit, which is last (kit 2.8.0)
+    const line = container.querySelector(".wts-foot__inner > p.wts-foot__notices + p.wts-foot__notices");
+    expect(line?.nextElementSibling?.matches("p.wts-foot__maker:last-child")).toBe(true);
     expect(line?.previousElementSibling?.matches("p.wts-foot__notices")).toBe(true);
     expect(line?.previousElementSibling?.textContent).toContain("The code is under AGPL-3.0");
     const link = line?.querySelector("a");
     expect(link?.getAttribute("href")).toBe("/privacy#measurement");
     expect(link?.hasAttribute("data-wts-measure-open")).toBe(true);
     expect(link?.textContent).toBe("Measurement choices");
-    expect(container.querySelectorAll(".wts-foot__links a")).toHaveLength(6);
+    expect(container.querySelectorAll(".wts-foot__links a")).toHaveLength(8);
   });
 });
 

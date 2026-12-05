@@ -157,12 +157,16 @@ def test_structured_data_names_the_site_and_its_publisher_and_the_trail_above_ea
     web = REPO_ROOT / "web"
     assert "<!--#include family/publisher-->" in (web / "partials" / "head.html").read_text()
     (site,) = _data((web / "public" / "family" / "publisher.html").read_text())
-    org, website = site["@graph"]
+    org, founder, website = site["@graph"]
     assert org == json.loads((web / "public" / "family" / "publisher.json").read_text())["@graph"][0]
+    maker = "https://wheretheystand.uk/about#rob-mitchell"
     assert org == {"@type": "Organization", "@id": "https://wheretheystand.uk/#org", "name": "Where They Stand",
-                   "url": "https://wheretheystand.uk/"}
+                   "url": "https://wheretheystand.uk/", "founder": {"@id": maker}}
+    # the charity's founder as the site's creator (kit 2.8.0; the owner, 5 December 2026)
+    assert founder["@type"] == "Person" and founder["@id"] == maker and founder["name"] == "Rob Mitchell"
     assert website["@type"] == "WebSite" and website["name"] == "Where MPs Stand"
     assert website["url"] == "https://wherempsstand.com/" and website["publisher"] == {"@id": org["@id"]}
+    assert website["creator"] == {"@id": maker}
     assert "SearchAction" not in str(site)
     client = _client(indexed_settings, tmp_path)
     assert _data(client.get("/").text) == []

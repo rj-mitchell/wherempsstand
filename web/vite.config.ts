@@ -36,10 +36,17 @@ function partials(): Plugin {
         const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
         if (title) html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title}$2`);
         if (description) html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${description}$2`);
-        return html;
+        return withoutNotes(html);
       },
     },
   };
+}
+
+/** The pages' comments are notes for whoever maintains the site ("decision 52", file names), so the built pages leave
+ * them out. Two stay: the hello at the top of every page's head (partials/head.html), and the place the server puts
+ * the home page's live element (<!--wts:live-->, hansard/api/live.py). */
+export function withoutNotes(html: string): string {
+  return html.replace(/[ \t]*<!--(?!wts:live-->|\s*Hello\.)[\s\S]*?-->(?:[ \t]*\n)?/g, "");
 }
 
 /** The home page, drawn before its scripts arrive. web/index.html carries the app's first drawing of the home page in
@@ -95,14 +102,13 @@ export default defineConfig({
         status: here("./status.html"),
         corrections: here("./corrections.html"),
         named: here("./named.html"),
-        accessibility: here("./accessibility.html"),
         resources: here("./resources.html"),
         glossary: here("./glossary.html"),
         about: here("./about.html"),
         privacy: here("./privacy.html"),
         // the privacy notice while measurement is on, served at /privacy then only (hansard/api/measure.py)
         privacyMeasurement: here("./privacy-measurement.html"),
-        terms: here("./terms.html"),
+        smallPrint: here("./small-print.html"),
         person: here("./person.html"),
         people: here("./people.html"),
         topics: here("./topics.html"),
@@ -124,7 +130,7 @@ export default defineConfig({
         devolved: here("./devolved.html"),
         devolvedday: here("./devolvedday.html"),
         developers: here("./developers.html"),
-        press: here("./press.html"),
+        useIt: here("./use-it.html"),
         evidence: here("./evidence.html"),
         charts: here("./charts.html"),
         lighter: here("./lighter-side.html"),
