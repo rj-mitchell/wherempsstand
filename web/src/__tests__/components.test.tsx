@@ -123,6 +123,21 @@ describe("answer view", () => {
     expect(screen.getByText(/Written by AI \(Claude\) from the cited Hansard records only/)).toBeInTheDocument();
   });
 
+  it("says no records were found, with no AI label, when no briefing was written", () => {
+    const none: Answer = {
+      ...answer,
+      segments: [{ text: "No records found. The archive contains no records matching this question and these filters.", sources: [], cited: [], status: "connective" }],
+      markdown: "No records found.",
+      no_records: true,
+      citations_total: 0,
+    };
+    const { container } = render(<AnswerView turn={turnOf(none)} onCite={vi.fn()} />);
+    expect(container.textContent).toBe(
+      "No records found. The archive contains no records matching this question and these filters.",
+    );
+    expect(container.textContent).not.toMatch(/AI/);
+  });
+
   it("asks whether the briefing was useful and sends the answer once", () => {
     const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     render(<AnswerView turn={turnOf(answer, { briefingKey: "k1" })} onCite={vi.fn()} />);

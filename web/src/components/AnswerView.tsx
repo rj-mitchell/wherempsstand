@@ -397,16 +397,9 @@ export function AnswerView({ turn, meta = null, onCite }: Props) {
   );
 
   if (!active && !answer && !streamText) return null;
-  if (answer?.no_records) {
-    return (
-      <div className="answer wts-cloth--mps">
-        <p className="answer-head">
-          <span className="answer-label">Briefing written by AI</span>
-        </p>
-        <Grounding answer={answer} />
-      </div>
-    );
-  }
+  // Nothing relevant was found, so no briefing was written and no model was called (pipeline.no_records_final): no
+  // "written by AI" label, just what happened and why, in the server's words
+  if (answer?.no_records) return <NoRecords answer={answer} />;
   if (turn.sourcesOnly && !active) return null;
 
   return (
@@ -690,11 +683,19 @@ function Feedback({ question, briefingKey }: { question: string; briefingKey?: s
 }
 
 /** A briefing with no records found: no strip, and the site says so. */
-export function Grounding({ answer }: { answer: Answer }) {
+/** "No records found.", and why: the server's reason (the briefing's one segment), or the archive's when it gives none. */
+export function NoRecords({ answer }: { answer: Answer }) {
+  const why = answer.segments
+    .map((s) => s.text)
+    .join(" ")
+    .replace(/^\s*No records found\.\s*/, "")
+    .trim();
   return (
-    <p className="grounding neutral">
-      {answer.no_records ? "No matching records in the archive for this question and these filters." : ""}
-    </p>
+    <div className="answer answer--none">
+      <p className="grounding neutral">
+        <strong>No records found.</strong> {why || "The archive has no records matching this question and these filters."}
+      </p>
+    </div>
   );
 }
 
