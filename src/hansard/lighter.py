@@ -25,12 +25,16 @@ EDM_WORDS = re.compile(
     r"curry|curries|tea rooms?|ice cream|cats?|dogs?|ducks?|donkeys?|llamas?|alpacas?)\b", re.I)
 
 
-# debates where laughter is not light: tributes, condolences and grave subjects
+# debates where laughter is not light: tributes, condolences, commemorations of wars, and grave subjects such as
+# poverty, courts and prisons, refugees, and contracts under investigation. Laughter in a debate on child poverty or
+# the sentencing of activists is not the lighter side, whatever drew it (the owner, 5 December 2026). Hansard marks
+# every laugh the same way, "[Laughter.]", so a derisive one cannot be told apart from the record.
 GRAVE_HEADING = re.compile(
-    r"tribute|condolence|death of|in memoriam|obituar|memorial|remembrance|bereave|funeral|passing of|"
-    r"murder|terror|attack|abuse|suicide|genocide|massacre|famine|chagos|hostage|disaster|grenfell|hillsborough|"
-    r"covid|pandemic|bereavement|loss of life|killed|war\b|conflict|gaza|ukraine|israel|cancer|hospice|dementia|"
-    r"knife crime|domestic violence|self-harm|stillbirth|baby loss", re.I)
+    r"tribute|condolence|\bdeaths?\b|in memoriam|obituar|memorial|remembrance|armistice|\bbattle of\b|bereave|"
+    r"funeral|passing of|murder|terror|attack|abuse|suicide|genocide|massacre|famine|chagos|hostage|disaster|"
+    r"grenfell|hillsborough|covid|pandemic|loss of life|killed|\bwar(?:s|fare|time)?\b|conflict|gaza|ukraine|"
+    r"israel|cancer|hospice|dementia|knife crime|domestic violence|self-harm|stillbirth|baby loss|poverty|sentenc|"
+    r"activists?\b|\bjur(?:y|ies)\b|\bPPE\b|prison|refugee|asylum", re.I)
 GRAVE_TEXT = re.compile(
     r"\b(died|death|dead|pain|hurt|grief|grieving|victims?|abuse|murder\w*|killed|suicide|cancer|tragic|tragedy|"
     r"funeral|condolences|mourn\w*|bereaved|harrowing|suffering|trauma\w*)\b", re.I)
