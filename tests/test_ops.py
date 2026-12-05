@@ -283,7 +283,7 @@ def test_what_the_nightly_tidy_deletes_is_gone_from_the_files_bytes_and_from_the
 
     status, said = tidy(settings, "2026-11-14T03:35:00+00:00")  # the night after
     assert status == 0, said
-    # Every line, in the order the shared command works in (wts-core 0.3.0): its own deletions; then the right of reply's and the feedback's, the two steps the site gives; then
+    # Every line, in the order the shared command works in (wts-core 0.3.0): its own deletions; then the right of reply's, the feedback's and the record of erasures', the three steps the site gives; then
     # the old tables, after it, so that what the right of reply deleted tonight is gone from the old rows tonight;
     # and last the file written out afresh. (On 0.2.1 the site added five steps of its own for what the command
     # now does itself, and went over the old tables a second time.)
@@ -300,6 +300,10 @@ def test_what_the_nightly_tidy_deletes_is_gone_from_the_files_bytes_and_from_the
         "Right of reply: 1 statement(s) nobody decided in three months declined, 1 old open report(s) lost their "
         "contact details, 0 confirming address(es) deleted three months after their statements ended.",
         "Feedback: 0 visitor code(s) removed from answers over 90 days old.",  # the site's second step (decision 65)
+        # and its third (decision 66): nothing had been restored, and what this database holds as erased is noted
+        # for the day something is (its reports without a contact address, its ended statements and its
+        # withdrawn briefings, of the age a backup could still hold as they were)
+        "Nothing erased had come back: no restore to make good. 9 new erasure(s) noted in erased.jsonl.",
         "Kept the site's old tables within what it promises: 20 rows changed or deleted. They are dropped on "
         "2027-02-01.",
         "Wrote the database out afresh: nothing deleted is left in the file.",

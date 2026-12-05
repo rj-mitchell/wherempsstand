@@ -57,7 +57,7 @@ export const api = {
 };
 
 export interface ReportInput {
-  kind: "correction" | "complaint" | "takedown" | "general";
+  kind: "correction" | "complaint" | "takedown" | "data-protection" | "general";
   message: string;
   briefing_id?: string | null;
   page?: string | null; // the page on this site it is about, if not a briefing

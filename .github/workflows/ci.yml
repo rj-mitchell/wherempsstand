@@ -1,7 +1,8 @@
 # Checks every push and pull request: lint and the tests (offline: the model is faked), the web app (types, tests,
 # build), that the family kit's copy in web/public/family/ is the version this site was last synced to, that the
 # server image builds and the site starts inside it on the sample data, and every page for accessibility problems
-# (scripts/a11y.mjs).
+# (scripts/a11y.mjs). Two more jobs are this site's own: "secrets" scans the repository and its history for secrets
+# and the tests for real email addresses, and "measurement" runs the consent banner in a real browser.
 #
 # The jobs that are the same on every Where They Stand site are the shared workflows of wts-core, called at the tag
 # of the package this site installs (pyproject.toml): the two are raised together, by hand, in one change
@@ -37,6 +38,54 @@ jobs:
       site: mps
       path: web/public/family
 
+  # No secret in the repository or its history (gitleaks, a version pinned by its checksum), as a job of its own,
+  # and no email address in the tests that could be a real person's (scripts/check_fixtures.py). The charity's
+  # privacy plan of December 2026, Part C, item 7.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the repository and its history for secrets (gitleaks 8.21.2)
+        env:
+          GITLEAKS_VERSION: "8.21.2"
+          GITLEAKS_SHA256: "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" detect --source . --redact --no-banner
+      - name: No real email address in the tests
+        run: python3 scripts/check_fixtures.py
+
+  # The consent banner in a real browser, on this site with its measurement switch on in a test build
+  # (scripts/measure-ci.sh; the charity's family/MEASUREMENT.md, "Tests"): nothing goes to Google before "Accept",
+  # the two buttons look the same, "Reject" stores only the choice, and withdrawing deletes Google's cookies. No
+  # request leaves the runner.
+  measurement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site and build its pages
+        run: |
+          uv python install 3.12
+          uv sync --frozen --python 3.12
+          cd web && npm ci && npm run build
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: The browser test for measurement
+        run: bash scripts/measure-ci.sh
+
   # The server image must build, and the site must start inside it (on the offline sample data). This job is the
   # site's own: it starts the image as the server does and reads its pages, which the shared Docker workflow
   # (build, and one command) does not.
@@ -67,6 +116,7 @@ jobs:
           curl -fsS http://localhost:8000/corrections | grep -q "Report a problem"
           curl -fsS http://localhost:8000/named | grep -q "We reply within 5 working days"
           curl -fsS http://localhost:8000/api/status | grep -q "latest_record"
+          curl -fsS http://localhost:8000/.well-known/security.txt | grep -q "^Contact: mailto:admin@wherempsstand.com"
           curl -fsS -X POST http://localhost:8000/api/search -H "Content-Type: application/json" \
             -d '{"question": "trial by jury"}' | grep -q '"sources"'
       - name: The owner's commands run in the image, and the nightly housekeeping on the sample data

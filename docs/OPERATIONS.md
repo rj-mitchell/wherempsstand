@@ -169,6 +169,15 @@ the open ones, requests to remove a private person's details first. Close one wi
 `hansard reports close <id> --note "…" [--outcome resolved|dismissed] [--public-note "…"]`; a public note goes to the
 corrections log.
 
+One choice on the form is "A complaint about how we handle your information". It is a report of the kind
+`data-protection`, and the law gives it a timetable of its own (Data Protection Act 2018, section 164A): acknowledge
+it within 30 days of the day it arrived, keep the person told of progress, and tell them the outcome. The email
+that says a new report is waiting names it as a complaint (`deploy/waiting-alert.sh`, from the count
+`waiting.complaints` in the site's check answer), for this site and for each sister site that counts them. Enter it
+in the charity's complaints and requests log, and follow the charity's
+`policies/data-protection/complaints-and-requests.md`. Closing the report deletes its contact address, so reply
+first.
+
 Statements sent from `/named` wait as pending. For each:
 
 1. Confirm who sent it, usually by writing to their parliament.uk, parliament.scot, senedd.wales or
@@ -232,6 +241,30 @@ details, so delete it once the restored site is right
 (`docker compose run --rm -T app sh -c 'rm -f /data/state.sqlite.before-restore*'`). While it is there, another
 restore is refused, so the only copy of what the first restore replaced is never overwritten.
 
+A restore must not bring back what was erased after the backup was made: the contact address of a report closed
+since, a statement withdrawn, declined or removed since (and its confirming address), a briefing withdrawn since.
+The site keeps a record of erasures for this, `erased.jsonl`, beside the database in the data folder: numbers and
+times only, never a name or an address (`src/hansard/erased.py`). The restore command brings the record up to date
+from the database it is about to replace, and the site erases again whatever the record names when it starts, so
+the four commands above are enough. To do it at once and see what was put back:
+
+```bash
+docker compose run --rm -T app hansard reapply-erased
+```
+
+It says, for example, "Erased again after a restore: 1 report contact address(es) deleted, 1 statement(s) ended,
+1 briefing(s) withdrawn." The nightly tidy does the same and notes the day's erasures. Then:
+
+- A report whose address was deleted again is open again, as it was in the backup: close it again
+  (`hansard reports list`).
+- What is deleted by its age (a visitor code, a failed question, an old address) is deleted by the next
+  `hansard tidy`; run it straight after a restore rather than wait for the night.
+- Anything hidden while a concern was decided after the backup was made is shown again: check `hansard reports list`
+  and the complaints and requests log, and hide it again.
+- The record is on the server only. After losing the server and its data folder, there is no record: go through
+  the charity's complaints and requests log for the two months before, and do again by hand what each entry says
+  was deleted, withdrawn or removed.
+
 ## How briefings went
 
 Every question leaves one record: how long each stage took, what it cost, how many sources and how they were
@@ -264,7 +297,8 @@ are kept 13 months.
 says is deleted in time: briefing records after 13 months; failed questions after 90 days; visitor codes, accounts
 and times of day on spending rows once their day is over; old visitor secrets; cached answers past
 `[usage] answer_cache_hours`; weekly reports after 13 months; the right of reply's expired details; and the visitor code on an answer to "Was
-this briefing useful?" after 90 days (the answer and its question are kept). It then
+this briefing useful?" after 90 days (the answer and its question are kept). It erases again anything a restore
+brought back and notes the day's erasures ("Restoring a backup", above). It then
 writes the database file out afresh, since SQLite leaves deleted bytes in the file until it is rewritten.
 `journalctl -u hansard-backup -n 30` shows its lines. If the site is using the database at that moment, the file
 cannot be rewritten: one night of "The database was NOT written out afresh tonight" is ordinary; two nights running

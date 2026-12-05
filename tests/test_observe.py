@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
 from datetime import timedelta
 
@@ -264,3 +265,39 @@ def test_the_family_check_answers_only_with_the_token_and_gives_counts_and_ages(
     assert body["site"] == "hansard" and body["versions"]["package"] == PACKAGE
     assert body["waiting"]["reports"] == 1 and body["waiting"]["statements"] == 0
     assert "xylophonecanary" not in answer.text and "canary-report" not in answer.text
+
+    # A complaint about how the site handles someone's information (the report form's choice; docs/DECISIONS.md,
+    # 66) is a report of a kind of its own, counted apart for the owner's alert, and again a count only
+    assert body["waiting"]["complaints"] == 0
+    token = {"Authorization": "Bearer the-family-check-token"}
+    assert side.post("/api/report", {"kind": "data-protection", "contact": "reader@example.org",
+                                     "message": "You kept my canary-complaint address after closing my report."})[0] == 200
+    answer = side.client.get("/api/check", headers=token)
+    assert (answer.json()["waiting"]["reports"], answer.json()["waiting"]["complaints"]) == (2, 1)
+    assert "canary-complaint" not in answer.text and "reader@example.org" not in answer.text
+    from hansard.replies import COMPLAINT, KINDS
+
+    # what the owner's listing calls it (`hansard reports`)
+    assert KINDS[COMPLAINT] == "A complaint about how information is handled (acknowledge within 30 days)"
+    (complaint,) = [r for r in side.app.state.replies.reports() if r["kind"] == "data-protection"]
+    side.app.state.replies.close(complaint["id"], outcome="resolved", note="Acknowledged and answered.")
+    waiting = side.client.get("/api/check", headers=token).json()["waiting"]
+    assert (waiting["reports"], waiting["complaints"]) == (1, 0)
+    assert side.post("/api/report", {"kind": "privacy-complaint", "message": "No such kind is taken."})[0] == 422
+
+
+def test_the_corrections_page_offers_the_complaint_about_how_information_is_handled():
+    """The family glossary's "The Corrections page": the choice, after "Remove a private person's details" and
+    before "Something else", with the hint that says what happens next, shown when it is chosen (web/src/pages.ts)."""
+    from pathlib import Path
+
+    web = Path(__file__).parents[1] / "web"
+    page = " ".join((web / "corrections.html").read_text().split())
+    choices = re.findall(r'name="kind" value="([a-z-]+)"', page)
+    assert choices == ["correction", "complaint", "statement", "takedown", "data-protection", "general"]
+    assert 'value="data-protection" /> A complaint about how we handle your information</label>' in page
+    assert ('<p id="report-complaint" class="wts-hint" hidden> Tell us what happened. We acknowledge every complaint '
+            "within 30 days, keep you told of progress and tell you the outcome. </p>") in page
+    script = (web / "src" / "pages.ts").read_text()
+    assert 'if (el === complaintNote) el.hidden = chosen !== "data-protection";' in script
+    assert '"data-protection": "data-protection"' in (web / "src" / "statements.ts").read_text()
