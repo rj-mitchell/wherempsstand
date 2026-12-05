@@ -77,8 +77,9 @@ describe("the Where They Stand family binding", () => {
     const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
     const notices = container.querySelectorAll(".wts-foot__notices");
     expect(notices).toHaveLength(1);
-    // the independence line's short form (family/GLOSSARY.md), then the licence sentence, in one paragraph
-    expect(text(notices[0])).toMatch(/^Independent\. Not affiliated with the UK Parliament\. The code is under AGPL-3\.0 and the briefings under CC BY 4\.0\. Contains Parliamentary information/);
+    // the independence line's short form (family/GLOSSARY.md), then the licence paragraph, in one paragraph, led by
+    // the permission ("Use and quote", the owner, 5 December 2026)
+    expect(text(notices[0])).toMatch(/^Independent\. Not affiliated with the UK Parliament\. Quote it, share it, use it: just say where it came from\. The code is under AGPL-3\.0 and the briefings under CC BY 4\.0\. Contains Parliamentary information/);
     // the static pages build the same: partials/footer.html includes the kit's footer, filled in by vite.config.ts
     expect(read("vite.config.ts")).toContain('readFileSync(here("./partials/notices.html"), "utf8").trim()');
   });
@@ -124,6 +125,13 @@ describe("the Where They Stand family binding", () => {
     expect(read("press.html")).toContain("<title>Press | Where MPs Stand</title>");
     expect(read("press.html")).toContain("<h1>Press</h1>");
     expect(read("about.html")).toContain('<a href="/press">Press</a>');
+    // and it opens, straight after its heading, with the family's permission to use it ("Use and quote", the owner,
+    // 5 December 2026)
+    expect(read("press.html").replace(/\s+/g, " ")).toContain(
+      "<h1>Press</h1> <p class=\"intro-text wts-lede\"> Use it. Quote it, cite it, screenshot it and share it, in print, " +
+        "on air or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where MPs " +
+        "Stand and link to the page. </p>",
+    );
     // the kinds of briefing beside the question box
     const app = read("src/App.tsx");
     expect(app).toContain("Detailed briefing <span");
