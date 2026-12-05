@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+from datetime import timedelta
 
 import pytest
 import shared
@@ -204,6 +205,41 @@ def test_the_nightly_tidy_deletes_what_the_privacy_notice_says_is_deleted(site):
     site.clock.advance(days=310)                      # 13 months on: the records themselves go
     run("tidy")
     assert records(site) == []
+
+
+def test_the_nightly_tidy_removes_the_visitor_code_from_feedback_after_90_days(site):
+    """The privacy notice: an answer to "Was this briefing useful?" keeps its visitor code for 90 days, and the
+    answer, the question and the time with no limit (the privacy plan of December 2026, Part B, item 7;
+    docs/DECISIONS.md, 65). `hansard tidy` blanks the code each night, and says how many."""
+    from pathlib import Path
+
+    from hansard.api.usage import FEEDBACK_CODE_DAYS
+
+    assert site.post("/api/feedback", {"question": shared.Q, "useful": True})[0] == 200
+    today = site.clock.now().date()
+    con = sqlite3.connect(site.state.path)
+    (code,) = con.execute("SELECT visitor FROM feedback").fetchone()
+    assert code
+    con.execute("DELETE FROM feedback")
+    for days, useful in ((0, 1), (90, 0), (91, 1), (400, 0)):
+        con.execute("INSERT INTO feedback (at, briefing_key, question, useful, visitor) VALUES (?, NULL, ?, ?, ?)",
+                    (f"{today - timedelta(days=days)}T12:00:00+00:00", f"asked {days} days ago", useful, code))
+    con.commit()
+    con.close()
+    assert f"Feedback: 2 visitor code(s) removed from answers over {FEEDBACK_CODE_DAYS} days old." in run("tidy")
+    con = sqlite3.connect(site.state.path)
+    kept = con.execute("SELECT question, useful, visitor FROM feedback ORDER BY at DESC").fetchall()
+    con.close()
+    assert kept == [("asked 0 days ago", 1, code), ("asked 90 days ago", 0, code), ("asked 91 days ago", 1, None),
+                    ("asked 400 days ago", 0, None)]  # the answers and their questions are all still there
+    assert "Feedback: 0 visitor code(s) removed" in run("tidy")
+    web = Path(__file__).parents[1] / "web"
+    for notice in ("privacy.html", "privacy-measurement.html"):  # and both versions of the notice say so
+        words = " ".join((web / notice).read_text().split())
+        assert "The visitor code is removed after 90 days; the answer, the question and the time are kept with " \
+               "no time limit." in words, notice
+        assert "are kept with no time limit, without their visitor code after 90 days." in words, notice
+    assert FEEDBACK_CODE_DAYS == 90
 
 
 def test_the_family_check_answers_only_with_the_token_and_gives_counts_and_ages(tmp_path, monkeypatch):

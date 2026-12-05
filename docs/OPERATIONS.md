@@ -263,7 +263,8 @@ are kept 13 months.
 `hansard tidy` runs after the nightly backup, whether or not the backup worked. It deletes what the privacy notice
 says is deleted in time: briefing records after 13 months; failed questions after 90 days; visitor codes, accounts
 and times of day on spending rows once their day is over; old visitor secrets; cached answers past
-`[usage] answer_cache_hours`; weekly reports after 13 months; and the right of reply's expired details. It then
+`[usage] answer_cache_hours`; weekly reports after 13 months; the right of reply's expired details; and the visitor code on an answer to "Was
+this briefing useful?" after 90 days (the answer and its question are kept). It then
 writes the database file out afresh, since SQLite leaves deleted bytes in the file until it is rewritten.
 `journalctl -u hansard-backup -n 30` shows its lines. If the site is using the database at that moment, the file
 cannot be rewritten: one night of "The database was NOT written out afresh tonight" is ordinary; two nights running
