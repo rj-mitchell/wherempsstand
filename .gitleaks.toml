@@ -20,7 +20,7 @@ regexes = [
   # deploy/cloudflare.sh's prompt, which says what to paste and holds no key
   '''from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----''',
   # a test's name for a day's file of debates
-  '''source_key = 'debates\d{4}-\d{2}-\d{2}'''',
+  '''source_key = .debates\d{4}-\d{2}-\d{2}''',
   # deploy/.env.example's empty setting
   '''^HANSARD_B2_KEY_ID=$''',
 ]
