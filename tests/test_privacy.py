@@ -23,6 +23,7 @@ from hansard.index.build import Indexer, embed_pending
 from hansard.store.wts import BACKUPS
 
 from .sides import real_side
+from .test_measure import built
 
 CANARY = "What has been said about trial by jury and the xylophonecanary since 2020?"
 ADDRESS = "203.0.113.77"
@@ -249,7 +250,9 @@ def test_the_privacy_notice_names_the_cookie_and_the_logs_as_the_code_keeps_them
 
     deploy = REPO_ROOT / "deploy"
     for name in ("privacy.html", "privacy-measurement.html"):
-        page = " ".join(re.sub(r"<[^>]+>", " ", (REPO_ROOT / "web" / name).read_text()).split())
+        # as the build makes the page: "Complaints", which names the Information Commission, is the family kit's
+        # block since kit 2.9.0 and no longer in the notice's own source (docs/DECISIONS.md, 73)
+        page = " ".join(re.sub(r"<[^>]+>", " ", built((REPO_ROOT / "web" / name).read_text())).split())
         assert f"Signing in sets one cookie, {COOKIE} , which keeps you signed in for 14 days" in page, name
         assert ("at most three files of 10 MB for each of the site’s programs, and 500 MB for the system log of the "
                 "whole server") in page, name
@@ -267,7 +270,9 @@ def test_the_privacy_notices_headings_are_the_familys():
     "Complaints", in that order, under those names (the UX audit of December 2026 found "Legal basis and how long it
     is kept")."""
     for name in ("privacy.html", "privacy-measurement.html"):
-        headings = re.findall(r"<h2[^>]*>([^<]+)</h2>", (REPO_ROOT / "web" / name).read_text())
+        # as the build makes the page: all of these headings but "Legal basis" are the family kit's since kit 2.9.0
+        # (docs/DECISIONS.md, 73), put in from web/partials/privacy/
+        headings = re.findall(r"<h2[^>]*>([^<]+)</h2>", built((REPO_ROOT / "web" / name).read_text()))
         assert headings.index("Outside the UK") < headings.index("Legal basis") < headings.index("Your rights") \
             == headings.index("Complaints") - 1, name
         assert headings[0] == "Data controller", name

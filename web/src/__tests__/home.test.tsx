@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { homePage } from "../../vite.config";
+import { homePage, withPartials } from "../../vite.config";
 
 // The home page arrives with a drawing of the app's home page in its root (web/index.html, <template
 // id="home-static">; vite.config.ts, homePage), which the app replaces when it starts. These tests keep the drawing
@@ -10,16 +10,8 @@ import { homePage } from "../../vite.config";
 
 const web = (p: string) => readFileSync(join(resolve(__dirname, "../.."), p), "utf8");
 
-/** web/index.html with its partials in, as the build's html-partials step does it */
-function built(): string {
-  let html = web("index.html");
-  for (let depth = 0; depth < 5 && html.includes("<!--#include "); depth++) {
-    html = html.replace(/<!--#include (family\/)?([\w-]+)-->/g, (_m, family: string | undefined, name: string) =>
-      web(family ? `public/family/${name}.html` : `partials/${name}.html`),
-    );
-  }
-  return html;
-}
+/** web/index.html with its partials in, by the build's own html-partials step */
+const built = (): string => withPartials(web("index.html"));
 
 /** an element's shape: its tag, classes and text, and the same for its children, comments left out */
 function shape(el: Element): string {

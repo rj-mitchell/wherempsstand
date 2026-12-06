@@ -11,7 +11,8 @@ sends it). On, with a valid tag, and only then:
 - the footer of the static pages gains "Measurement choices" on a line of its own after the notices (the React
   pages draw the same line themselves when the page loads ``measure.js``: web/src/components/SiteFooter.tsx);
 - ``/privacy`` is the measurement version of the notice, ``web/privacy-measurement.html``, which is never served at an
-  address of its own, and which the site refuses to start with while it still says ``NNNNNNN`` or "(draft";
+  address of its own, and which the site refuses to start with while it still says ``NNNNNNN`` (in the family kit's
+  blocks, ``web/partials/privacy/measurement/``, which the build puts into it) or "(draft";
 - every answer carries a content security policy: the front door's own, with the hosts the Google tag needs added
   from the kit's ``measure-csp.json``. The front door passes a policy the site sends, and sends its own only when
   the site sends none (deploy/Caddyfile), so the one switch changes both.
@@ -90,8 +91,8 @@ def notice(dist: Path) -> Path:
         raise SettingsError(f"[ads] measurement is on, but the built site has no {NOTICE}: build the web app again")
     if UNFINISHED.search(path.read_text()):
         raise SettingsError("[ads] measurement is on, but the measurement privacy notice (web/privacy-measurement.html)"
-                            " isn't finished: put in the charity number for NNNNNNN and the date it was last updated,"
-                            " and build again")
+                            " isn't finished: sync the family kit's privacy blocks once they have the charity number"
+                            " for NNNNNNN (web/partials/privacy), put in the date it was last updated, and build again")
     return path
 
 

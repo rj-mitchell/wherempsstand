@@ -39,7 +39,8 @@ build with measurement on: `bash scripts/measure-ci.sh`, after the web build, wi
 The Python tests run offline, with the AI model faked, and need no API key. A `data/settings.local.toml` left by
 `hansard bootstrap --sample` can change what some tests see: move it aside while they run. CI
 (`.github/workflows/ci.yml`) also checks the copy of the family kit in `web/public/family/`, builds the Docker image,
-starts the site in it on the sample data, and checks every page for accessibility problems with axe.
+starts the site in it on the sample data, checks that the kit's privacy blocks (`web/partials/privacy/`) are in the
+privacy notice and at no address of their own, and checks every page for accessibility problems with axe.
 
 The tests that need explaining:
 
@@ -61,8 +62,9 @@ The tests that need explaining:
 - Copy on the site and in the documents is in plain British English, with sentence-case headings and dates written
   as "6 November 2026". The Where They Stand family's style guide (`family/GLOSSARY.md` in the charity's repository)
   has the shared names and wording.
-- The files in `web/public/family/` are copied from the family kit and are not edited here
-  ([docs/DESIGN.md](docs/DESIGN.md)).
+- The files in `web/public/family/` and `web/partials/privacy/` are copied from the family kit and are not edited
+  here ([docs/DESIGN.md](docs/DESIGN.md)). The second folder holds the wording the privacy notices share with every
+  Where They Stand site: to change it, change the kit and sync again.
 - Shared behaviour (settings, caps, checks on briefings, reports, backups) belongs in
   [wts-core](https://github.com/rj-mitchell/wts-core) and reaches this site only as a new version of the
   package.

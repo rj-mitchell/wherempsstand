@@ -18,16 +18,7 @@
         </p>
         <p class="muted small">Last updated 6 December 2026.</p>
 
-        <h2>Data controller</h2>
-        <p>
-          Where MPs Stand is a Where They Stand project. Where They Stand is applying to register as a charity in
-          England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the data
-          controller for the personal information described here. Once it is registered, the charity will be.
-        </p>
-        <p>
-          Contact: <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>, or
-          <a href="mailto:admin@wheretheystand.uk">admin@wheretheystand.uk</a> for the charity.
-        </p>
+        <!--#include privacy/controller-->
 
         <h2>Information stored</h2>
         <dl class="defs">
@@ -164,13 +155,7 @@
             sent to Anthropic’s API to write each briefing. Under Anthropic’s commercial terms, this is not used to
             train its models. See <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a>.
           </li>
-          <li>
-            Cloudflare carries visits to wherempsstand.com to the server, to shield the site from
-            floods of automated requests. It sees each request as it passes, including your IP address, possibly
-            outside the UK, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.
-            Its analytics and visitor tracking are turned off for this site. If it has to check that a visitor isn’t
-            an automated program, it may set a short-lived security cookie for that purpose only.
-          </li>
+          <li><!--#include privacy/cloudflare--></li>
           <li>
             The site runs on a virtual server rented from Hostkey, in a London data centre. Hostkey has no access to
             the site’s data beyond keeping the server running.
@@ -196,18 +181,7 @@
         </ul>
         <p>Nothing is sold or shared for marketing. The site loads no third-party scripts, fonts or trackers.</p>
 
-        <h2>Outside the UK</h2>
-        <p>
-          Cloudflare and Anthropic are based in the United States, so information they handle for us may be processed
-          there. Cloudflare is certified under the UK Extension to the EU–US Data Privacy Framework, and its
-          <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">data processing addendum</a> adds the EU
-          standard contractual clauses with the UK Addendum. Anthropic’s
-          <a href="https://www.anthropic.com/legal/data-processing-addendum">data processing addendum</a> uses the EU
-          standard contractual clauses with the UK Addendum. The off-site copies of our backups are kept by Backblaze
-          in the EU (Amsterdam), which UK law treats as giving adequate protection. Email we receive is kept by Google
-          under its own terms, possibly in the United States, where Google is also certified under the UK Extension.
-          You can ask us for a copy of these safeguards.
-        </p>
+        <!--#include privacy/outside-uk-->
 
         <h2 id="legal-basis">Legal basis</h2>
         <p>
@@ -253,26 +227,9 @@
           body that publishes it.
         </p>
 
-        <h2>Your rights</h2>
-        <p>
-          Under UK data protection law you can ask for a copy of information held about you, ask for it to be
-          corrected or deleted, or ask us to restrict how it is used. Because the site does not know who you are, it
-          may need your help to find it, such as the address of a briefing or the date you sent a report. Email
-          <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>.
-        </p>
-        <p>
-          You also have the right to object to our using information about you on the basis of legitimate interests
-          (see <a href="#legal-basis">Legal basis</a>). Tell us, and we will stop unless our reasons for carrying on
-          outweigh your interests, rights and freedoms.
-        </p>
+        <!--#include privacy/rights-->
 
-        <h2>Complaints</h2>
-        <p>
-          If you’re unhappy with how we have handled information about you, please tell us first at
-          <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>. We acknowledge every complaint within
-          30 days, keep you told of progress and tell you the outcome. You can also complain to the
-          <a href="https://ico.org.uk/make-a-complaint/">Information Commission (the ICO)</a>.
-        </p>
+        <!--#include privacy/complaints-->
       </main>
       <!--#include footer-->
     </div>

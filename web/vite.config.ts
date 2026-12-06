@@ -15,20 +15,37 @@ const versionKit = (html: string) =>
 /** Static pages share one header and footer: <!--#include header--> pulls in partials/header.html, and
  * <!--#include family/shelf--> the Where They Stand family kit's public/family/shelf.html (copied in by the kit's
  * sync.mjs; see docs/DESIGN.md, "The family kit"). The kit's footer.html leaves a place for the site's licence
- * sentence, which is partials/notices.html (src/family.ts does the same for the app). */
+ * sentence, which is partials/notices.html (src/family.ts does the same for the app).
+ *
+ * The two privacy notices take the blocks every Where They Stand site's notice shares from the kit as well (kit
+ * 2.9.0; docs/DECISIONS.md, 73): <!--#include privacy/rights--> pulls in partials/privacy/rights.html, and
+ * <!--#include privacy/measurement/rights--> the same block as it reads while measurement is on. That folder is
+ * written by the kit's sync.mjs --privacy and is not under public/, so nothing in it has an address on the site:
+ * the measurement version is a draft until the charity is registered. */
 const NOTICES = "<!-- wts:notices -->";
+const INCLUDE = /<!--#include (family\/|privacy\/(?:measurement\/)?)?([\w-]+)-->/g;
+
+/** A page's source with its partials put in: the site's own, the kit's family elements and the kit's privacy
+ * blocks. Partials may include other partials (the header includes the seal). */
+export function withPartials(html: string): string {
+  for (let depth = 0; depth < 5 && html.includes("<!--#include "); depth++) {
+    html = html.replace(INCLUDE, (_m, folder: string | undefined, name: string) =>
+      readFileSync(
+        here(folder === "family/" ? `./public/family/${name}.html` : `./partials/${folder ?? ""}${name}.html`),
+        "utf8",
+      ),
+    );
+  }
+  return html;
+}
+
 function partials(): Plugin {
   return {
     name: "html-partials",
     transformIndexHtml: {
       order: "pre",
       handler: (html) => {
-        // partials may include other partials (the header includes the seal)
-        for (let depth = 0; depth < 5 && html.includes("<!--#include "); depth++) {
-          html = html.replace(/<!--#include (family\/)?([\w-]+)-->/g, (_m, family: string | undefined, name: string) =>
-            readFileSync(here(family ? `./public/family/${name}.html` : `./partials/${name}.html`), "utf8"),
-          );
-        }
+        html = withPartials(html);
         html = html.replace(NOTICES, readFileSync(here("./partials/notices.html"), "utf8").trim());
         html = versionKit(html);
         // each page's link preview carries its own title and description
