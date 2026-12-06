@@ -107,8 +107,8 @@ describe("the Where They Stand family binding", () => {
     expect(app).toContain("Skip to main content");
     for (const text of [header, app]) expect(text).toContain('aria-label="Main"');
     const missing = read("404.html");
-    expect(missing).toContain("We can’t find a page at this address. It may have been mistyped, or the page may have moved.");
-    expect(missing).toContain("[Hon. Members: “Where?”]");
+    expect(missing).toContain('<p class="intro-text wts-lede interjection">[Hon. Members: “Where?”]</p>');
+    expect(missing).not.toContain("We can’t find a page at this address");
     expect(missing).toContain('If a link on this site brought you here, please <a href="/corrections#report">tell us</a>.');
     for (const [page, name] of [["about", "About"], ["methodology", "Methodology"], ["use-it", "Use it"], ["corrections", "Corrections"], ["privacy", "Privacy"], ["small-print", "The small print"]]) {
       expect(read(`${page}.html`), page).toContain(`<title>${name} | Where MPs Stand</title>`);

@@ -26,7 +26,10 @@ def test_the_front_door_sends_the_familys_security_headers_for_every_site_on_the
     for name, block in BLOCKS.items():
         policy = dict(d.split(" ", 1) for d in header(block, "Content-Security-Policy").split("; "))
         assert policy["default-src"] == "'self'", name
-        assert policy["object-src"] == "'none'" and policy["base-uri"] == "'self'", name
+        assert policy["object-src"] == "'none'" and policy["base-uri"] == "'none'", name
+        # no inline styles, on any site served through the front door (the audit of 6 December 2026; decision 78)
+        assert policy["style-src"] == "'self'", name
+        assert "'unsafe-inline'" not in header(block, "Content-Security-Policy"), name
         assert policy["form-action"] == "'self'" and policy["frame-ancestors"] == "'none'", name
         assert "*" not in header(block, "Content-Security-Policy"), name
         hsts = header(block, "Strict-Transport-Security")

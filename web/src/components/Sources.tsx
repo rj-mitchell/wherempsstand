@@ -44,7 +44,7 @@ export function SourceList({
   const beside = besideCards(sources, statements);
   const groups: [string, SourceCard[]][] = [];
   for (const s of sources) {
-    const g = s.kind === "division" ? "Votes (divisions)" : s.group ?? "Other";
+    const g = s.kind === "division" ? "Votes (divisions)" : s.group || "Other";
     const hit = groups.find(([name]) => name === g);
     if (hit) hit[1].push(s);
     else groups.push([g, [s]]);
@@ -59,11 +59,11 @@ export function SourceList({
       <div className="sources-body">
         {groups.map(([g, items]) => (
           <section key={g} className="source-group">
-            <h3>{g}</h3>
+            <h2>{g}</h2>
             <ol className="wts-sources">
               {items.map((s) => (
                 <SourceItem key={s.n} source={s} onOpen={onOpen}>
-                  {beside.get(s.n)?.map((st) => <StatementBox key={st.id} s={st} level={4} anchor={besideAnchor(st)} />)}
+                  {beside.get(s.n)?.map((st) => <StatementBox key={st.id} s={st} level={3} anchor={besideAnchor(st)} />)}
                 </SourceItem>
               ))}
             </ol>

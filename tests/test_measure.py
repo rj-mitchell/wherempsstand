@@ -205,7 +205,8 @@ def test_on_every_answer_carries_the_front_doors_policy_with_exactly_the_kits_ho
         for name in ("default-src", "style-src", "frame-ancestors"):
             assert directives[name] == base[name]
         assert set(directives) == {*base, "script-src", "frame-src"}
-        assert "*" not in policy and "'unsafe-inline'" not in policy.replace("style-src 'self' 'unsafe-inline'", "")
+        assert "*" not in policy and "'unsafe-inline'" not in policy  # not even for styles (decision 78)
+        assert directives["style-src"] == ["'self'"] and directives["base-uri"] == ["'none'"]
 
 
 def test_the_front_doors_policy_is_the_one_the_site_extends():

@@ -83,7 +83,18 @@ function Charts() {
           <legend>Split the count</legend>
           {BY.map(([k, label]) => (
             <label key={k}>
-              <input type="radio" name="by" value={k} checked={by === k} onChange={() => setBy(k)} /> {label}
+              <input
+                type="radio"
+                name="by"
+                value={k}
+                checked={by === k}
+                onChange={() => {
+                  setBy(k);
+                  // with a chart on the page, a new split redraws it at once, and the address follows (WMS-07)
+                  if (query) setQuery({ q: query.q, by: k });
+                }}
+              />{" "}
+              {label}
             </label>
           ))}
         </fieldset>

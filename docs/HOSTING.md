@@ -265,8 +265,9 @@ certificate, connections not through Cloudflare closed, a 1 MB request limit, th
 site's visitors to its container over a shared Docker network called `sites`.
 
 The security headers are the family's set, the same for every site on the server (`deploy/Caddyfile`;
-`tests/test_security.py`): a content security policy that takes everything from the site alone, with `object-src
-'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; `Strict-Transport-Security` for a year,
+`tests/test_security.py`): a content security policy that takes everything from the site alone, with no inline
+styles (`style-src 'self'`), `object-src 'none'`, `base-uri 'none'`, `form-action 'self'` and `frame-ancestors
+'none'`; `Strict-Transport-Security` for a year,
 with no `preload`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`;
 `X-Frame-Options: DENY`; and a `Permissions-Policy` that turns off the camera, microphone, location, payment and USB,
 none of which any page uses. A change to them goes live for all four sites when `update.sh` reloads Caddy.

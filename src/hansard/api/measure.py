@@ -35,9 +35,11 @@ from hansard.config import Settings
 MEASURES = "briefing_read source_opened download donate_click report_sent"
 _TAG = re.compile(r"(?:AW|G|GT)-[A-Za-z0-9]+")
 # The content security policy the front door sends for this site (deploy/Caddyfile), which the site's own policy
-# extends while measuring. tests/test_measure.py holds the two to the same words.
-FRONT_DOOR_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-                  "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+# extends while measuring. tests/test_measure.py holds the two to the same words. No 'unsafe-inline' and no <base>
+# at all (docs/DECISIONS.md, 78): no page has a <style> or a style attribute, and the Google tag's documented policy,
+# the kit's measure-csp.json, asks for no style-src, so the measurement version needs none either.
+FRONT_DOOR_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; "
+                  "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 # The measurement version of the privacy notice, in the built site, and the words that mark it unfinished
 NOTICE = "privacy-measurement.html"
 UNFINISHED = re.compile(r"NNNNNNN|\(draft\b")

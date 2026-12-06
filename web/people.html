@@ -13,10 +13,24 @@
         <h1>MPs and peers</h1>
         <p class="intro-text wts-lede">What each member has said in Parliament, with their roles, majorities and votes.</p>
         <h2 id="find">Find a member</h2>
-        <label for="people-search">Name, constituency or party</label>
+        <!-- the search box, a party to narrow the list to and "Clear", which empties both and puts the cursor back in
+             the box (the charity's audit of 6 December 2026, WMS-06; docs/DECISIONS.md, 77). The list is filtered in
+             the browser (peopleIndex.ts), so the party and Clear appear once the scripts have started. -->
+        <div class="people-find">
+          <div class="people-find__field">
+            <label for="people-search">Name, constituency or party</label>
+            <input id="people-search" type="search" class="wts-field people-search" aria-describedby="people-search-hint" placeholder="for example Benn" />
+          </div>
+          <div class="people-find__field" id="people-party-field" hidden>
+            <label for="people-party">Party</label>
+            <select id="people-party" class="wts-field">
+              <option value="">All parties</option>
+            </select>
+          </div>
+          <button type="button" id="people-clear" class="wts-button wts-button--secondary" hidden>Clear</button>
+        </div>
         <p class="muted small" id="people-search-hint">Sitting MPs and peers are listed below. Type three letters or more
           to include former MPs and peers since 1997.</p>
-        <input id="people-search" type="search" class="wts-field people-search" aria-describedby="people-search-hint" placeholder="for example Benn" />
         <details class="page-more" id="your-mp">
           <summary>Find an MP by postcode</summary>
         <form id="postcode-form" class="ask-about" novalidate>

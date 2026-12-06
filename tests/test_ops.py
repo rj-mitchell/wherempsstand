@@ -300,6 +300,7 @@ def test_what_the_nightly_tidy_deletes_is_gone_from_the_files_bytes_and_from_the
         "Right of reply: 1 statement(s) nobody decided in three months declined, 1 old open report(s) lost their "
         "contact details, 0 confirming address(es) deleted three months after their statements ended.",
         "Feedback: 0 visitor code(s) removed from answers over 90 days old.",  # the site's second step (decision 70)
+        "Visit counts: 2 visitor code(s) of earlier days counted into their daily totals and deleted.",  # (74)
         "Reports: 0 closed more than 6 years ago had what was written in them deleted.",  # its third (decision 72)
         # and its fourth (decision 71): nothing had been restored, and what this database holds as erased is noted
         # for the day something is (its reports without a contact address, its ended statements and its

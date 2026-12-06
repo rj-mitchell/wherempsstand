@@ -325,8 +325,10 @@ PRIVATE_PAGES = ("/api/me", "/admin", "/admin.html")  # and these addresses exac
 
 # Old page addresses and where they are now (kit 2.8.0; the owner, 5 December 2026). /terms goes to the page itself,
 # whose first section is the terms, so that an old /terms#reuse link keeps its section: browsers keep the link's
-# fragment only where the new address names none.
-MOVED_PAGES = {"press": "/use-it", "terms": "/small-print", "accessibility": "/small-print#accessibility"}
+# fragment only where the new address names none. /data is the family's address for a site's data page, which here
+# is /developers (the owner, 6 December 2026; docs/DECISIONS.md, 75).
+MOVED_PAGES = {"press": "/use-it", "terms": "/small-print", "accessibility": "/small-print#accessibility",
+               "data": "/developers"}
 
 # How long browsers and Cloudflare may keep the family kit's files (web/public/family). Its style sheets keep fixed
 # names, so every page asks for them with the kit's hash in the address (/family/family.css?v=<hash>, from the kit's

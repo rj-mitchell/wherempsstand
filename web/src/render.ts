@@ -85,9 +85,16 @@ export function segmentsToMarkdown(segments: Segment[]): string {
     .join("");
 }
 
-/** The question is the page's h2, so a briefing's own headings start at h3 (keeps the outline in order). */
-export function demoteHeadings(html: string): string {
-  return html.replace(/<(\/?)h([1-6])\b/g, (_m, close: string, level: string) => `<${close}h${Math.min(Number(level) + 2, 6)}`);
+/** A briefing's own headings, moved so the highest of them is an h2 (``top``), whatever level the model wrote
+ * them at ("#" or, more often, "##"), with the rest kept in step below it. The question is the page's h1 on a
+ * briefing (docs/DECISIONS.md, 76), so the outline runs h1, h2, h3 with no level skipped. */
+export function demoteHeadings(html: string, top = 2): string {
+  const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  if (!levels.length) return html;
+  const by = top - Math.min(...levels);
+  return html.replace(/<(\/?)h([1-6])\b/g, (_m, close: string, level: string) =>
+    `<${close}h${Math.max(1, Math.min(Number(level) + by, 6))}`,
+  );
 }
 
 /** A line that is only a bold group label ("**Ministers - supportive**") stands on its own above its text: the
