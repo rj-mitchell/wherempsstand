@@ -770,6 +770,72 @@ def test_sign_in_attempts_are_throttled_per_address_whatever_email_is_tried(api)
     assert codes[:20] == [401] * 20 and codes[20] == 429
 
 
+def test_the_session_cookie_is_secure_everywhere_but_plain_http_on_a_local_host(api):
+    """The privacy plan of December 2026 (Part C, item 2; docs/DECISIONS.md, 65). The cookie is HttpOnly, SameSite=Lax
+    and Secure. The site is told the visitor's scheme by its front door (the Dockerfile runs `hansard serve
+    --behind-proxy`), and the cookie is Secure at a public address even when that is lost and the request looks
+    like plain HTTP. Only plain HTTP on a local host, a maintainer's own computer, gets a cookie without it, so
+    signing in still works there. Signing out sends the same attributes back."""
+    from pathlib import Path
+
+    from hansard.api.auth import COOKIE, local_host, secure_cookie
+
+    client, _ = api
+    body = {"email": "researcher@example.org", "password": "correct horse battery"}
+
+    def cookie(base_url, path="/api/auth/login"):
+        r = TestClient(client.app, base_url=base_url).post(path, json=body)
+        assert r.status_code == 200, r.text
+        return r.headers["set-cookie"]
+
+    for address in ("https://wherempsstand.com", "http://wherempsstand.com", "https://localhost",
+                    "http://203.0.113.9:8000"):
+        set_cookie = cookie(address)
+        assert set_cookie.startswith(f"{COOKIE}=") and "; Secure" in set_cookie, address
+        assert "HttpOnly" in set_cookie and "SameSite=lax" in set_cookie and "Path=/" in set_cookie
+        assert "; Secure" in cookie(address, "/api/auth/logout"), address
+    for address in ("http://localhost:8000", "http://127.0.0.1:8000", "http://[::1]:8000", "http://testserver",
+                    "http://app:8000"):
+        assert "; Secure" not in cookie(address) and "HttpOnly" in cookie(address), address
+    assert local_host(None) and not local_host("wherempsstand.com") and not secure_cookie("http", "localhost")
+    # the front door's headers are trusted where the site is deployed: uvicorn then sees the visitor's scheme
+    assert '"--behind-proxy"' in (Path(__file__).parents[1] / "Dockerfile").read_text()
+
+
+def test_passwords_are_kept_as_argon2id_hashes(api):
+    """Never the password, and never a fast hash: Argon2id, with its parameters and a salt in the stored value."""
+    _, state = api
+    with state.connect() as con:
+        hashes = [r[0] for r in con.execute("SELECT password_hash FROM users")]
+    assert len(hashes) == 2 and all(h.startswith("$argon2id$") for h in hashes)
+    assert "correct horse battery" not in " ".join(hashes) and len(set(hashes)) == 2
+
+
+def test_account_and_admin_answers_are_never_stored(api, public):
+    """`Cache-Control: no-store` on signing in and out, on who is signed in, on the admin page and everything it
+    asks for, and on any answer of the API to a request that carries a session or the admin token: with or without
+    the right to see it. What everyone is given stays as it was."""
+    client, _ = api
+    assert client.post("/api/auth/login", json={"email": "x@example.org", "password": "no"}).headers[
+        "cache-control"] == "no-store"
+    assert login(client, "admin@example.org", "admin password 123").headers["cache-control"] == "no-store"
+    for path in ("/api/me", "/api/admin/usage", "/api/admin/reports", "/api/meta"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-store", path
+    assert client.post("/api/auth/logout").headers["cache-control"] == "no-store"
+    nobody = TestClient(client.app)
+    for path in ("/api/me", "/api/admin/usage"):  # refused, and still not stored
+        r = nobody.get(path)
+        assert r.status_code in (401, 403) and r.headers["cache-control"] == "no-store", path
+    assert nobody.get("/api/admin/usage", headers={"Authorization": "Bearer wrong"}).headers[
+        "cache-control"] == "no-store"
+    assert "cache-control" not in nobody.get("/api/health").headers
+
+    open_site, _, _ = public  # on the open site, a reader with no session is answered as before
+    assert open_site.get("/api/me").headers["cache-control"] == "no-store"
+    assert "no-store" not in open_site.get("/api/meta").headers.get("cache-control", "")
+
+
 def test_pages_without_their_own_image_share_the_family_card():
     from pathlib import Path
 

@@ -875,7 +875,8 @@ app.add_typer(ops_commands(SITE, lambda: _settings(), BACKUPS, OPS_WORDING, cloc
 # day (with the row's time of day) and the secret the code was made with, cached answers past their week, weekly
 # reports after 13 months, the copy of the database made before the move onto the shared package once it is older
 # than the backups; then the right of reply's (a statement's confirming address three months after it ends, what
-# nobody decided in three months). While the site's old tables are still in the file it keeps them to the same
+# nobody decided in three months), and the feedback's (the visitor code on an answer to "Was this briefing
+# useful?" after 90 days). While the site's old tables are still in the file it keeps them to the same
 # promises, and drops them on their day (hansard/store/wts.py, OLD_TABLES). Last, the file is written out afresh,
 # and the command says plainly when it could not be. `hansard propose-questions` writes, for the owner to approve,
 # test questions proposed from real use (docs/EVALUATION.md).
@@ -899,6 +900,14 @@ def _embedder() -> Any:
     return get_embedder(_settings())
 
 
+def _tidy_feedback() -> list[str]:
+    from hansard.api.usage import FEEDBACK_CODE_DAYS, forget_feedback_codes
+    from hansard.store.state import StateDB
+
+    n = forget_feedback_codes(StateDB(_settings().state_db), CLOCK)
+    return [f"Feedback: {n} visitor code(s) removed from answers over {FEEDBACK_CODE_DAYS} days old."]
+
+
 app.add_typer(stats_commands(
     SITE, lambda: _core(),
     thresholds=lambda: _settings().section("alerts"),  # empty until the owner sets them
@@ -911,7 +920,9 @@ app.add_typer(stats_commands(
     # itself, in this order: its own deletions (old records, visitor codes and accounts of days gone by, notes of
     # failed briefings, old visitor secrets, cached answers past their hours, old and unfinished copies); then
     # this step; then the old tables, after it; and last the file written out afresh.
-    also_tidy=[replies_tidy(lambda: owner.replies_for(_settings(), CLOCK), owner.WORDING)],
+    # and then the feedback's: the visitor code on an answer to "Was this briefing useful?" goes after 90 days
+    also_tidy=[replies_tidy(lambda: owner.replies_for(_settings(), CLOCK), owner.WORDING),
+               lambda: _tidy_feedback()],
     cache_hours=lambda: float(_settings().usage["answer_cache_hours"]),
     # no question of a briefing that is hidden while a concern about it is decided is proposed as a test question
     proposals_leave_out=lambda briefing: owner.replies_for(_settings(), CLOCK).hidden(f"/b/{briefing}") is not None,
