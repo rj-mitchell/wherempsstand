@@ -109,15 +109,32 @@ copied into `web/public/family/` by the kit's `sync.mjs`:
 The kit's files are used as they are and never edited here. The static pages include them at build time
 (`<!--#include family/shelf-->` in the partials, `web/vite.config.ts`), and the React pages read the same files
 (`web/src/family.ts`), so the two cannot drift. A test (`web/src/__tests__/family.test.tsx`) checks the copy against
-the hash in its `VERSION` file, and that every page carries the family elements; CI checks the kit version. To
-update the kit, from a checkout of the charity's repository:
+the hash in its `VERSION` file, and that every page carries the family elements; CI checks the kit version.
+
+Since kit 2.9.0 (decision 73) the kit also words the six blocks every Where They Stand site's privacy notice shares:
+"Data controller", the paragraph about Cloudflare, "Outside the UK", "Your rights", "Complaints" and, in the notice
+used while measurement is on, "Measuring visits for Google's advertising grant". The kit's `sync.mjs --privacy
+<folder>` writes them for this site into `web/partials/privacy/`: a `VERSION` with a hash of the rest,
+`privacy.json` (the blocks as data, which this site does not read), five HTML files for today's notice, and
+`measurement/` with six for the measurement version. `web/privacy.html` and `web/privacy-measurement.html` take each
+block with a line such as `<!--#include privacy/rights-->` or `<!--#include privacy/measurement/rights-->`, put in at
+build time by the same step (`withPartials` in `web/vite.config.ts`); the sections between the blocks are the
+site's own. The folder is beside the site's other partials and not under `web/public/`, so the build reads it and
+never copies it, and nothing in it has an address on the site: the measurement version is a draft until the charity
+is registered, and says "charity number NNNNNNN". `web/src/__tests__/privacy.test.ts` checks the folder against the
+hash in its `VERSION` and against the kit version of `web/public/family/`, and that each notice as built holds each
+block once; `tests/test_measure.py` checks the same of the notice as served, and that a request for one of the
+folder's files is not answered with it.
+
+To update the kit, from a checkout of the charity's repository:
 
 ```bash
-node <charity checkout>/family/kit/sync.mjs --site mps --out web/public/family
+node <charity checkout>/family/kit/sync.mjs --site mps --out web/public/family --privacy web/partials/privacy
 cp web/public/family/favicon.ico web/public/family/apple-touch-icon.png web/public/
 ```
 
-Then raise the version in the `kit` job of `.github/workflows/ci.yml` in the same change.
+Then raise the version in the `kit` job of `.github/workflows/ci.yml` in the same change. To check a copy without
+writing anything, add `--check` to the first command.
 
 ## The briefing
 

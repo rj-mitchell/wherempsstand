@@ -32,7 +32,8 @@ Parliament's logo or the crowned portcullis.
   Vite, and static pages for the rest. [wts-core](https://github.com/rj-mitchell/wts-core), shared by the Where They
   Stand sites, provides settings, spending caps, the answer cache, saved briefings, the checks on briefings, the
   model client, reports and the right of reply, backups and the evaluation harness. `web/public/family/` is the
-  family's design kit, copied in from the charity's repository and never edited here. `config/` holds the settings
+  family's design kit, copied in from the charity's repository and never edited here, and `web/partials/privacy/`
+  the wording every Where They Stand site's privacy notice shares, from the same kit. `config/` holds the settings
   and topic briefings, `data_static/` lookups and saved reference data, `eval/` the test set and `deploy/` the
   server's Docker Compose setup, Caddy configuration and timers.
 

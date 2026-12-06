@@ -1,8 +1,11 @@
 <!doctype html>
 <!-- The privacy notice while measurement for Google Ad Grants is on ([ads] in config/settings.toml; docs/DECISIONS.md,
-     50), served at /privacy then and only then, and never at an address of its own (hansard/api/measure.py). A draft
-     until the charity is registered: before turning measurement on, put the charity number in the data controller's
-     paragraph and the date in "Last updated" (the site refuses to start with either still a placeholder). -->
+     50), served at /privacy then and only then, and never at an address of its own (hansard/api/measure.py). The
+     blocks every Where They Stand site's notice shares are the family kit's, as they read while measurement is on
+     (partials/privacy/measurement/, written by the kit's sync.mjs; docs/DECISIONS.md, 73). A draft until the charity
+     is registered: before turning measurement on, sync the kit once it has the charity number in the data
+     controller's paragraph, and put the date in "Last updated" (the site refuses to start with either still a
+     placeholder). -->
 <html lang="en-GB">
   <head>
     <!--#include head-->
@@ -21,15 +24,7 @@
         </p>
         <p class="muted small">Last updated 6 December 2026 (draft, for when measurement is turned on).</p>
 
-        <h2>Data controller</h2>
-        <p>
-          Where MPs Stand is a Where They Stand project. Where They Stand, a charitable incorporated organisation
-          registered in England and Wales (charity number NNNNNNN), is the data controller.
-        </p>
-        <p>
-          Contact: <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>, or
-          <a href="mailto:admin@wheretheystand.uk">admin@wheretheystand.uk</a> for the charity.
-        </p>
+        <!--#include privacy/measurement/controller-->
 
         <h2>Information stored</h2>
         <dl class="defs">
@@ -116,49 +111,7 @@
           </dd>
         </dl>
 
-        <h2 id="measurement">Measuring visits for Google’s advertising grant</h2>
-        <p>
-          Where They Stand advertises its sites on Google Search with Google Ad Grants, free advertising that Google
-          gives charities. To keep the grant, it has to show Google that the ads lead people to use the sites. So, only
-          if you agree, this site uses the Google tag to tell Google when you finish reading a briefing, open a source,
-          download a briefing (in Word, or by printing it or saving it as a PDF), follow the Donate link or send a
-          report or a statement. That is all it tells Google about: no list of the pages you read, and never your
-          questions, the briefings written for them or anything you type.
-        </p>
-        <p>
-          Nothing is loaded from Google until you choose. A box at the top of the page asks you, with “Accept” and
-          “Reject”. If you reject, or don’t choose, nothing is loaded from Google and no cookie is set. If you accept,
-          your browser loads the Google tag from Google, which sets cookies whose names start “_gcl_” on this site, and
-          sends Google your IP address, details of your browser, the address of the page and the action. Google uses
-          them to count how many visits from its ads led to that action. Of the page’s address, and of the address you
-          came from, only the path is sent, never anything after a “?” or a “#”, so a question in a page’s address (as
-          in a link to the home page with a question filled in) is never sent to Google.
-        </p>
-        <p>
-          Google LLC, in the United States, receives this information as an independent controller, for its own
-          purposes, under the
-          <a href="https://business.safety.google/adscontrollerterms/">Google Ads Controller-Controller Data Protection
-          Terms</a>. How it uses it is set out in <a href="https://policies.google.com/privacy">Google’s privacy
-          policy</a> and on its <a href="https://business.safety.google/privacy/">Business Data Responsibility</a>
-          page. Google says its “_gcl_” cookies last for 90 days
-          (<a href="https://policies.google.com/technologies/cookies">how Google uses cookies</a>), and explains how
-          long it keeps what it collects in <a href="https://policies.google.com/technologies/retention">how Google
-          retains data</a>.
-        </p>
-        <p>
-          The legal basis is your consent. We keep only your choice, and the day you made it, in your own browser (in
-          its local storage, not in a cookie), and we never receive it. After a year you are asked again.
-        </p>
-        <p>
-          To change your mind, use “Measurement choices” at the foot of any page. Choosing “Reject” after accepting
-          deletes Google’s cookies on this site and reloads the page with nothing from Google. Clearing this site’s data
-          in your browser also removes them, and your choice. Withdrawing your consent does not affect measurement made
-          before you withdrew it.
-        </p>
-        <p>
-          No ads are ever shown on this site or on the charity’s other sites, and nothing on them is personalised. The
-          Google tag is told not to use your visit to personalise ads.
-        </p>
+        <!--#include privacy/measurement/measurement-->
 
         <h2>Information about members of Parliament</h2>
         <p>
@@ -210,13 +163,7 @@
             sent to Anthropic’s API to write each briefing. Under Anthropic’s commercial terms, this is not used to
             train its models. See <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a>.
           </li>
-          <li>
-            Cloudflare carries visits to wherempsstand.com to the server, to shield the site from
-            floods of automated requests. It sees each request as it passes, including your IP address, possibly
-            outside the UK, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.
-            Its analytics and visitor tracking are turned off for this site. If it has to check that a visitor isn’t
-            an automated program, it may set a short-lived security cookie for that purpose only.
-          </li>
+          <li><!--#include privacy/measurement/cloudflare--></li>
           <li>
             Google, only if you agree to measurement: it is told when you take one of the actions above, as an
             independent controller (see <a href="#measurement">Measuring visits for Google’s advertising grant</a>).
@@ -249,19 +196,7 @@
           scripts, fonts or trackers; if you do, it loads the Google tag and nothing else.
         </p>
 
-        <h2>Outside the UK</h2>
-        <p>
-          Cloudflare and Anthropic are based in the United States, so information they handle for us may be processed
-          there. Cloudflare is certified under the UK Extension to the EU–US Data Privacy Framework, and its
-          <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">data processing addendum</a> adds the EU
-          standard contractual clauses with the UK Addendum. Anthropic’s
-          <a href="https://www.anthropic.com/legal/data-processing-addendum">data processing addendum</a> uses the EU
-          standard contractual clauses with the UK Addendum. The off-site copies of our backups are kept by Backblaze
-          in the EU (Amsterdam), which UK law treats as giving adequate protection. If you agree to measurement, what
-          the Google tag sends goes to Google LLC in the United States. Email we receive is kept by Google under its
-          own terms, possibly in the United States. Google is certified under the UK Extension to the EU–US Data
-          Privacy Framework. You can ask us for a copy of these safeguards.
-        </p>
+        <!--#include privacy/measurement/outside-uk-->
 
         <h2 id="legal-basis">Legal basis</h2>
         <p>
@@ -308,28 +243,9 @@
           body that publishes it.
         </p>
 
-        <h2>Your rights</h2>
-        <p>
-          Under UK data protection law you can ask for a copy of information held about you, ask for it to be
-          corrected or deleted, or ask us to restrict how it is used. You can withdraw your consent to measurement at
-          any time, as above, from “Measurement choices” at the foot of any page; this does not affect measurement
-          made before you withdrew it. Because the site does not know who you are, it may need your help to find it,
-          such as the address of a briefing or the date you sent a report. Email
-          <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>.
-        </p>
-        <p>
-          You also have the right to object to our using information about you on the basis of legitimate interests
-          (see <a href="#legal-basis">Legal basis</a>). Tell us, and we will stop unless our reasons for carrying on
-          outweigh your interests, rights and freedoms.
-        </p>
+        <!--#include privacy/measurement/rights-->
 
-        <h2>Complaints</h2>
-        <p>
-          If you’re unhappy with how we have handled information about you, please tell us first at
-          <a href="mailto:admin@wherempsstand.com">admin@wherempsstand.com</a>. We acknowledge every complaint within
-          30 days, keep you told of progress and tell you the outcome. You can also complain to the
-          <a href="https://ico.org.uk/make-a-complaint/">Information Commission (the ICO)</a>.
-        </p>
+        <!--#include privacy/measurement/complaints-->
       </main>
       <!--#include footer-->
     </div>

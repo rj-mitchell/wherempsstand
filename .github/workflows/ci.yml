@@ -1,6 +1,7 @@
 # Checks every push and pull request: lint and the tests (offline: the model is faked), the web app (types, tests,
 # build), that the family kit's copy in web/public/family/ is the version this site was last synced to, that the
-# server image builds and the site starts inside it on the sample data, and every page for accessibility problems
+# server image builds and the site starts inside it on the sample data (with the kit's privacy blocks in the notice
+# and at no address of their own), and every page for accessibility problems
 # (scripts/a11y.mjs). Two more jobs are this site's own: "secrets" scans the repository and its history for secrets
 # and the tests for real email addresses, and "measurement" runs the consent banner in a real browser.
 #
@@ -30,11 +31,13 @@ jobs:
       working-directory: web
 
   # The Where They Stand family kit version last synced into web/public/family/. Raise it in the same change as a
-  # new sync.
+  # new sync. The same sync writes the privacy notices' shared blocks into web/partials/privacy/ (--privacy); the
+  # web job's tests hold that folder to the same kit version and to the hash in its VERSION
+  # (web/src/__tests__/privacy.test.ts).
   kit:
     uses: rj-mitchell/wts-core/.github/workflows/kit.yml@v0.4.0
     with:
-      version: "2.8.3"
+      version: "2.9.0"
       site: mps
       path: web/public/family
 
@@ -122,8 +125,25 @@ jobs:
           curl -fsS http://localhost:8000/named | grep -q "We reply within 5 working days"
           curl -fsS http://localhost:8000/api/status | grep -q "latest_record"
           curl -fsS http://localhost:8000/.well-known/security.txt | grep -q "^Contact: mailto:admin@wherempsstand.com"
+          # the privacy notice has the family kit's blocks in it, put in by the build
+          curl -fsS http://localhost:8000/privacy | grep -q "<h2>Data controller</h2>"
+          curl -fsS http://localhost:8000/privacy | grep -q "Contact: <a href=\"mailto:admin@wherempsstand.com\">"
+          if curl -fsS http://localhost:8000/privacy | grep -q -e "#include" -e "NNNNNNN"; then exit 1; fi
           curl -fsS -X POST http://localhost:8000/api/search -H "Content-Type: application/json" \
             -d '{"question": "trial by jury"}' | grep -q '"sources"'
+      - name: The kit's privacy blocks are at no address
+        run: |
+          # The folder the build reads them from (web/partials/privacy) is not in the built site: its measurement
+          # version is a draft that says "charity number NNNNNNN" (docs/DECISIONS.md, 73). Only the measurement
+          # notice, which is never served while it is a draft, holds the placeholder.
+          test "$(docker exec wts sh -c 'grep -rl NNNNNNN /app/web/dist')" = /app/web/dist/privacy-measurement.html
+          docker exec wts sh -c '! ls -d /app/web/dist/partials /app/web/dist/privacy /app/web/dist/measurement /app/web/dist/privacy.json 2>/dev/null | grep .'
+          for path in partials/privacy/measurement/controller.html partials/privacy/privacy.json \
+                      privacy/measurement/controller.html privacy/controller.html privacy.json privacy-measurement; do
+            code="$(curl -s -o /tmp/answer -w '%{http_code}' "http://localhost:8000/$path")"
+            test "$code" = 404 || { echo "/$path answered $code"; exit 1; }
+            ! grep -q -e NNNNNNN -e "Data controller" /tmp/answer || { echo "/$path gave the kit's block"; exit 1; }
+          done
       - name: The owner's commands run in the image, and the nightly housekeeping on the sample data
         run: |
           docker exec wts hansard check-settings

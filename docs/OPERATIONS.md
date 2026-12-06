@@ -389,8 +389,10 @@ checklist](https://github.com/rj-mitchell/wheretheystand-charity/blob/main/plans
 
 1. In the Google Ads account, create the conversion actions this site has (`briefing_read`, `source_opened`,
    `download`, `donate_click`, `report_sent`) from the Google tag's events, and note the tag's ID (`AW-…`).
-2. Finish the measurement notice, `web/privacy-measurement.html`: the charity number for `NNNNNNN`, and the date in
-   "Last updated" in place of the draft's. Check the Google entity the account's terms name. Merge it. Until then the
+2. Finish the measurement notice. The charity number for `NNNNNNN` is in the family kit's blocks
+   (`web/partials/privacy/measurement/`), which are not edited here: once the kit has the number, sync it again
+   ([DESIGN.md](DESIGN.md), "The family kit"). Then, in `web/privacy-measurement.html`, put the date in "Last
+   updated" in place of the draft's. Check the Google entity the account's terms name. Merge it. Until then the
    site refuses to start with measurement on, and `update.sh` stops before anything is restarted
    (`hansard check-settings` says why).
 3. Add to `/opt/hansardgpt/deploy/.env`:
