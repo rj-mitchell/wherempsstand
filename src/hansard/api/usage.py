@@ -79,6 +79,20 @@ def record_feedback(state: StateDB, briefing_key: str | None, question: str, use
                     (utcnow(), briefing_key, question[:500], int(useful), visitor))
 
 
+# How long an answer to "Was this briefing useful?" keeps the visitor code it arrived with (the privacy notice
+# says so). The answer, its question and its time are kept, with nothing to say whose they were.
+FEEDBACK_CODE_DAYS = 90
+
+
+def forget_feedback_codes(state: StateDB, clock: Clock = SYSTEM_CLOCK, days: int = FEEDBACK_CODE_DAYS) -> int:
+    """Blank the visitor code on every answer to "Was this briefing useful?" more than ``days`` days old, and say
+    how many were blanked (`hansard tidy`, each night)."""
+    before = (clock.now() - timedelta(days=days)).date().isoformat()
+    with state.connect() as con:
+        return con.execute("UPDATE feedback SET visitor = NULL WHERE visitor IS NOT NULL AND substr(at, 1, 10) < ?",
+                           (before,)).rowcount
+
+
 def alerts(parts: DeskParts, state: StateDB) -> list[dict[str, str]]:
     """Things the operator should know about now: recent failures and spending close to the caps."""
     out: list[dict[str, str]] = []

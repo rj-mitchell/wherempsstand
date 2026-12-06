@@ -43,6 +43,7 @@ from hansard.api.auth import (
     authenticate,
     create_session,
     end_session,
+    secure_cookie,
     user_for_token,
 )
 from hansard.api.briefings import (
@@ -315,6 +316,9 @@ def server_timing(timings: dict[str, float]) -> str:
 
 
 STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+# What is answered with "Cache-Control: no-store" whoever asks (``private_answers``)
+PRIVATE_PATHS = ("/api/auth/", "/api/admin/")  # everything under these
+PRIVATE_PAGES = ("/api/me", "/admin", "/admin.html")  # and these addresses exactly
 
 # Old page addresses and where they are now (kit 2.8.0; the owner, 5 December 2026). /terms goes to the page itself,
 # whose first section is the terms, so that an old /terms#reuse link keeps its section: browsers keep the link's
@@ -658,13 +662,14 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         days = int(settings.section("auth").get("session_days", 14))
         token = create_session(state, user["user_id"], days)
         response.set_cookie(COOKIE, token, max_age=days * 86400, httponly=True, samesite="lax",
-                            secure=request.url.scheme == "https", path="/")
+                            secure=secure_cookie(request.url.scheme, request.url.hostname), path="/")
         return {"email": user["email"], "is_admin": bool(user["is_admin"])}
 
     @app.post("/api/auth/logout")
     def logout(request: Request, response: Response):
         end_session(state, request.cookies.get(COOKIE))
-        response.delete_cookie(COOKIE, path="/")
+        response.delete_cookie(COOKIE, path="/", httponly=True, samesite="lax",
+                               secure=secure_cookie(request.url.scheme, request.url.hostname))
         return {"ok": True}
 
     @app.get("/api/me")
@@ -2532,6 +2537,18 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     if measuring:
         measure.check(settings, dist)
         app.add_middleware(measure.Measure, tag=measuring, csp=measure.policy(dist / "family" / "measure-csp.json"))
+
+    @app.middleware("http")
+    async def private_answers(request: Request, call_next):
+        """Nothing about an account or from the admin pages is kept by a browser or anything between it and the
+        site: signing in and out, who is signed in, the admin page and everything it asks for, and any answer of
+        the API to a request that carries a session or the admin token."""
+        resp = await call_next(request)
+        path = request.url.path
+        signed = COOKIE in request.cookies or "authorization" in request.headers
+        if path.startswith(PRIVATE_PATHS) or path in PRIVATE_PAGES or (signed and path.startswith("/api/")):
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     # web app
     @app.middleware("http")

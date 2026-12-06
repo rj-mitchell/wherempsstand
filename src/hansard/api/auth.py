@@ -77,6 +77,21 @@ def end_session(state: StateDB, token: str | None) -> None:
             con.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),))
 
 
+def local_host(host: str | None) -> bool:
+    """Whether a request's host is this computer or a name on its own network: ``localhost``, a loopback address,
+    or a name with no dot in it (a container's name, a test client's)."""
+    host = (host or "").strip("[]").lower()
+    return host in ("", "localhost", "::1") or host.startswith("127.") or "." not in host and ":" not in host
+
+
+def secure_cookie(scheme: str, host: str | None) -> bool:
+    """Whether the session cookie is marked Secure, so a browser sends it over HTTPS only: always, except over
+    plain HTTP on a local host (a maintainer's own computer). The site is told the visitor's scheme by its front
+    door (`hansard serve --behind-proxy`, as the Dockerfile runs it), and this does not depend on that: a public
+    address gets a Secure cookie even if the front door's headers were lost."""
+    return scheme == "https" or not local_host(host)
+
+
 class LoginThrottle:
     """At most ``limit`` failed logins per key in ``window`` seconds."""
 
