@@ -14,14 +14,15 @@
       <div class="app page">
         <!--#include header-->
         <main id="main" tabindex="-1" class="wts-wrap prose">
-          <h1>Where MPs Stand</h1>
+          <h1 class="wts-display">Where MPs Stand</h1>
           <p class="intro-text wts-lede">
             Sourced briefings on what MPs, peers and the devolved parliaments have said, with each point linked to
             Hansard.
           </p>
+          <div class="home-live"><!--wts:live--></div>
           <p>
-            Asking a question needs JavaScript, which is off or blocked in this browser. The rest of the site
-            works without it, including <a href="/this-week">In Parliament this week</a>, <a href="/about">About</a>,
+            Asking a question needs JavaScript, which is off or blocked in this browser. Sorry about that. The rest of
+            the site works without it, including <a href="/this-week">In Parliament this week</a>, <a href="/about">About</a>,
             the <a href="/methodology">methodology</a>, the <a href="/glossary">glossary</a>,
             <a href="/developers">Data and API</a> and the <a href="/corrections">corrections</a> page.
           </p>
@@ -43,11 +44,13 @@
         <!--#include header-->
         <main class="wts-wrap thread" id="main" tabindex="-1">
           <section class="empty">
-            <h2>Ask about the record of Parliament</h2>
+            <h2 class="wts-display">Ask about the record of Parliament</h2>
             <p class="intro-text wts-lede">
-              Ask in your own words. Get a short briefing on who said what, from which side and in what role, with every
-              point cited to Hansard, or the most relevant records on their own, without AI.
+              Ask in your own words. You’ll get a short briefing on who said what, from which side and in what role, with
+              every point cited to Hansard, or the most relevant records on their own, without AI.
             </p>
+            <div class="wts-ask-live home-ask">
+            <div class="home-ask__box">
             <form class="wts-ask composer composer-inline" role="search" aria-label="Ask a question" action="/" method="get">
               <label for="q" class="wts-visually-hidden">Your question</label>
               <textarea id="q" name="q" class="wts-field wts-ask__box" placeholder="Ask a question about what Parliament has said or done" rows="2"></textarea>
@@ -63,6 +66,9 @@
                 <p id="q-hint" class="wts-ask__hint" role="status"></p>
               </div>
             </form>
+            </div>
+            <div class="home-live"><!--wts:live--></div>
+            </div>
             <div class="proof-holder"><!--#include proof--></div>
           </section>
         </main>

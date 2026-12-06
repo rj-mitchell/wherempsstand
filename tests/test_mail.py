@@ -1,6 +1,6 @@
 """The server's mail script (deploy/mail.sh), run against a stand-in for curl: a letter addressed "To: owner" goes
 to the alerts address in the server's own settings, so a site can write to the owner with no address in its
-repository; and the script itself names no mailbox (docs/DECISIONS.md, 67)."""
+repository; and the script itself names no mailbox (docs/DECISIONS.md, 72)."""
 
 from __future__ import annotations
 

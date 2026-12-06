@@ -97,7 +97,7 @@ def test_a_new_report_or_statement_is_emailed_once_with_counts_and_the_command(s
 
 
 def test_a_complaint_about_how_information_is_handled_is_named_as_one(server):
-    """The report form's choice "A complaint about how we handle your information" (docs/DECISIONS.md, 66): the site
+    """The report form's choice "A complaint about how we handle your information" (docs/DECISIONS.md, 71): the site
     counts its open ones apart (`waiting.complaints`), each is one of its reports too, and the email names it as a
     complaint with the 30 days the law gives, once, and not again among the new reports."""
     server.waiting("wherecouncilsstand.com", 1, 0, complaints=0)

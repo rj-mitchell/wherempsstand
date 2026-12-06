@@ -299,9 +299,9 @@ def test_what_the_nightly_tidy_deletes_is_gone_from_the_files_bytes_and_from_the
         "Deleted 0 copies of the database made before an import, older than 14 days.",
         "Right of reply: 1 statement(s) nobody decided in three months declined, 1 old open report(s) lost their "
         "contact details, 0 confirming address(es) deleted three months after their statements ended.",
-        "Feedback: 0 visitor code(s) removed from answers over 90 days old.",  # the site's second step (decision 65)
-        "Reports: 0 closed more than 6 years ago had what was written in them deleted.",  # its third (decision 67)
-        # and its fourth (decision 66): nothing had been restored, and what this database holds as erased is noted
+        "Feedback: 0 visitor code(s) removed from answers over 90 days old.",  # the site's second step (decision 70)
+        "Reports: 0 closed more than 6 years ago had what was written in them deleted.",  # its third (decision 72)
+        # and its fourth (decision 71): nothing had been restored, and what this database holds as erased is noted
         # for the day something is (its reports without a contact address, its ended statements and its
         # withdrawn briefings, of the age a backup could still hold as they were)
         "Nothing erased had come back: no restore to make good. 9 new erasure(s) noted in erased.jsonl.",

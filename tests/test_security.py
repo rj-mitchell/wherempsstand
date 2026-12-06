@@ -1,5 +1,5 @@
 """The security headers, security.txt and SECURITY.md (the charity's privacy plan of December 2026, Part C, items
-5 and 6; docs/DECISIONS.md, 66)."""
+5 and 6; docs/DECISIONS.md, 71)."""
 
 from __future__ import annotations
 

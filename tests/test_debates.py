@@ -75,6 +75,16 @@ def test_feeds(indexed_settings, tmp_path):
     assert client.get("/feeds/topics/no-such-topic.xml").status_code == 404
     r = client.get("/changelog", follow_redirects=False)
     assert r.status_code == 301 and r.headers["location"] == "/about"
+    # pages renamed by kit 2.8.0: every form of the old address, with its query string
+    for old, new in (("/press", "/use-it"), ("/press.html", "/use-it"), ("/press/", "/use-it"),
+                     ("/terms", "/small-print"), ("/terms.html", "/small-print"),
+                     ("/terms/", "/small-print"), ("/accessibility", "/small-print#accessibility"),
+                     ("/accessibility.html", "/small-print#accessibility")):
+        r = client.get(old, follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"] == new, old
+    r = client.get("/terms?from=email", follow_redirects=False)
+    assert r.headers["location"] == "/small-print?from=email"
+    assert client.get("/press?x=1", follow_redirects=False).headers["location"] == "/use-it?x=1"
 
 
 def test_the_week_in_parliament(indexed_settings, tmp_path):

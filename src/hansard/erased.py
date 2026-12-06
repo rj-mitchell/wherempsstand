@@ -1,5 +1,5 @@
 """What the site has erased, kept so that a restore from a backup cannot bring it back (the charity's privacy plan
-of December 2026, Part C, item 8; docs/DECISIONS.md, 66).
+of December 2026, Part C, item 8; docs/DECISIONS.md, 71).
 
 A backup is the state database as it was that night, and backups are kept for about two months. Something erased
 since then is still in the backup: the contact address of a report closed last week, the confirming address of a

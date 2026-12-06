@@ -36,7 +36,7 @@ from wts_core.replies import NotDone, Refused, Replies
 from wts_core.usage import RateLimiter, cache_key, network_of
 
 from hansard import erased
-from hansard.api import measure
+from hansard.api import live, measure
 from hansard.api import usage as use
 from hansard.api.auth import (
     COOKIE,
@@ -322,6 +322,11 @@ STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 # What is answered with "Cache-Control: no-store" whoever asks (``private_answers``)
 PRIVATE_PATHS = ("/api/auth/", "/api/admin/")  # everything under these
 PRIVATE_PAGES = ("/api/me", "/admin", "/admin.html")  # and these addresses exactly
+
+# Old page addresses and where they are now (kit 2.8.0; the owner, 5 December 2026). /terms goes to the page itself,
+# whose first section is the terms, so that an old /terms#reuse link keeps its section: browsers keep the link's
+# fragment only where the new address names none.
+MOVED_PAGES = {"press": "/use-it", "terms": "/small-print", "accessibility": "/small-print#accessibility"}
 
 # How long browsers and Cloudflare may keep the family kit's files (web/public/family). Its style sheets keep fixed
 # names, so every page asks for them with the kit's hash in the address (/family/family.css?v=<hash>, from the kit's
@@ -1129,6 +1134,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             return {**w, "pause": get_weeks().pause(date.today())}
         return w
 
+    def home_live() -> str:
+        """The home page's live element: the latest week's most discussed debates, or "" if it can't be made."""
+        try:
+            w = find_week(None)
+            return live.live_html(w, get_weeks().pause(date.today()) if w else None)
+        except Exception as exc:  # never keep the home page from a reader
+            log.warning("the home page's live element was left out: %s", exc)
+            return ""
+
     def week_page(start: str | None, request: Request) -> Response:
         w = find_week(start)
         index = dist / "week.html"
@@ -1147,7 +1161,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         return Response(with_text(page_with_meta(
             page, title=f"In Parliament, week of {fmt_date(w['start'])} | Where MPs Stand",
             description=f"The debates, votes, bills and statements in Parliament, {span}, from the official record.",
-            url=url, image=None, noindex=False), readable(lambda: week_text(w))), media_type="text/html")
+            url=url, image=None, noindex=False),
+            readable(lambda: week_text(w, get_weeks().pause(date.today()) if start is None else None))),
+            media_type="text/html")
 
     @app.get("/this-week", include_in_schema=False)
     def this_week_page(request: Request):
@@ -2321,6 +2337,21 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     def changelog_gone():  # the changelog page was retired: old links go to the About page
         return RedirectResponse("/about", status_code=301)
 
+    # Pages renamed by the family's kit 2.8.0 (the owner, 5 December 2026; docs/DECISIONS.md, 65): Press is "Use it",
+    # and Terms and Accessibility are sections of "The small print". Every form of the old address (with ".html" or
+    # a trailing slash) is sent on, keeping its query string. /press keeps no fragment of its own, so a link to one
+    # of its sections (/press#logo) lands on the same section of /use-it; the other two go to their section.
+    def moved_to(target: str):
+        def moved(request: Request):
+            query = f"?{request.url.query}" if request.url.query else ""
+            path, _, fragment = target.partition("#")
+            return RedirectResponse(f"{path}{query}{'#' + fragment if fragment else ''}", status_code=301)
+        return moved
+
+    for old, target in MOVED_PAGES.items():
+        for form in (f"/{old}", f"/{old}/", f"/{old}.html"):
+            app.add_api_route(form, moved_to(target), methods=["GET"], include_in_schema=False)
+
     # feedback, visit counts and public status
     @app.post("/api/feedback")
     def feedback(body: FeedbackBody, request: Request, user=Depends(current_user)):
@@ -2576,9 +2607,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             if path and "/" not in path.strip("/") and page.is_file() and page.name != "404.html":
                 return FileResponse(page)
             if path.strip("/") in ("", "index.html"):
-                # the home page with the app's first drawing already in it (web/vite.config.ts, homePage)
+                # the home page with the app's first drawing already in it (web/vite.config.ts, homePage), and the
+                # latest week's most discussed debates beside the question box, put in as it is sent (api/live.py)
                 home = dist / "home.html"
-                return FileResponse(home if home.is_file() else dist / "index.html")
+                if not home.is_file():
+                    return FileResponse(dist / "index.html")
+                html = home.read_text(encoding="utf-8")
+                if live.PLACE in html:
+                    html = html.replace(live.PLACE, remembered("home:live", home_live))
+                return Response(html, media_type="text/html")
             # anything else is not a page: say so, so search engines do not index it as one
             missing = dist / "404.html"
             return FileResponse(missing if missing.is_file() else dist / "index.html", status_code=404)

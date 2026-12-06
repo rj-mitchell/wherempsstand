@@ -23,8 +23,9 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
   if (state === "sent") {
     return (
       <p className="report-sent muted small" role="status">
-        Thank you. We have your report. {contact ? "We will reply if we need to. " : ""}Corrections are listed on
-        the <a href="/corrections">Corrections page</a>.
+        Thank you. We have your report. Every report is read by a person, and spotting mistakes is how the record
+        stays right. {contact ? "We’ll reply if we need to. " : ""}Corrections are listed on the{" "}
+        <a href="/corrections">Corrections page</a>.
       </p>
     );
   }

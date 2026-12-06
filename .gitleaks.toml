@@ -1,4 +1,4 @@
-# What the secret scan passes over, each with the reason (CI's "secrets" job; docs/DECISIONS.md, 66). The scan reads
+# What the secret scan passes over, each with the reason (CI's "secrets" job; docs/DECISIONS.md, 71). The scan reads
 # every commit of every branch, so a line that was once in the repository stays in its history and must stay here.
 # Everything else is gitleaks' own rules. Keep this list as short as it can be: a real key, token or password is
 # never allowed here, it is revoked and replaced.

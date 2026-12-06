@@ -771,7 +771,7 @@ def test_sign_in_attempts_are_throttled_per_address_whatever_email_is_tried(api)
 
 
 def test_the_session_cookie_is_secure_everywhere_but_plain_http_on_a_local_host(api):
-    """The privacy plan of December 2026 (Part C, item 2; docs/DECISIONS.md, 65). The cookie is HttpOnly, SameSite=Lax
+    """The privacy plan of December 2026 (Part C, item 2; docs/DECISIONS.md, 70). The cookie is HttpOnly, SameSite=Lax
     and Secure. The site is told the visitor's scheme by its front door (the Dockerfile runs `hansard serve
     --behind-proxy`), and the cookie is Secure at a public address even when that is lost and the request looks
     like plain HTTP. Only plain HTTP on a local host, a maintainer's own computer, gets a cookie without it, so

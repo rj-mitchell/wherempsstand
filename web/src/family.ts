@@ -6,6 +6,7 @@
  */
 import endorsement from "../public/family/endorsement.html?raw";
 import footer from "../public/family/footer.html?raw";
+import phase from "../public/family/phase.html?raw";
 import shelf from "../public/family/shelf.html?raw";
 import notices from "../partials/notices.html?raw";
 
@@ -13,7 +14,7 @@ import notices from "../partials/notices.html?raw";
  *  in the static pages. */
 const foot = footer.replace("<!-- wts:notices -->", notices.trim());
 
-export const FAMILY = { endorsement, shelf, footer: foot };
+export const FAMILY = { endorsement, shelf, footer: foot, phase };
 
 /** "Measurement choices", while the page measures (hansard/api/measure.py adds the same line to the static pages):
  *  a second line of notices after the first, since it is not one of the six footer links. */

@@ -20,7 +20,7 @@ const page = (name: string) => readFileSync(resolve(__dirname, "../..", name), "
 describe("How the briefings are checked", () => {
   it("is one line and a plain fold-out in the proof under the question box, with the first five points and no bold lead-ins", () => {
     const { container } = render(<Proof />);
-    expect(screen.getByText(LINE)).toBeTruthy();
+    expect(container.querySelector(".wts-proof .proof__line")?.textContent?.replace(/\s+/g, " ").startsWith(LINE)).toBe(true);
     const details = container.querySelector("details");
     expect(details?.open).toBe(false); // closed until the reader opens it, so it takes two lines of the page
     expect(details?.querySelector("summary")?.textContent).toBe(SUMMARY);
@@ -28,11 +28,14 @@ describe("How the briefings are checked", () => {
     expect(items).toHaveLength(5);
     POINTS.forEach((p, i) => expect(items[i].startsWith(p), p).toBe(true));
     expect(container.querySelector("li strong")).toBeNull();
-    expect(
-      screen.getByRole("link", { name: "How every briefing is checked, in the methodology" }).getAttribute("href"),
-    ).toBe("/methodology#ai-briefings");
+    // the kit's line under the pair, and "How it's checked" (family/GLOSSARY.md, "The proof on a home page"); no
+    // numbered steps since kit 2.8.0
+    expect(container.querySelector(".wts-proof__line")?.textContent?.replace(/\s+/g, " ")).toBe(
+      "Every quotation is checked word for word against the record before you see it. How it’s checked",
+    );
+    expect(screen.getByRole("link", { name: "How it’s checked" }).getAttribute("href")).toBe("/methodology#ai-briefings");
+    expect(container.querySelector(".wts-proof__steps")).toBeNull();
     // said once: the line is the proof's own, not a line straight above a block that says the same
-    expect(container.querySelector(".wts-proof .proof__line")?.textContent).toBe(LINE);
     expect(page("index.html").split(LINE).length).toBe(1);
   });
 
@@ -43,14 +46,17 @@ describe("How the briefings are checked", () => {
       expect(start, name).toBeGreaterThan(0);
       const section = html.slice(start, html.indexOf("<h2 ", start + 10));
       expect(section).toContain('<h2 id="ai-briefings">AI briefings</h2>');
-      expect(section).toContain("<h3>What the model is given</h3>");
-      expect(section).toContain("<h3>How it is checked</h3>");
+      // the methodology's section is long enough for short sections of its own; About says it in three paragraphs
+      if (name === "methodology.html") {
+        expect(section).toContain("<h3>What the model is given</h3>");
+        expect(section).toContain("<h3>How it is checked</h3>");
+      }
       expect(section).toContain("Briefings are written by AI from the official record only, and every citation is checked.");
       expect(section).not.toMatch(/chatbot/i); // no comparison with other AI services (family/GLOSSARY.md)
       expect(section).toContain("sentences that no source supports are flagged");
       expect(section).toContain("“No records found”");
       expect(section).not.toContain("<strong>");
-      expect(html).toContain('<li><a href="#ai-briefings">AI briefings</a></li>');
+      if (name === "methodology.html") expect(html).toContain('<li><a href="#ai-briefings">AI briefings</a></li>');
     }
   });
 });

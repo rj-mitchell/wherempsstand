@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The browser test for measurement, on this site with its switch on in a test build (the charity's
-# family/MEASUREMENT.md, "Tests"; docs/DECISIONS.md, 66). CI's "measurement" job runs it; so can a maintainer:
+# family/MEASUREMENT.md, "Tests"; docs/DECISIONS.md, 71). CI's "measurement" job runs it; so can a maintainer:
 #
 #   (cd web && npm ci && npm run build) && bash scripts/measure-ci.sh
 #

@@ -196,7 +196,7 @@ def test_what_the_forms_and_the_public_pages_answer(played):
             "<title>Briefing not found — Where MPs Stand</title>", "<title>Briefing not found | Where MPs Stand</title>")},
         **{case: {"json.detail": (detail_then(case), curled(detail_then(case)))} for case in CURLED},
         # the report form gained a kind, a complaint about how the site handles the sender's information
-        # (docs/DECISIONS.md, 66), so the refusal of a kind there is not names five
+        # (docs/DECISIONS.md, 71), so the refusal of a kind there is not names five
         "a report of a kind there is not": {
             "json.detail[0].ctx.expected": ("'correction', 'complaint', 'takedown' or 'general'",
                                             "'correction', 'complaint', 'takedown', 'data-protection' or 'general'"),

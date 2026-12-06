@@ -64,13 +64,14 @@ describe("the home page before its scripts", () => {
     expect(opening(drawn)).toEqual(opening(app));
     expect(opening(app)).toHaveLength(4);
 
-    // the header: the same name, menu and banner (the app adds signing in once it knows who is reading)
+    // the header: the same name, phase tag and menu (the app adds signing in once it knows who is reading)
     const header = (root: ParentNode) => shape(root.querySelector("header.masthead .wts-masthead__brand h1")!);
     expect(header(drawn)).toEqual(header(app));
     const menu = (root: ParentNode) => [...root.querySelectorAll("header.masthead nav.wts-nav > a, header.masthead nav.wts-nav > details")].map(shape);
     expect(menu(drawn)).toEqual(menu(app));
-    const banner = (root: ParentNode) => shape(root.querySelector("header.masthead .wts-phase")!);
-    expect(banner(drawn)).toEqual(banner(app));
+    const phase = (root: ParentNode) => root.querySelector("header.masthead .wts-masthead__brand > a.wts-phase-tag")!.outerHTML;
+    expect(phase(drawn)).toEqual(phase(app));
+    expect(phase(app)).toContain("This site is still being improved. Report a problem");
     spy.mockRestore();
   });
 });

@@ -5,7 +5,7 @@ import "./pages";
 import { Failed, Pending, serverText } from "./serverText";
 import { VoteKind } from "./components/VoteKind";
 import { ELSEWHERE, Elsewhere } from "./elsewhere";
-import { fmtDate } from "./render";
+import { fmtDate, fmtSpan } from "./render";
 import type { VoteType } from "./types";
 
 interface Debate {
@@ -53,7 +53,8 @@ interface Pause {
   written_statements_since: number;
 }
 
-/** Shown on "this week" when neither House has sat for over a week. */
+/** Shown on "this week" beside the heading when neither House has sat for over a week: in a recess, that it is one
+ * (the heading names the last week Parliament sat; the owner, 5 December 2026), or that the record may be behind. */
 function PauseNote({ p }: { p: Pause }) {
   const houses =
     p.commons_last_sat && p.lords_last_sat && p.commons_last_sat !== p.lords_last_sat
@@ -66,18 +67,17 @@ function PauseNote({ p }: { p: Pause }) {
       `${p.written_statements_since} written statement${p.written_statements_since === 1 ? "" : "s"} made`,
   ].filter(Boolean);
   return (
-    <p className="shared-note" role="status" style={{ marginBlockEnd: "var(--space-m)" }}>
+    <p className="recess-note" role="status">
       {p.recess ? (
         <>
-          Parliament is in recess ({houses}). This is the last week it sat.
+          <strong>Parliament is in recess ({houses}).</strong>
           {since.length > 0 && ` Since then, ${since.join(" and ")}.`} Sittings appear here the morning after they
           happen.
         </>
       ) : (
         <>
           <strong>No sittings since {fmtDate(p.last_sat)}</strong>, and the latest record is from {fmtDate(p.record_to)}.
-          The record may not have been updated: see the <a href="/status">status page</a>. Here is the last week
-          Parliament sat.
+          The record may not have been updated: see the <a href="/status">status page</a>.
         </>
       )}
     </p>
@@ -113,11 +113,15 @@ function Week({ start }: { start: string | null }) {
   const debates = w.days.reduce((n, d) => n + d.chambers.reduce((m, c) => m + c.debates.length, 0), 0);
   return (
     <article className="week">
-      {w.pause && <PauseNote p={w.pause} />}
       <p className="page-context">In Parliament</p>
-      <h1>
-        Week of {fmtDate(w.start)}
-      </h1>
+      {w.pause && w.days.length > 0 ? (
+        <>
+          <h1>The last week Parliament sat: {fmtSpan(w.days[0].date, w.days.at(-1)!.date)}</h1>
+          <PauseNote p={w.pause} />
+        </>
+      ) : (
+        <h1>Week of {fmtDate(w.start)}</h1>
+      )}
       <p className="intro-text wts-lede">
         {w.days.length} sitting day{w.days.length === 1 ? "" : "s"}, {debates} debates and statements,{" "}
         {votesText(w)} and {w.written_questions.toLocaleString("en-GB")} written answers, from the official record.

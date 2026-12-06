@@ -75,12 +75,14 @@
   .wts-briefing__side, .wts-briefing .wts-connector { display: none !important; }
 }
 
-/* The sources under a briefing (2.5.0): each on the family's grey panel, its number in the cloth as on its chip,
-   who and where in the body face, the record's words in the serif. Two columns where there is room. */
-.wts-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+/* The sources under a briefing (2.5.0): each under a rule (on the family's grey panel until 2.8.0), its number in
+   the cloth as on its chip, who and where in the body face, the record's words in the serif. Two columns where there
+   is room. */
+.wts-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 0; padding: 0; list-style: none; }
 @media (max-width: 56rem) { .wts-sources { grid-template-columns: minmax(0, 1fr); } }
 .wts-source { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: .4rem .75rem; margin: 0;
-  padding: 1rem 1.2rem; background: var(--wts-paper); color: var(--wts-ink); font-size: 1rem; scroll-margin-block-start: 1rem; }
+  padding: 0.9rem 0 0; border-block-start: 1px solid var(--wts-rule); color: var(--wts-ink); font-size: 1rem;
+  scroll-margin-block-start: 1rem; }
 .wts-source > * { grid-column: 2; min-inline-size: 0; margin: 0; }
 .wts-source__n { grid-column: 1; grid-row: 1; align-self: start; min-inline-size: 1.9em; padding: .1em .45em; border-radius: .8em;
   background: var(--wts-cloth); color: var(--wts-on-cloth); font-family: var(--wts-sans); font-size: .875rem; font-weight: 700;
@@ -252,14 +254,10 @@
 .wts-checking__bar::before { content: ""; display: block; height: 100%; width: 30%; background: var(--wts-cloth-text); border-radius: 2px; }
 .wts-cursor { display: inline-block; width: .5em; height: 1em; vertical-align: -.1em; background: var(--wts-ink-muted); margin-left: .1em; }
 
-/* The home page's proof: three steps, then a sentence from a briefing beside the passage of the record it cites */
-.wts-proof { display: grid; gap: 1.75rem; }
-/* one column, then all three side by side: never two and one left over (found at 768 pixels on Where Countries Stand) */
-.wts-proof__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 2rem;
-  grid-template-columns: minmax(0, 1fr); counter-reset: wts-step; }
-.wts-proof__steps li { font-family: var(--wts-serif); font-size: clamp(1.125rem, 1rem + .6vw, 1.375rem); font-weight: 600; line-height: 1.3;
-  counter-increment: wts-step; display: grid; gap: .3rem; align-content: start; padding-top: .6rem; border-top: 2px solid var(--wts-cloth-text); }
-.wts-proof__steps li::before { content: "Step " counter(wts-step); font-family: var(--wts-sans); font-size: .8125rem; font-weight: 600; color: var(--wts-cloth-text); }
+/* The home page's proof (2.8.0): a sentence from a briefing beside the passage of the record it cites, the same words
+   highlighted, then one line and a link (wts-proof__line): "Every quotation is checked word for word against the
+   record. How it's checked". The three numbered steps and their lecture went in 2.8.0 (the owner, 5 December 2026). */
+.wts-proof { display: grid; gap: 1.25rem; }
 .wts-proof__pair { display: grid; gap: 1.25rem; }
 .wts-proof__side { display: flex; flex-direction: column; gap: .4rem; min-width: 0; margin: 0; }
 .wts-proof__label { font-size: .875rem; font-weight: 600; color: var(--wts-ink-muted); margin: 0; }
@@ -269,8 +267,9 @@
 .wts-proof__side > .wts-slip { flex: 1; align-content: start; }
 .wts-proof__said { font-size: 1.0625rem; line-height: 1.75; margin: 0; }
 .wts-proof__from { font-size: .8125rem; color: var(--wts-ink-muted); margin: 0; padding-top: .4rem; border-top: 1px solid var(--wts-rule-faint); }
+.wts-proof__line { margin: 0; font-size: 1.0625rem; max-inline-size: var(--wts-reading); }
+.wts-proof__line a { white-space: nowrap; }
 @media (min-width: 48rem) {
-  .wts-proof__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; }
   /* the two labels share a row, so the cards start level however long a label is (Where Councils Stand's runs to
      two lines), and the join runs across the gutter from the middle of the first card */
   .wts-proof__pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem; row-gap: 0; }
@@ -320,7 +319,7 @@
   .wts-loaded { background: none; }
   .wts-ask { display: none !important; }
   .wts-briefing, .wts-sources { display: block; }
-  .wts-source { break-inside: avoid; margin-block-end: .75rem; background: none; border: 1px solid #888; }
+  .wts-source { break-inside: avoid; margin-block-end: .75rem; border-block-start: 1px solid #888; }
   .wts-source__n { background: none; color: #000; padding: 0; }
   .wts-record, .wts-sheet, .wts-sheet__back, .wts-connector, .wts-stages, .wts-pile, .wts-checking { display: none !important; }
 }

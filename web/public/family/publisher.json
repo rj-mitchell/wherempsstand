@@ -5,7 +5,19 @@
       "@type": "Organization",
       "@id": "https://wheretheystand.uk/#org",
       "name": "Where They Stand",
-      "url": "https://wheretheystand.uk/"
+      "url": "https://wheretheystand.uk/",
+      "founder": {
+        "@id": "https://wheretheystand.uk/about#rob-mitchell"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://wheretheystand.uk/about#rob-mitchell",
+      "name": "Rob Mitchell",
+      "url": "https://wheretheystand.uk/about#rob-mitchell",
+      "sameAs": [
+        "https://www.linkedin.com/in/rj-mitchell"
+      ]
     },
     {
       "@type": "WebSite",
@@ -15,6 +27,9 @@
       "inLanguage": "en-GB",
       "publisher": {
         "@id": "https://wheretheystand.uk/#org"
+      },
+      "creator": {
+        "@id": "https://wheretheystand.uk/about#rob-mitchell"
       }
     }
   ]

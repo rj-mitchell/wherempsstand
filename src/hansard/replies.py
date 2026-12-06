@@ -57,7 +57,7 @@ ITEM_PATH = re.compile(r"^/(people/\d+|b/[a-km-z2-9]{10}|topics/[\w-]+|debates/\
 PERSON_PATH = re.compile(r"^/people/(\d+)$")
 # A complaint about how the site handles someone's information: a report of a kind of its own, so that it can be
 # counted apart and acknowledged within the 30 days the law gives (Data Protection Act 2018, section 164A; the
-# family glossary, "The Corrections page"; docs/DECISIONS.md, 66)
+# family glossary, "The Corrections page"; docs/DECISIONS.md, 71)
 COMPLAINT = "data-protection"
 # The values are kept as they were (old links and saved reports use them); the labels are the policy's routes.
 KINDS = {"correction": "Something is wrong", "complaint": "You've been characterised unfairly",

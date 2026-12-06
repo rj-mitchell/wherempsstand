@@ -122,7 +122,7 @@ async function showCorrections(el: HTMLElement) {
     const { corrections } = (await resp.json()) as { corrections: Correction[] };
     if (!corrections.length) {
       const p = document.createElement("p");
-      p.textContent = "None so far.";
+      p.textContent = "Nothing yet. When we put something right, it’s listed here with the date.";
       el.replaceChildren(p);
       return;
     }

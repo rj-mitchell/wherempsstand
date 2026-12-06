@@ -31,3 +31,18 @@ def test_one_title_without_the_chair():
 def test_near_identical_motions():
     assert similar("100th birthday of Sir David Attenborough", "Sir David Attenborough's 100th birthday")
     assert not similar("Maurice the toll booth cat", "Wyke Farms at the 2026 Global Cheese Awards")
+
+
+def test_grave_debates_are_not_the_lighter_side():
+    # laughter the record marks in these debates was shown as "This week in earlier years" (December 2026)
+    none = (set(), [])
+    joke = "I said in my maiden speech that bus stops were the window to the soul of buses, and I stand by it"
+    for major, minor in (("Child Poverty Strategy", None), ("Hong Kong", "Sentencing of Pro-democracy Activists"),
+                         ("Government PPE Contracts", None), ("Restriction of Jury Trials", None),
+                         ("Backbench Business", "Battle of the Somme: 110th Anniversary"), ("Prisons", "Capacity"),
+                         ("Asylum Accommodation", None), ("Refugees from Sudan", None), ("Deaths in Custody", None)):
+        assert not light(moment(joke), row(major, minor), none), (major, minor)
+    # light debates whose titles only look like grave ones are kept
+    for major in ("Fireworks Bill", "Awards for Bravery", "Football Supporters: Toward a Fair Deal",
+                  "Road Traffic Collision Reporting: Cats", "Heathrow Airport (Third Runway)"):
+        assert light(moment(joke), row(major), none), major

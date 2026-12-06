@@ -318,7 +318,7 @@ def test_nothing_that_searches_or_writes_briefings_reads_statements():
     site's old one once, to bring its rows across.)"""
     src = Path(__file__).resolve().parents[1] / "src" / "hansard"
     # erased.py only ends again a statement that a restore from a backup brought back, by its number and time of
-    # arrival, and deletes its address again: it reads no statement's words (docs/DECISIONS.md, 66)
+    # arrival, and deletes its address again: it reads no statement's words (docs/DECISIONS.md, 71)
     allowed = {"replies.py", "owner.py", "api/app.py", "cli.py", "sync.py", "store/wts.py", "erased.py"}
     table = re.compile(r"\b(FROM|JOIN|INTO|UPDATE|TABLE IF NOT EXISTS)\s+(wts_)?statements?(_log)?\b", re.I)
     for path in src.rglob("*.py"):

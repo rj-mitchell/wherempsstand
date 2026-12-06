@@ -1,20 +1,16 @@
-<!-- The home page's proof of the checking (the family kit's .wts-proof, kit 2.3.0; the charity's family/BRIEFINGS.md,
-     "The home page"), the same in the page's HTML for readers and search engines without scripts and in the app
+<!-- The home page's proof of the checking (the family kit's .wts-proof, kit 2.8.0: the pair, then one line and "How
+     it's checked", with no numbered steps; the charity's family/GLOSSARY.md, "The proof on a home page"), the same in the page's HTML for readers and search engines without scripts and in the app
      (Proof in src/components/WhyChatbot.tsx). It holds the family's line on AI briefings and the fold-out "How the
      briefings are checked" (family/GLOSSARY.md, "AI briefings"), so the two are said once, not in a line straight
      above a block that says the same. The example is real: a sentence of the topic briefing on the cost of living,
      q3k4u3vqh8, prepared 17 November 2026 (a fixed copy, web/src/__tests__/fixtures/briefings/q3k4u3vqh8-2026-11-21.json),
      and the passage of source 3 it quotes, Emma Reynolds in the Commons on 3 November 2026, column 825. -->
-<section class="proof wts-proof wts-cloth--mps" aria-labelledby="proof-head">
+<section class="proof wts-proof wts-panel wts-cloth--mps" aria-labelledby="proof-head">
   <div class="proof__head">
-    <h3 id="proof-head">Checked against Hansard</h3>
-    <p class="proof__line">Briefings are written by AI from the official record only, and every citation is checked.</p>
+    <h3 id="proof-head">AI that shows its working</h3>
+    <p class="proof__line">Briefings are written by AI from the official record only, and every citation is checked.
+      Here’s a sentence from a real one, beside the passage of Hansard it quotes.</p>
   </div>
-  <ol class="wts-proof__steps">
-    <li>Searches only the official record</li>
-    <li>AI writes only from what was found</li>
-    <li>Every citation and quotation is checked before you see it</li>
-  </ol>
   <div class="wts-proof__pair">
     <div class="wts-proof__side">
       <p class="wts-proof__label">In a briefing written by AI</p>
@@ -38,6 +34,8 @@
       </div>
     </div>
   </div>
+  <p class="wts-proof__line">Every quotation is checked word for word against the record before you see it.
+    <a href="/methodology#ai-briefings">How it’s checked</a></p>
   <div class="proof__foot">
     <details class="why-chatbot">
       <summary>How the briefings are checked</summary>
@@ -52,6 +50,5 @@
         <li>Evidence is drawn from across ministers, the opposition and backbenchers.</li>
       </ul>
     </details>
-    <p class="proof__more"><a href="/methodology#ai-briefings">How every briefing is checked, in the methodology</a></p>
   </div>
 </section>

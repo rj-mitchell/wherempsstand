@@ -211,7 +211,7 @@ def test_the_nightly_tidy_deletes_what_the_privacy_notice_says_is_deleted(site):
 def test_the_nightly_tidy_removes_the_visitor_code_from_feedback_after_90_days(site):
     """The privacy notice: an answer to "Was this briefing useful?" keeps its visitor code for 90 days, and the
     answer, the question and the time with no limit (the privacy plan of December 2026, Part B, item 7;
-    docs/DECISIONS.md, 65). `hansard tidy` blanks the code each night, and says how many."""
+    docs/DECISIONS.md, 70). `hansard tidy` blanks the code each night, and says how many."""
     from pathlib import Path
 
     from hansard.api.usage import FEEDBACK_CODE_DAYS

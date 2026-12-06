@@ -154,6 +154,27 @@ export function Checking() {
   );
 }
 
+/** The tab's title for a briefing being prepared, from the stages above, so a reader who has gone to another tab
+ * can see how it is getting on: "Searching the record…", "Writing…", "Checking…", then "✓ Briefing ready" (the
+ * owner, 5 December 2026). Null when there is nothing to say (an error, or no records found). */
+export function tabTitle(t: Turn): string | null {
+  const searching = `${STAGES[1]}…`;
+  switch (t.status) {
+    case "planning":
+    case "searching":
+      return searching;
+    case "answering":
+      return t.sourcesOnly || !t.sources.length ? searching : `${STAGES[2].split(" ")[0]}…`;
+    case "verifying":
+      return `${STAGES[3].split(" ")[0]}…`;
+    case "done":
+      if (t.answer && !t.answer.no_records) return "✓ Briefing ready";
+      return t.sourcesOnly && t.sources.length ? "✓ Sources ready" : null;
+    default:
+      return null;
+  }
+}
+
 /** What the one status region says for a turn: each stage once, as it begins, and at the end the result in words
  * (the moving counts are hidden from screen readers). */
 export function announcement(t: Turn): string {

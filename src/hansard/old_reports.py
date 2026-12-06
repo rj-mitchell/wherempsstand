@@ -1,5 +1,5 @@
 """A closed report's words are deleted six years after it is closed (the charity's retention schedule; the owner,
-6 December 2026; docs/DECISIONS.md, 67).
+6 December 2026; docs/DECISIONS.md, 72).
 
 A report's contact address has always been deleted when the report is closed. What the reader wrote, and the
 owner's private note of what was done, stayed with no limit. Six years after a report is closed (the period the

@@ -1,5 +1,5 @@
 """A restore from a backup does not bring back what was erased after the backup was made (hansard/erased.py; the
-charity's privacy plan of December 2026, Part C, item 8; docs/DECISIONS.md, 66).
+charity's privacy plan of December 2026, Part C, item 8; docs/DECISIONS.md, 71).
 
 The scenario is the one the plan names: a backup is made; then a report is closed (its contact address deleted), a
 statement is withdrawn by its author, another statement's confirming address is deleted, and a briefing is withdrawn;
