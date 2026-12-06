@@ -44,7 +44,7 @@ export function SourceList({
   const beside = besideCards(sources, statements);
   const groups: [string, SourceCard[]][] = [];
   for (const s of sources) {
-    const g = s.kind === "division" ? "Votes (divisions)" : s.group ?? "Other";
+    const g = s.kind === "division" ? "Votes (divisions)" : s.group || "Other";
     const hit = groups.find(([name]) => name === g);
     if (hit) hit[1].push(s);
     else groups.push([g, [s]]);
