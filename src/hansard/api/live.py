@@ -16,6 +16,7 @@ from hansard.api.briefings import fmt_date
 
 PLACE = "<!--wts:live-->"
 SHOWN = 3
+COMMITTEES = "Public Bill Committees"  # the name hansard/week.py gives their sittings
 
 
 def span(first: str, last: str) -> str:
@@ -42,11 +43,13 @@ def pause_line(pause: dict[str, Any]) -> str:
 
 def most_discussed(week: dict[str, Any]) -> list[dict[str, Any]]:
     """The week's debates with the most contributions, most first: question times are left out, being many
-    subjects at once."""
+    subjects at once. Public Bill Committees' sittings come after the debates in the chambers and Westminster Hall,
+    whatever their counts: a committee going through a bill line by line makes many short contributions, and is not
+    what most people mean by the week's most discussed business. They are shown only to fill a quiet week."""
     found = [{**d, "date": day["date"], "chamber": ch["name"]}
              for day in week.get("days") or [] for ch in day.get("chambers") or [] for d in ch.get("debates") or []
              if d.get("path") and d.get("kind") != "Questions"]
-    return sorted(found, key=lambda d: (-d["said"], d["date"], d["title"]))[:SHOWN]
+    return sorted(found, key=lambda d: (d["chamber"] == COMMITTEES, -d["said"], d["date"], d["title"]))[:SHOWN]
 
 
 def live_html(week: dict[str, Any] | None, pause: dict[str, Any] | None) -> str:

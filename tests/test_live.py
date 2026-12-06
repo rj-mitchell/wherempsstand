@@ -49,6 +49,18 @@ def test_a_recess_names_the_last_week_parliament_sat():
     assert pause_line({**RECESS, "recess": False}).startswith("There have been no sittings since 27 November 2026")
 
 
+def test_committee_sittings_come_after_the_chambers_debates():
+    committee = {"name": "Public Bill Committees", "debates": [
+        {"title": "Pension Schemes Bill", "kind": None, "said": 500, "path": "/debates/e"}]}
+    busy = {**WEEK, "days": [{**WEEK["days"][0], "chambers": WEEK["days"][0]["chambers"] + [committee]},
+                             WEEK["days"][1]]}
+    html = live_html(busy, None)
+    assert "Pension Schemes Bill" not in html  # three debates in the chambers fill the list
+    quiet = {**WEEK, "days": [{"date": "2026-11-24", "chambers": [WEEK["days"][0]["chambers"][0], committee]}]}
+    html = live_html(quiet, None)
+    assert html.index("Budget Resolutions") < html.index("Fireworks Bill") < html.index("Pension Schemes Bill")
+
+
 def test_nothing_to_show_leaves_the_question_box_the_row():
     assert live_html(None, None) == ""
     assert live_html({**WEEK, "days": []}, None) == ""

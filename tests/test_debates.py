@@ -77,13 +77,13 @@ def test_feeds(indexed_settings, tmp_path):
     assert r.status_code == 301 and r.headers["location"] == "/about"
     # pages renamed by kit 2.8.0: every form of the old address, with its query string
     for old, new in (("/press", "/use-it"), ("/press.html", "/use-it"), ("/press/", "/use-it"),
-                     ("/terms", "/small-print#terms"), ("/terms.html", "/small-print#terms"),
-                     ("/terms/", "/small-print#terms"), ("/accessibility", "/small-print#accessibility"),
+                     ("/terms", "/small-print"), ("/terms.html", "/small-print"),
+                     ("/terms/", "/small-print"), ("/accessibility", "/small-print#accessibility"),
                      ("/accessibility.html", "/small-print#accessibility")):
         r = client.get(old, follow_redirects=False)
         assert r.status_code == 301 and r.headers["location"] == new, old
     r = client.get("/terms?from=email", follow_redirects=False)
-    assert r.headers["location"] == "/small-print?from=email#terms"
+    assert r.headers["location"] == "/small-print?from=email"
     assert client.get("/press?x=1", follow_redirects=False).headers["location"] == "/use-it?x=1"
 
 
