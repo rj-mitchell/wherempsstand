@@ -67,7 +67,10 @@ def test_nothing_to_show_leaves_the_question_box_the_row():
 
 
 def test_the_home_page_has_it_as_it_is_sent(indexed_settings, tmp_path):
-    app, _, _ = make_app(indexed_settings, tmp_path, auth=False)
+    # CI's Python job has no built app: the page sources stand in, the home page's as the build's home.html
+    app, _, _ = make_app(indexed_settings, tmp_path, auth=False, pages=True)
+    (tmp_path / "dist" / "home.html").write_text((tmp_path / "dist" / "index.html").read_text(encoding="utf-8"),
+                                                 encoding="utf-8")
     client = TestClient(app)
     home = client.get("/")
     assert home.status_code == 200 and home.headers["content-type"].startswith("text/html")
