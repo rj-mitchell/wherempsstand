@@ -96,7 +96,7 @@ describe("a statement in someone's own words", () => {
 });
 
 describe("sending a statement", () => {
-  const ok = { name: "Hilary Benn", role: "MP", item: "/people/10669", text: "five words are enough here", email: "a@b.uk", link: "" };
+  const ok = { name: "Hilary Benn", role: "MP", item: "/people/10669", text: "five words are enough here", email: "a@b.example", link: "" };
 
   it("checks the length, the required fields and the link before it is sent", () => {
     expect(statementProblem(ok)).toBeNull();
@@ -132,12 +132,12 @@ describe("sending a statement", () => {
 describe("the report form", () => {
   it("keeps the values the server knows, and takes the routes' short names in ?kind=", () => {
     const html = readFileSync(resolve(__dirname, "../../corrections.html"), "utf8");
-    const values = [...html.matchAll(/name="kind" value="(\w+)"/g)].map((m) => m[1]);
+    const values = [...html.matchAll(/name="kind" value="([\w-]+)"/g)].map((m) => m[1]);
     // the family's five choices, in its order (family/GLOSSARY.md, "The Corrections page"); a statement has its own
     // form, so that choice points there and is never sent
-    expect(values).toEqual(["correction", "complaint", "statement", "takedown", "general"]);
-    for (const label of ["An error", "An unfair description", "A statement in your own words", "Remove a private person’s details", "Something else"])
-      expect(html).toMatch(new RegExp(`name="kind" value="\\w+"( checked)? /> ${label}[:<]`));
+    expect(values).toEqual(["correction", "complaint", "statement", "takedown", "data-protection", "general"]);
+    for (const label of ["An error", "An unfair description", "A statement in your own words", "Remove a private person’s details", "A complaint about how we handle your information", "Something else"])
+      expect(html).toMatch(new RegExp(`name="kind" value="[\\w-]+"( checked)? /> ${label}[:<]`));
     expect(html).toContain("<legend class=\"wts-label\">What is wrong?</legend>");
     expect(html).toContain(">Send report</button>");
     expect(html).toContain("Thank you. We have your report.");

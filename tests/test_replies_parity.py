@@ -195,6 +195,14 @@ def test_what_the_forms_and_the_public_pages_answer(played):
         "the page of a briefing there is not": {"title": (
             "<title>Briefing not found — Where MPs Stand</title>", "<title>Briefing not found | Where MPs Stand</title>")},
         **{case: {"json.detail": (detail_then(case), curled(detail_then(case)))} for case in CURLED},
+        # the report form gained a kind, a complaint about how the site handles the sender's information
+        # (docs/DECISIONS.md, 71), so the refusal of a kind there is not names five
+        "a report of a kind there is not": {
+            "json.detail[0].ctx.expected": ("'correction', 'complaint', 'takedown' or 'general'",
+                                            "'correction', 'complaint', 'takedown', 'data-protection' or 'general'"),
+            "json.detail[0].msg": ("Input should be 'correction', 'complaint', 'takedown' or 'general'",
+                                   "Input should be 'correction', 'complaint', 'takedown', 'data-protection' or "
+                                   "'general'")},
     }
     # R: a name or a role typed with runs of spaces is kept with single ones (as it was always shown on a page)
     listed = {s["id"]: s for s in played["http"][-5]["json"]["statements"]}

@@ -1,0 +1,7 @@
+# How to report a security problem with wherempsstand.com (RFC 9116).
+# Please write before making anything public. We acknowledge within 5 working days.
+Contact: mailto:admin@wherempsstand.com
+Expires: 2027-12-05T00:00:00Z
+Preferred-Languages: en
+Canonical: https://wherempsstand.com/.well-known/security.txt
+Policy: https://github.com/rj-mitchell/wherempsstand/blob/main/SECURITY.md

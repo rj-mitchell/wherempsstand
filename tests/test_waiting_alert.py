@@ -57,9 +57,12 @@ class Server:
     def __init__(self, stub: Path, mps: Path, env: dict):
         self.stub, self.mps, self.env = stub, mps, env
 
-    def waiting(self, domain: str, reports: int, statements: int, oldest: int = 0) -> None:
+    def waiting(self, domain: str, reports: int, statements: int, oldest: int = 0,
+                complaints: int | None = None) -> None:
         body = {"site": "x", "waiting": {"reports": reports, "statements": statements, "hidden": 0,
                                          "oldest_working_days": oldest}}
+        if complaints is not None:  # a site from before complaints were counted says nothing of them
+            body["waiting"]["complaints"] = complaints
         (self.stub / f"check-{domain}").write_text(json.dumps(body))
 
     def run(self) -> None:
@@ -91,6 +94,39 @@ def test_a_new_report_or_statement_is_emailed_once_with_counts_and_the_command(s
     mail = server.mail()
     assert "SUBJECT: Where MPs Stand: 2 new reports and 1 new statement" in mail
     assert "The oldest has waited 3 working days" in mail and "app hansard waiting" in mail
+
+
+def test_a_complaint_about_how_information_is_handled_is_named_as_one(server):
+    """The report form's choice "A complaint about how we handle your information" (docs/DECISIONS.md, 71): the site
+    counts its open ones apart (`waiting.complaints`), each is one of its reports too, and the email names it as a
+    complaint with the 30 days the law gives, once, and not again among the new reports."""
+    server.waiting("wherecouncilsstand.com", 1, 0, complaints=0)
+    server.run()
+    mail = server.mail()
+    assert "SUBJECT: Where Councils Stand: 1 new report\n" in mail and "Of the reports" not in mail
+    server.waiting("wherecouncilsstand.com", 3, 0, oldest=1, complaints=1)   # a complaint, and another report
+    server.run()
+    mail = server.mail()
+    assert "SUBJECT: Where Councils Stand: 1 new complaint about how information is handled and 1 new report\n" in mail
+    assert "Waiting now: 3 reports from readers" in mail
+    assert "Of the reports, 1 is a complaint about how someone's information is handled." in mail
+    assert "acknowledged within 30 days" in mail and "complaints and requests log" in mail
+    server.run()
+    assert server.mail() == ""                                      # not emailed again
+    server.waiting("wherecouncilsstand.com", 5, 1, complaints=3)
+    server.run()
+    mail = server.mail()
+    assert ("SUBJECT: Where Councils Stand: 2 new complaints about how information is handled and 1 new statement\n"
+            in mail)
+    assert "Of the reports, 3 are complaints" in mail
+    # a count left by the script before complaints were counted (two numbers) is read as no complaints then
+    state = Path(server.env["WAITING_STATE"]) / "wherelandlordsstand.com"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text("1 0\n")
+    server.waiting("wherelandlordsstand.com", 2, 0, complaints=1)
+    server.run()
+    assert "SUBJECT: Where Landlords Stand: 1 new complaint about how information is handled\n" in server.mail()
+    assert state.read_text() == "2 0 1\n"
 
 
 def test_a_report_closed_then_a_new_one_is_still_news(server):

@@ -36,7 +36,7 @@ _TAG = re.compile(r"(?:AW|G|GT)-[A-Za-z0-9]+")
 # The content security policy the front door sends for this site (deploy/Caddyfile), which the site's own policy
 # extends while measuring. tests/test_measure.py holds the two to the same words.
 FRONT_DOOR_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-                  "frame-ancestors 'none'")
+                  "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 # The measurement version of the privacy notice, in the built site, and the words that mark it unfinished
 NOTICE = "privacy-measurement.html"
 UNFINISHED = re.compile(r"NNNNNNN|\(draft\b")

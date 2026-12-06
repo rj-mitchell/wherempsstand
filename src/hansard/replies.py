@@ -55,9 +55,15 @@ ITEM_PATH = re.compile(r"^/(people/\d+|b/[a-km-z2-9]{10}|topics/[\w-]+|debates/\
                        r"bills/[\w-]+|groups/[\w-]+/[\w-]+|edms/\d+|committees/\d+|inquiries/\d+|evidence/\d+|"
                        r"devolved/[\w-]+/[\w.-]+)$")
 PERSON_PATH = re.compile(r"^/people/(\d+)$")
+# A complaint about how the site handles someone's information: a report of a kind of its own, so that it can be
+# counted apart and acknowledged within the 30 days the law gives (Data Protection Act 2018, section 164A; the
+# family glossary, "The Corrections page"; docs/DECISIONS.md, 71)
+COMPLAINT = "data-protection"
 # The values are kept as they were (old links and saved reports use them); the labels are the policy's routes.
 KINDS = {"correction": "Something is wrong", "complaint": "You've been characterised unfairly",
-         "takedown": "A private person's name or details to remove", "general": "Something else"}
+         "takedown": "A private person's name or details to remove",
+         COMPLAINT: "A complaint about how information is handled (acknowledge within 30 days)",
+         "general": "Something else"}
 
 REPLY_RULES = ReplyRules(
     min_words=5,
@@ -70,8 +76,10 @@ REPLY_RULES = ReplyRules(
     daily_statements=DAILY_STATEMENTS,
     daily_reports=DAILY_REPORTS,
     about_required=False,  # a statement beside a briefing or a debate may be published before a member is set
+    # "complaint" has always been the route "An unfair description". A complaint about how the site handles
+    # someone's information (Data Protection Act 2018, s.164A) is COMPLAINT, "data-protection", a kind of its own.
     report_kinds={"correction": "correction", "complaint": "complaint", "takedown": replies.TAKEDOWN,
-                  "general": "general"},
+                  COMPLAINT: COMPLAINT, "general": "general"},
     report_kind_required=True,
     report_min=10,
     report_max=4000,
@@ -218,6 +226,12 @@ def hideable(briefings: SavedBriefings) -> Callable[[str], str]:
         return path
 
     return one_spelling
+
+
+def open_complaints(replies_: Replies) -> int:
+    """How many open reports are complaints about how the site handles someone's information: a count, for the
+    owner's alert (`GET /api/check`, ``waiting.complaints``), and never a word of one."""
+    return sum(1 for report in replies_.reports() if report.get("kind") == COMPLAINT)
 
 
 def hidden_note(replies_: Replies, briefing_id: str | None) -> str | None:

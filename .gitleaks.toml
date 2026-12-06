@@ -1,0 +1,27 @@
+# What the secret scan passes over, each with the reason (CI's "secrets" job; docs/DECISIONS.md, 71). The scan reads
+# every commit of every branch, so a line that was once in the repository stays in its history and must stay here.
+# Everything else is gitleaks' own rules. Keep this list as short as it can be: a real key, token or password is
+# never allowed here, it is revoked and replaced.
+title = "Where MPs Stand"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lines that look like secrets and are not"
+regexTarget = "line"
+paths = [
+  # the recorded cache keys: each "key" is a hash of a made-up question, as the site makes them, and opens nothing
+  '''^tests/golden/cache-keys\.json$''',
+]
+regexes = [
+  # the placeholder in the documents' example commands
+  '''Bearer YOUR_ADMIN_TOKEN''',
+  # deploy/cloudflare.sh's prompt, which says what to paste and holds no key
+  '''from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----''',
+  # a test's name for a day's file of debates
+  '''source_key = .debates\d{4}-\d{2}-\d{2}''',
+  # deploy/.env.example's empty settings: the scanner reads "KEY_ID=" and the next line's name as a key and its
+  # value. (A key's ID is not the secret; the application key on the next line is, and is not allowed here.)
+  '''HANSARD_B2_KEY_ID=''',
+]

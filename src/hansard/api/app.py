@@ -35,6 +35,7 @@ from wts_core.ports import SYSTEM_CLOCK, SYSTEM_RANDOM, BriefingConfig, Clock, R
 from wts_core.replies import NotDone, Refused, Replies
 from wts_core.usage import RateLimiter, cache_key, network_of
 
+from hansard import erased
 from hansard.api import live, measure
 from hansard.api import usage as use
 from hansard.api.auth import (
@@ -123,6 +124,7 @@ from hansard.replies import (
     as_listed,
     corrections,
     hidden_note,
+    open_complaints,
     open_replies,
     published,
 )
@@ -173,8 +175,9 @@ class FeedbackBody(BaseModel):
 
 class ReportBody(BaseModel):
     # correction: "Something is wrong"; complaint: "You've been characterised unfairly" (the policy's routes; the
-    # values are kept so old links and saved reports still work); takedown: a private person's name to remove
-    kind: Literal["correction", "complaint", "takedown", "general"]
+    # values are kept so old links and saved reports still work); takedown: a private person's name to remove;
+    # data-protection: a complaint about how the site handles the sender's information (hansard/replies.py)
+    kind: Literal["correction", "complaint", "takedown", "data-protection", "general"]
     message: str = Field(min_length=10, max_length=4000)
     briefing_id: str | None = Field(default=None, max_length=20)
     page: str | None = Field(default=None, max_length=300)  # the page on this site it is about, if not a briefing
@@ -517,6 +520,14 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     # Everything the flow of a briefing is made of, from [usage] (hansard/api/usage.py: desk). This is also the
     # start-up check: every limit, price and message the flow needs, with whatever is missing named in one error.
     parts = use.desk(settings, core, clock, random)
+    # A restore from a backup must not bring back what was erased after the backup was made (hansard/erased.py):
+    # whatever the record of erasures says and this database does not is erased again before a request is served.
+    try:
+        put_back = erased.reapply(Path(state.path), clock.now(), forget_cached=parts.cache.delete_briefing)
+        if any(put_back.values()):
+            log.warning(erased.said(put_back))
+    except Exception:  # noqa: BLE001 - the site still starts; the nightly tidy tries again and says so
+        log.exception("what was erased before a restore could not be erased again at start")
     app = FastAPI(title="Where MPs Stand", docs_url="/api/docs", openapi_url="/api/openapi.json")
     throttle = LoginThrottle()
     address_throttle = LoginThrottle(limit=20)  # failed sign-ins from one address, whatever email is tried
@@ -2491,6 +2502,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         @app.get("/api/check")
         def api_check(authorization: str | None = Header(None)):
             status_code, answer = check(authorization)
+            if status_code == 200 and isinstance(answer.get("waiting"), dict):
+                # how many of the open reports are complaints about how information is handled, which the law
+                # says are acknowledged within 30 days: a count, as the rest are (deploy/waiting-alert.sh)
+                answer["waiting"]["complaints"] = open_complaints(replies)
             return JSONResponse(answer, status_code=status_code)
 
     @app.get("/api/status")
