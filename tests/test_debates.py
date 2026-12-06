@@ -79,7 +79,9 @@ def test_feeds(indexed_settings, tmp_path):
     for old, new in (("/press", "/use-it"), ("/press.html", "/use-it"), ("/press/", "/use-it"),
                      ("/terms", "/small-print"), ("/terms.html", "/small-print"),
                      ("/terms/", "/small-print"), ("/accessibility", "/small-print#accessibility"),
-                     ("/accessibility.html", "/small-print#accessibility")):
+                     ("/accessibility.html", "/small-print#accessibility"),
+                     # and the family's address for a data page (the owner, 6 December 2026; decision 75)
+                     ("/data", "/developers"), ("/data/", "/developers"), ("/data.html", "/developers")):
         r = client.get(old, follow_redirects=False)
         assert r.status_code == 301 and r.headers["location"] == new, old
     r = client.get("/terms?from=email", follow_redirects=False)
