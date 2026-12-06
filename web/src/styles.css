@@ -2339,14 +2339,6 @@ main:focus {
 .home-live:empty {
   display: none;
 }
-.home-ask .wts-live h2.wts-live__label,
-.prose .wts-live h2.wts-live__label {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
 .wts-live .wts-live__title {
   font-size: 1.625rem;
 }
