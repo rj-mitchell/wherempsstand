@@ -129,6 +129,8 @@ jobs:
           curl -fsS http://localhost:8000/privacy | grep -q "<h2>Data controller</h2>"
           curl -fsS http://localhost:8000/privacy | grep -q "Contact: <a href=\"mailto:admin@wherempsstand.com\">"
           if curl -fsS http://localhost:8000/privacy | grep -q -e "#include" -e "NNNNNNN"; then exit 1; fi
+          curl -fsS -X POST http://localhost:8000/api/search -H "Content-Type: application/json" \
+            -d '{"question": "trial by jury"}' | grep -q '"sources"'
       - name: The kit's privacy blocks are at no address
         run: |
           # The folder the build reads them from (web/partials/privacy) is not in the built site: its measurement
@@ -142,8 +144,6 @@ jobs:
             test "$code" = 404 || { echo "/$path answered $code"; exit 1; }
             ! grep -q -e NNNNNNN -e "Data controller" /tmp/answer || { echo "/$path gave the kit's block"; exit 1; }
           done
-          curl -fsS -X POST http://localhost:8000/api/search -H "Content-Type: application/json" \
-            -d '{"question": "trial by jury"}' | grep -q '"sources"'
       - name: The owner's commands run in the image, and the nightly housekeeping on the sample data
         run: |
           docker exec wts hansard check-settings
