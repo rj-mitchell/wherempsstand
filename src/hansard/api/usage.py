@@ -136,8 +136,31 @@ def popular_questions(state: StateDB, days: int = 30, limit: int = 20) -> list[d
     return [{"question": q, "times": n, "last": last} for q, n, last in rows]
 
 
+def _roll_up(con: Any, today: str) -> int:
+    """Count the visitor codes of every day before ``today`` into that day's totals, then delete the codes; say how
+    many codes were deleted. A total is only ever added to, never replaced or deleted: the totals are kept for good
+    (the owner, 6 December 2026; docs/DECISIONS.md, 74)."""
+    con.execute("INSERT INTO day_totals (day, visitors) "
+                "SELECT day, count(*) FROM day_visitors WHERE day < ? GROUP BY day "
+                "ON CONFLICT(day) DO UPDATE SET visitors = visitors + excluded.visitors", (today,))
+    con.execute("INSERT INTO event_totals (day, event, visitors) "
+                "SELECT day, event, count(*) FROM day_events WHERE day < ? GROUP BY day, event "
+                "ON CONFLICT(day, event) DO UPDATE SET visitors = visitors + excluded.visitors", (today,))
+    return (con.execute("DELETE FROM day_visitors WHERE day < ?", (today,)).rowcount
+            + con.execute("DELETE FROM day_events WHERE day < ?", (today,)).rowcount)
+
+
+def roll_up_visits(state: StateDB, clock: Clock = SYSTEM_CLOCK) -> int:
+    """`hansard tidy`, each night: the visitor codes of every finished day (UTC) are counted into its daily totals
+    and deleted, whether or not anyone has visited since midnight; say how many codes were deleted. The codes are
+    made from IP addresses, so they go with their day; the totals are kept."""
+    with state.connect() as con:
+        return _roll_up(con, clock.now().astimezone(UTC).strftime("%Y-%m-%d"))
+
+
 def record_visit(state: StateDB, path: str, referrer_host: str | None, visitor: str | None) -> None:
-    """Count a page view. Only daily totals are kept; today's visitor hashes are rolled up and deleted."""
+    """Count a page view. Only daily totals are kept; earlier days' visitor codes are rolled up and deleted (and
+    each night by `hansard tidy`, ``roll_up_visits``)."""
     day = datetime.now(UTC).strftime("%Y-%m-%d")
     with state.connect() as con:
         con.execute("INSERT INTO page_views (day, path, views) VALUES (?, ?, 1) "
@@ -147,9 +170,7 @@ def record_visit(state: StateDB, path: str, referrer_host: str | None, visitor: 
                         "ON CONFLICT(day, host) DO UPDATE SET views = views + 1", (day, referrer_host[:100]))
         if visitor:
             con.execute("INSERT OR IGNORE INTO day_visitors (day, visitor) VALUES (?, ?)", (day, visitor))
-        con.execute("INSERT OR REPLACE INTO day_totals (day, visitors) "
-                    "SELECT day, count(*) FROM day_visitors WHERE day < ? GROUP BY day", (day,))
-        con.execute("DELETE FROM day_visitors WHERE day < ?", (day,))
+        _roll_up(con, day)
 
 
 # what a visitor can do that shows the site doing its job, counted once per visitor per day
@@ -164,9 +185,7 @@ def record_event(state: StateDB, event: str, visitor: str | None) -> None:
     day = datetime.now(UTC).strftime("%Y-%m-%d")
     with state.connect() as con:
         con.execute("INSERT OR IGNORE INTO day_events (day, event, visitor) VALUES (?, ?, ?)", (day, event, visitor))
-        con.execute("INSERT OR REPLACE INTO event_totals (day, event, visitors) "
-                    "SELECT day, event, count(*) FROM day_events WHERE day < ? GROUP BY day, event", (day,))
-        con.execute("DELETE FROM day_events WHERE day < ?", (day,))
+        _roll_up(con, day)
 
 
 def task_summary(state: StateDB, days: int = 30) -> dict[str, Any]:

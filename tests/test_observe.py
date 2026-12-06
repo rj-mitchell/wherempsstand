@@ -243,6 +243,49 @@ def test_the_nightly_tidy_removes_the_visitor_code_from_feedback_after_90_days(s
     assert FEEDBACK_CODE_DAYS == 90
 
 
+def test_the_nightly_tidy_counts_and_deletes_the_visitor_codes_of_finished_days_and_keeps_the_totals(site):
+    """Visit counts (the owner, 6 December 2026: keep counting, keep the totals for good; docs/DECISIONS.md, 74).
+    A day's visitor codes were rolled up only when the next visit came after midnight; now `hansard tidy` counts
+    them into the day's totals and deletes them each night, and never touches a total."""
+    from pathlib import Path
+
+    today = site.clock.now().date()
+    yesterday, before = (str(today - timedelta(days=d)) for d in (1, 2))
+    con = sqlite3.connect(site.state.path)
+    con.executemany("INSERT INTO day_visitors (day, visitor) VALUES (?, ?)",
+                    [(yesterday, "a"), (yesterday, "b"), (str(today), "a")])
+    con.executemany("INSERT INTO day_events (day, event, visitor) VALUES (?, ?, ?)",
+                    [(yesterday, "ask", "a"), (yesterday, "source", "a"), (yesterday, "source", "b"),
+                     (str(today), "ask", "a")])
+    con.execute("INSERT INTO day_totals (day, visitors) VALUES (?, 7)", (before,))  # a total from long ago
+    con.execute("INSERT INTO event_totals (day, event, visitors) VALUES (?, 'ask', 3)", (before,))
+    con.commit()
+    con.close()
+    out = run("tidy")
+    assert "Visit counts: 5 visitor code(s) of earlier days counted into their daily totals and deleted." in out
+    con = sqlite3.connect(site.state.path)
+    assert con.execute("SELECT day, visitor FROM day_visitors").fetchall() == [(str(today), "a")]  # today's stays
+    assert con.execute("SELECT day, event, visitor FROM day_events").fetchall() == [(str(today), "ask", "a")]
+    assert dict(con.execute("SELECT day, visitors FROM day_totals").fetchall()) == {before: 7, yesterday: 2}
+    assert sorted(con.execute("SELECT day, event, visitors FROM event_totals").fetchall()) == [
+        (before, "ask", 3), (yesterday, "ask", 1), (yesterday, "source", 2)]
+    con.close()
+    site.clock.advance(days=400)  # a year and more on: the totals are all still there, and today's codes went too
+    assert "Visit counts: 2 visitor code(s)" in run("tidy")
+    con = sqlite3.connect(site.state.path)
+    assert dict(con.execute("SELECT day, visitors FROM day_totals").fetchall()) == {before: 7, yesterday: 2,
+                                                                                    str(today): 1}
+    assert con.execute("SELECT count(*) FROM day_visitors").fetchone()[0] == 0
+    assert con.execute("SELECT count(*) FROM day_events").fetchone()[0] == 0
+    con.close()
+    web = Path(__file__).parents[1] / "web"
+    for notice in ("privacy.html", "privacy-measurement.html"):  # and both versions of the notice say so
+        words = " ".join((web / notice).read_text().split())
+        assert "the codes are deleted once the day is over (each night, whether or not anyone visits), and only " \
+               "the daily totals are kept, indefinitely." in words, notice
+        assert "The daily totals of visits are kept indefinitely." in words, notice
+
+
 def test_the_family_check_answers_only_with_the_token_and_gives_counts_and_ages(tmp_path, monkeypatch):
     """`GET /api/check`: not there at all on a site with no check token set (answered like any other address of
     the API that does not exist); 401 for a wrong token; counts and ages for the right one, and never a question,
