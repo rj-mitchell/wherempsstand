@@ -53,7 +53,7 @@ def built(html: str) -> str:
 def finished(html: str) -> str:
     """The measurement notice as the owner finishes it before turning measurement on."""
     return html.replace("NNNNNNN", "1234567").replace(
-        "Last updated 5 December 2026 (draft, for when measurement is turned on).", "Last updated 1 March 2027.")
+        "Last updated 6 December 2026 (draft, for when measurement is turned on).", "Last updated 1 March 2027.")
 
 
 @pytest.fixture

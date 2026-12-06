@@ -889,6 +889,13 @@ app.add_typer(ops_commands(SITE, lambda: _settings(), BACKUPS, OPS_WORDING, cloc
                            before=lambda: _before_ops()))
 
 
+def _tidy_old_reports() -> list[str]:
+    """The nightly step: what was written in a report closed more than six years ago is deleted."""
+    from hansard import old_reports
+
+    return [old_reports.said(old_reports.forget_old_reports(_settings().state_db, CLOCK.now()))]
+
+
 def _tidy_erased() -> list[str]:
     """The nightly step: erase again whatever a restore brought back, then note the day's erasures."""
     from hansard import erased
@@ -968,8 +975,9 @@ app.add_typer(stats_commands(
     # and then the feedback's: the visitor code on an answer to "Was this briefing useful?" goes after 90 days
     # and last the record of erasures (hansard/erased.py): what a restore brought back is erased again, and the
     # day's erasures are noted
+    # (before it, the words of reports closed more than six years ago go: hansard/old_reports.py)
     also_tidy=[replies_tidy(lambda: owner.replies_for(_settings(), CLOCK), owner.WORDING),
-               lambda: _tidy_feedback(), lambda: _tidy_erased()],
+               lambda: _tidy_feedback(), lambda: _tidy_old_reports(), lambda: _tidy_erased()],
     cache_hours=lambda: float(_settings().usage["answer_cache_hours"]),
     # no question of a briefing that is hidden while a concern about it is decided is proposed as a test question
     proposals_leave_out=lambda briefing: owner.replies_for(_settings(), CLOCK).hidden(f"/b/{briefing}") is not None,
