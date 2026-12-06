@@ -544,7 +544,7 @@ export function uncitedStatements(answer: Answer): number {
  * link to that section. Built from the headings (no extra AI), so it always matches the text below. */
 function WhereTheyStand({ stances, body }: { stances: Stance[]; body: React.RefObject<HTMLDivElement | null> }) {
   function go(heading: string) {
-    const el = [...(body.current?.querySelectorAll<HTMLElement>("h2, h3, h4, p > strong:only-child") ?? [])].find(
+    const el = [...(body.current?.querySelectorAll<HTMLElement>("h2, h3, h4, h5, p > strong:only-child") ?? [])].find(
       (e) => e.textContent?.trim() === heading,
     );
     const target = el?.tagName === "STRONG" ? el.parentElement : el;
@@ -555,7 +555,7 @@ function WhereTheyStand({ stances, body }: { stances: Stance[]; body: React.RefO
   }
   return (
     <section className="stances" aria-label="Where they stand, in brief">
-      <h3 className="stances-head">Where they stand</h3>
+      <h2 className="stances-head">Where they stand</h2>
       <table>
         <thead>
           <tr>
@@ -712,7 +712,7 @@ export function CheckDetails({ id, answer, records }: { id: string; answer: Answ
   const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   return (
     <section className="check-details" id={id} aria-labelledby={`${id}-head`} tabIndex={-1}>
-      <h3 id={`${id}-head`}>How this briefing was checked</h3>
+      <h2 id={`${id}-head`}>How this briefing was checked</h2>
       <ul>
         {records > 0 && (
           <li>The AI was given only the {plural(records, "record")} found for the question, and may use nothing else.</li>

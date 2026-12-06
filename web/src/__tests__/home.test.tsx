@@ -32,7 +32,11 @@ describe("the home page before its scripts", () => {
     expect(index).toContain('<div id="root"></div>');
     expect(home).toContain('<div id="root"><div class="app home-static">');
     expect(home).not.toContain("<template");
-    expect(home).toContain('<h1 class="wordmark wts-masthead__name"><a href="/">Where MPs Stand</a></h1>');
+    // the site's name is a link and the page's headline its one h1, as the app draws them (docs/DECISIONS.md, 76)
+    expect(home).toContain('<a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>');
+    expect(home).not.toContain('<h1 class="wordmark');
+    expect(home.match(/<h1\b/g)).toHaveLength(2); // the drawing's, and the fallback's for readers with scripts off
+    expect(home).toContain('<h1 class="wts-display">Ask about the record of Parliament</h1>');
     expect(home).toContain('<a href="/" aria-current="page">Ask</a>');
     // readers with scripts off see the fallback, not the drawing
     expect(home).toContain('<noscript class="home-fallback">');
@@ -57,8 +61,12 @@ describe("the home page before its scripts", () => {
     expect(opening(app)).toHaveLength(4);
 
     // the header: the same name, phase tag and menu (the app adds signing in once it knows who is reading)
-    const header = (root: ParentNode) => shape(root.querySelector("header.masthead .wts-masthead__brand h1")!);
+    const header = (root: ParentNode) => shape(root.querySelector("header.masthead .wts-masthead__brand a.wts-masthead__name")!);
     expect(header(drawn)).toEqual(header(app));
+    // the page's one h1 is its headline, in the drawing and in the app
+    for (const root of [drawn, app]) {
+      expect([...root.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask about the record of Parliament"]);
+    }
     const menu = (root: ParentNode) => [...root.querySelectorAll("header.masthead nav.wts-nav > a, header.masthead nav.wts-nav > details")].map(shape);
     expect(menu(drawn)).toEqual(menu(app));
     const phase = (root: ParentNode) => root.querySelector("header.masthead .wts-masthead__brand > a.wts-phase-tag")!.outerHTML;

@@ -59,11 +59,11 @@ export function SourceList({
       <div className="sources-body">
         {groups.map(([g, items]) => (
           <section key={g} className="source-group">
-            <h3>{g}</h3>
+            <h2>{g}</h2>
             <ol className="wts-sources">
               {items.map((s) => (
                 <SourceItem key={s.n} source={s} onOpen={onOpen}>
-                  {beside.get(s.n)?.map((st) => <StatementBox key={st.id} s={st} level={4} anchor={besideAnchor(st)} />)}
+                  {beside.get(s.n)?.map((st) => <StatementBox key={st.id} s={st} level={3} anchor={besideAnchor(st)} />)}
                 </SourceItem>
               ))}
             </ol>

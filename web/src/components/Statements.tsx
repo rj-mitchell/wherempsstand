@@ -110,9 +110,9 @@ export function BriefingStatements({ paths, sources }: { paths: string[]; source
   };
   return (
     <section className="statements briefing-statements" aria-labelledby={`h-st-${headId}`}>
-      <h3 id={`h-st-${headId}`} className="examples-head">
+      <h2 id={`h-st-${headId}`} className="examples-head">
         {statements.length === 1 ? "A statement about this briefing" : "Statements about this briefing"}
-      </h3>
+      </h2>
       <p className="muted small">
         From people it names, in their own words. <a href={NAMED_PAGE}>If you’re named on this site</a>.
       </p>
@@ -133,7 +133,7 @@ export function BriefingStatements({ paths, sources }: { paths: string[]; source
       {statements
         .filter((s) => !beside.has(s.id))
         .map((s) => (
-          <StatementBox key={s.id} s={s} level={4} />
+          <StatementBox key={s.id} s={s} level={3} />
         ))}
     </section>
   );

@@ -668,16 +668,11 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
               <a href="/" className="home-link wts-masthead__mark" tabIndex={-1} aria-hidden="true">
                 <Mark />
               </a>
-              {/* a topic page's own title is its main heading; elsewhere the site's name is */}
-              {TOPIC.test(window.location.pathname) ? (
-                <a href="/" className="wordmark wts-masthead__name">
-                  {BRAND.name}
-                </a>
-              ) : (
-                <h1 className="wordmark wts-masthead__name">
-                  <a href="/">{BRAND.name}</a>
-                </h1>
-              )}
+              {/* the site's name is a link, as on every family site; the page's own heading is its h1: the home page's
+                  headline, a briefing's question or a topic's title (the owner, 6 December 2026; decision 76) */}
+              <a href="/" className="wordmark wts-masthead__name">
+                {BRAND.name}
+              </a>
               <FamilyPhase />
               <FamilyEndorsement />
             </div>
@@ -734,7 +729,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
       <main className="wts-wrap thread" id="main" tabIndex={-1}>
         {turns.length === 0 && (
           <section className="empty">
-            <h2 className="wts-display">Ask about the record of Parliament</h2>
+            <h1 className="wts-display">Ask about the record of Parliament</h1>
             <p className="intro-text wts-lede">
               Ask in your own words. You’ll get a short briefing on who said what, from which side and in what role, with
               every point cited to Hansard, or the most relevant records on their own, without AI.
@@ -747,7 +742,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             <Proof />
             <div className="home-grid">
               <div className="home-try">
-                <h3 className="examples-head">Example questions</h3>
+                <h2 className="examples-head">Example questions</h2>
                 <ul className="examples">
                   {examplesFor(new Date()).map((ex) => (
                     <li key={ex}>
@@ -761,7 +756,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
                     </li>
                   ))}
                 </ul>
-                <h3 className="examples-head">Searching by meaning</h3>
+                <h2 className="examples-head">Searching by meaning</h2>
                 <p>
                   Hansard’s own search and TheyWorkForYou list every mention of the words you type, in date order, for
                   you to read through. Here the question is read for its meaning, so the MPs and peers who spoke on it
@@ -775,7 +770,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
                   Parliament, the Senedd and the Northern Ireland Assembly.
                 </p>
                 <nav className="start-from" aria-labelledby="start-from-head">
-                  <h3 className="examples-head" id="start-from-head">Other ways in</h3>
+                  <h2 className="examples-head" id="start-from-head">Other ways in</h2>
                   <ul>
                     <li><a href="/topics">Topic briefings</a></li>
                     <li><a href="/this-week">This week in Parliament</a></li>
@@ -799,7 +794,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             </div>
           </section>
         )}
-        {turns.map((t) =>
+        {turns.map((t, i) =>
           t.fallbackHtml ? (
             <article key={t.id} id={`turn-${t.id}`} className="turn">
               <Failed text={t.fallbackHtml}>{t.error}</Failed>
@@ -817,7 +812,14 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
               <p className="page-context follows">Follow-up to &ldquo;{t.follows}&rdquo;</p>
             )}
             {t.shared && <p className="page-context asked-by">Question asked by a reader</p>}
-            <h2 className="question">{t.question}</h2>
+            {/* the question is the page's one h1 (the owner, 6 December 2026; decision 76), still labelled "Question
+                asked by a reader" on a saved briefing (decision 36); a topic's own title is its h1, and a follow-up's
+                question is an h2 */}
+            {i === 0 && !t.topic ? (
+              <h1 className="question">{t.question}</h1>
+            ) : (
+              <h2 className="question">{t.question}</h2>
+            )}
             {t.shared && t.preparedAt && (
               <p className="shared-note">
                 A saved briefing, prepared {fmtDate(t.preparedAt.slice(0, 10))}. The record may have changed since.{" "}

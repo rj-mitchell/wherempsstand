@@ -139,8 +139,12 @@ describe("references", () => {
 });
 
 describe("demoteHeadings", () => {
-  it("starts a briefing's headings below the question", () => {
-    expect(demoteHeadings("<h1 id=x>T</h1><h2>S</h2><h5>Deep</h5>")).toBe("<h3 id=x>T</h3><h4>S</h4><h6>Deep</h6>");
+  it("starts a briefing's headings just below the question, the page's h1 (docs/DECISIONS.md, 76)", () => {
+    expect(demoteHeadings("<h1 id=x>T</h1><h2>S</h2><h5>Deep</h5>")).toBe("<h2 id=x>T</h2><h3>S</h3><h6>Deep</h6>");
+    // the model mostly writes "##": its highest heading is an h2 whatever level it chose, and the rest keep in step
+    expect(demoteHeadings("<h2>S</h2><p>x</p><h3>T</h3>")).toBe("<h2>S</h2><p>x</p><h3>T</h3>");
+    expect(demoteHeadings("<h3>S</h3><h4>T</h4>")).toBe("<h2>S</h2><h3>T</h3>");
+    expect(demoteHeadings("<h2>S</h2><h6>T</h6>", 3)).toBe("<h3>S</h3><h6>T</h6>");
     expect(demoteHeadings("<header>ok</header>")).toBe("<header>ok</header>");
   });
 });

@@ -78,11 +78,9 @@ export function homePage(html: string): { home: string; index: string } {
   if (!m) throw new Error("index.html has no <template id=\"home-static\">");
   const index = html.replace(template, "\n    ");
   let drawn = m[1].trim();
-  const swaps: [string, string][] = [
-    ['<a href="/" class="wordmark wts-masthead__name">Where MPs Stand</a>',
-      '<h1 class="wordmark wts-masthead__name"><a href="/">Where MPs Stand</a></h1>'],
-    ['<a href="/">Ask</a>', '<a href="/" aria-current="page">Ask</a>'],
-  ];
+  // the header is the static pages' own (the site's name a link, as on every family site; its headline is the page's
+  // h1: docs/DECISIONS.md, 76), with "Ask" marked as the page the reader is on
+  const swaps: [string, string][] = [['<a href="/">Ask</a>', '<a href="/" aria-current="page">Ask</a>']];
   for (const [from, to] of swaps) {
     if (!drawn.includes(from)) throw new Error(`the home page's header no longer has ${from}`);
     drawn = drawn.replace(from, to);

@@ -40,9 +40,9 @@ export function CheckStrip({
   return (
     <section className="wts-check" aria-labelledby={title}>
       <div className="wts-check__head">
-        <h3 className="wts-check__title" id={title}>
+        <h2 className="wts-check__title" id={title}>
           Checked against Hansard
-        </h3>
+        </h2>
         <a className="wts-check__more" href={`#${detailsId}`}>
           How it was checked
         </a>

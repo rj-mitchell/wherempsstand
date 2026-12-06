@@ -55,7 +55,7 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
   };
   return (
     <form className="report-form" onSubmit={submit} aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>Report a problem</h3>
+      <h2 id={`${id}-title`}>Report a problem</h2>
       <fieldset>
         <legend className="wts-label">What is wrong?</legend>
         {KINDS.map((k) => (
