@@ -40,7 +40,11 @@ describe("the home page before its scripts", () => {
     expect(home).toContain('<a href="/" aria-current="page">Ask</a>');
     // readers with scripts off see the fallback, not the drawing
     expect(home).toContain('<noscript class="home-fallback">');
-    expect(home).toContain("#root > .home-static { display: none; }");
+    // by the style sheet, not a <style> in the page, which the security policy no longer allows (decision 78)
+    expect(home).not.toContain("<style");
+    expect(readFileSync(join(resolve(__dirname, ".."), "styles.css"), "utf8")).toMatch(
+      /@media \(scripting: none\) \{\s*#root > \.home-static \{\s*display: none;/,
+    );
   });
 
   it("draws the home page as the app does", async () => {

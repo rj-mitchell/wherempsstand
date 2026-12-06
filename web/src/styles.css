@@ -121,6 +121,15 @@ body {
 
 /* base */
 
+/* With scripts off the home page shows its fallback (<noscript class="home-fallback"> in index.html), so not the drawn
+   copy of the app in the root. Here, not in a <style> in the page, so the security policy needs no 'unsafe-inline'
+   (docs/DECISIONS.md, 78). */
+@media (scripting: none) {
+  #root > .home-static {
+    display: none;
+  }
+}
+
 html {
   background: var(--paper);
   overscroll-behavior-y: none;

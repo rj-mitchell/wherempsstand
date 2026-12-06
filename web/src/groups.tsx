@@ -72,7 +72,7 @@ function Page() {
           </button>
         </div>
         <label htmlFor="group-parl">Parliament</label>
-        <select id="group-parl" name="parliament" defaultValue={parliament} style={{ maxWidth: "100%" }} className="wts-field">
+        <select id="group-parl" name="parliament" defaultValue={parliament} className="wts-field">
           {PARLIAMENTS.map(([k, label]) => (
             <option key={k} value={k}>
               {label}
