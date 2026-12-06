@@ -357,7 +357,12 @@ input[type="search"].wts-field { -webkit-appearance: none; appearance: none; }
   text-underline-offset: 0.15em; }
 .wts-live a:is(:hover, :active) { text-decoration-thickness: 2px; }
 .wts-live a:focus-visible { outline: var(--wts-focus-width) solid var(--wts-on-cloth); outline-offset: 2px; }
-.wts-live__label { display: flex; align-items: center; gap: 0.5em; font-size: 0.875rem; font-weight: 700; }
+/* The label is the kit's size and face whatever element carries it, an h2 or h3 included: a site's own heading rule
+   (such as ".empty h2" or ".prose h2", one class and an element) would otherwise make it a heading-sized line. The
+   class written twice outweighs such a rule, and every property a heading rule might set is said here (2.8.2). */
+.wts-live .wts-live__label.wts-live__label { display: flex; align-items: center; gap: 0.5em; margin: 0; padding: 0;
+  border: 0; color: inherit; font-family: var(--wts-sans); font-size: 0.875rem; font-style: normal; font-weight: 700;
+  line-height: 1.3; letter-spacing: normal; text-transform: none; }
 /* a gilt dot before the label: a mark that this is the newest, not a light that blinks */
 .wts-live__label::before { content: ""; flex: none; inline-size: 0.55em; block-size: 0.55em; border-radius: 50%;
   background: var(--wts-gilt-spine); }
