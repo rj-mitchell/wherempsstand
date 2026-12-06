@@ -22,7 +22,9 @@ export const DISCLAIMER = "In their own words. Not checked or endorsed by Where 
 export const NAMED_PAGE = "/named";
 
 /** ?kind= chooses the report form's option, so a link can start the right route: the values the server keeps
- * (correction, complaint, takedown, general), and the routes' short names (wrong, unfair). A statement has its own
+ * (correction, complaint, takedown, data-protection, general), and the routes' short names (wrong, unfair). A
+ * complaint about how the site handles the sender's information is "data-protection"; "complaint" and "privacy"
+ * keep their older meanings, an unfair description and a removal request. A statement has its own
  * form, on If you're named. ?page= fills in the address of the page the report is about. */
 export const KIND_ALIASES: Record<string, string> = {
   correction: "correction",
@@ -31,6 +33,7 @@ export const KIND_ALIASES: Record<string, string> = {
   unfair: "complaint",
   takedown: "takedown",
   privacy: "takedown",
+  "data-protection": "data-protection",
   general: "general",
 };
 

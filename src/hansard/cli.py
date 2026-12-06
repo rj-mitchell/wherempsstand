@@ -859,8 +859,60 @@ OPS_WORDING = OpsWording(
     errors_to_stderr=True,
     offsite_help="Check the off-site backup bucket: whether the key works, and how many backups are stored there.")
 
+def _forget_cached(briefing_id: str) -> None:
+    """Drop a withdrawn briefing's cached answers, as withdrawing it does."""
+    from wts_core.usage import SqliteAnswerCache
+
+    SqliteAnswerCache(_core(), clock=CLOCK).delete_briefing(briefing_id)
+
+
+def _note_erased() -> None:
+    """Before a backup or a restore: add to the record of erasures what the database has erased (hansard/erased.py),
+    so a restore first records what the database it replaces had erased. Never in the way of the command itself."""
+    from hansard import erased
+
+    try:
+        state_db = _settings().state_db
+        if state_db.with_name(state_db.name + ".before-restore").exists():
+            return  # an earlier restore's kept copy is still there: nothing is touched until the owner has dealt with it
+        erased.note(state_db, CLOCK.now())
+    except Exception:  # noqa: BLE001 - a database too damaged to read is the very thing being restored
+        logging.getLogger(__name__).warning("the record of erasures could not be brought up to date", exc_info=True)
+
+
+def _before_ops() -> None:
+    _setup_logging()
+    _note_erased()
+
+
 app.add_typer(ops_commands(SITE, lambda: _settings(), BACKUPS, OPS_WORDING, clock=lambda: CLOCK,
-                           before=lambda: _setup_logging()))
+                           before=lambda: _before_ops()))
+
+
+def _tidy_old_reports() -> list[str]:
+    """The nightly step: what was written in a report closed more than six years ago is deleted."""
+    from hansard import old_reports
+
+    return [old_reports.said(old_reports.forget_old_reports(_settings().state_db, CLOCK.now()))]
+
+
+def _tidy_erased() -> list[str]:
+    """The nightly step: erase again whatever a restore brought back, then note the day's erasures."""
+    from hansard import erased
+
+    state_db = _settings().state_db
+    done = erased.reapply(state_db, CLOCK.now(), forget_cached=_forget_cached)
+    return [erased.said(done, erased.note(state_db, CLOCK.now()))]
+
+
+@app.command("reapply-erased")
+def reapply_erased() -> None:
+    """After a restore: erase again what was erased after the backup was made (report contact addresses, ended
+    statements, withdrawn briefings), from the record kept beside the database. The site does the same when it
+    starts and every night; this is for doing it at once, and for seeing what was put back."""
+    from hansard import erased
+
+    typer.echo(erased.said(erased.reapply(_settings().state_db, CLOCK.now(), forget_cached=_forget_cached)))
 
 
 # how briefings went: statistics, the weekly report, the nightly tidy (wts-core docs/adr/0012)
@@ -921,8 +973,11 @@ app.add_typer(stats_commands(
     # failed briefings, old visitor secrets, cached answers past their hours, old and unfinished copies); then
     # this step; then the old tables, after it; and last the file written out afresh.
     # and then the feedback's: the visitor code on an answer to "Was this briefing useful?" goes after 90 days
+    # and last the record of erasures (hansard/erased.py): what a restore brought back is erased again, and the
+    # day's erasures are noted
+    # (before it, the words of reports closed more than six years ago go: hansard/old_reports.py)
     also_tidy=[replies_tidy(lambda: owner.replies_for(_settings(), CLOCK), owner.WORDING),
-               lambda: _tidy_feedback()],
+               lambda: _tidy_feedback(), lambda: _tidy_old_reports(), lambda: _tidy_erased()],
     cache_hours=lambda: float(_settings().usage["answer_cache_hours"]),
     # no question of a briefing that is hidden while a concern about it is decided is proposed as a test question
     proposals_leave_out=lambda briefing: owner.replies_for(_settings(), CLOCK).hidden(f"/b/{briefing}") is not None,

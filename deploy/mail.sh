@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# Send email from the charity's Gmail account (wheretheystanduk@gmail.com) through Gmail's own mail server, for
-# every site on this server. Sent copies land in the account's Sent folder, and replies come back to its inbox.
+# Send email from the charity's operations mailbox, a Gmail account, through Gmail's own mail server, for every
+# site on this server. The account's address is not kept in this repository, which is public: it is in the server's
+# mail settings (below) and in the charity's own operations notes. Sent copies land in the account's Sent folder, and replies come back to its inbox.
 #
 #   bash mail.sh setup               ask for the account's app password (not shown) and save it
 #   bash mail.sh test                send a test message to the alerts address
 #   bash mail.sh alert SUBJECT       send the text on standard input to the alerts address
 #   bash mail.sh send FILE...        send prepared letters: each FILE starts with "To:" and "Subject:" lines (and
 #                                    "Cc:" if wanted), then a blank line, then the text. A letter already sent is
-#                                    skipped (add --again)
+#                                    skipped (add --again). "To: owner" sends it to the alerts address, so a site
+#                                    can write to the owner without knowing the address
 #   bash mail.sh send --test-to ADDRESS FILE...
 #                                    send the letters only to ADDRESS, as "TEST: …", to see them as they would arrive;
 #                                    their real recipients get nothing and they are not counted as sent
 #
 # The settings live in /etc/wheretheystand/mail.env, readable only by root:
-#   MAIL_FROM=wheretheystanduk@gmail.com
+#   MAIL_FROM=...                    the operations mailbox's address
 #   MAIL_APP_PASSWORD=...            a Gmail app password (docs/HOSTING.md, "Email from the server")
-#   MAIL_TO=wheretheystanduk@gmail.com   where alerts go
+#   MAIL_TO=...                      where alerts go: the same mailbox, unless set otherwise
 # Letters sent are listed in /var/lib/wheretheystand/sent.log.
 set -uo pipefail
 CONF="${MAIL_CONF:-/etc/wheretheystand/mail.env}"
@@ -66,7 +68,8 @@ case "$cmd" in
   setup)
     [[ $EUID -eq 0 ]] || die "run as root"
     mkdir -p "$(dirname "$CONF")" && chmod 700 "$(dirname "$CONF")"
-    read -rp "Gmail address [wheretheystanduk@gmail.com]: " from; from="${from:-wheretheystanduk@gmail.com}"
+    read -rp "The operations mailbox's Gmail address: " from
+    [[ "$from" == *@*.* ]] || die "that is not an email address; nothing saved"
     read -rsp "App password (16 letters; not shown): " pw; echo
     pw="${pw// /}"
     [[ ${#pw} -eq 16 ]] || die "an app password is 16 letters; nothing saved"
@@ -116,6 +119,8 @@ case "$cmd" in
         echo "✗ $f: must start with To: and Subject: lines (and Cc: if wanted), then a blank line"
         failed=$((failed + 1)); continue
       fi
+      # "To: owner" is the alerts address: a site's letter to the owner needs no address in its own settings
+      [[ "$to" == "owner" ]] && to="$MAIL_TO"
       sum=$(sha1sum "$f" | cut -d' ' -f1)
       if [[ -n "$test_to" ]]; then
         body=$(mktemp)

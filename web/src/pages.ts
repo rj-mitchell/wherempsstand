@@ -109,7 +109,7 @@ if (live) void showStatus(live);
 
 interface Correction {
   date: string;
-  kind: "withdrawn" | "correction" | "complaint" | "takedown" | "general";
+  kind: "withdrawn" | "correction" | "complaint" | "takedown" | "data-protection" | "general";
   briefing_id: string | null;
   question: string | null;
   note: string;
@@ -161,11 +161,15 @@ function presetReport(form: HTMLFormElement, search: string) {
   // "A statement in your own words" is one of the family's five choices, but statements have their own form (the
   // sender's identity is checked): choosing it shows the way there in place of this form's fields
   const statementNote = document.getElementById("report-statement");
+  // "A complaint about how we handle your information" says what happens next (the family glossary's hint)
+  const complaintNote = document.getElementById("report-complaint");
   const showKind = () => {
-    const statement = form.querySelector<HTMLInputElement>("input[name=kind]:checked")?.value === "statement";
+    const chosen = form.querySelector<HTMLInputElement>("input[name=kind]:checked")?.value;
+    const statement = chosen === "statement";
     for (const el of Array.from(form.children) as HTMLElement[]) {
       if (el.tagName === "FIELDSET") continue;
-      if (el === statementNote) el.hidden = !statement;
+      if (el === complaintNote) el.hidden = chosen !== "data-protection";
+      else if (el === statementNote) el.hidden = !statement;
       else if (el.id !== "report-error") el.hidden = statement;
       else if (statement) el.hidden = true;
     }

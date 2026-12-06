@@ -31,6 +31,11 @@ uv run pytest
 cd web && npm run typecheck && npm test && npm run build
 ```
 
+CI has two more jobs. "secrets" scans the repository and its history for secrets (gitleaks) and runs
+`python3 scripts/check_fixtures.py`, which fails if a test holds an email address that could be a real person's: use
+an address at example.org, or under `.example`. "measurement" runs the consent banner in a real browser on a test
+build with measurement on: `bash scripts/measure-ci.sh`, after the web build, with Playwright installed.
+
 The Python tests run offline, with the AI model faked, and need no API key. A `data/settings.local.toml` left by
 `hansard bootstrap --sample` can change what some tests see: move it aside while they run. CI
 (`.github/workflows/ci.yml`) also checks the copy of the family kit in `web/public/family/`, builds the Docker image,

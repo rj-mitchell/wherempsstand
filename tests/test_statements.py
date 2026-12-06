@@ -26,7 +26,7 @@ BENN = 10669
 def statement(**over):
     body = {"name": "Hilary Benn", "role": "MP for Leeds South", "item": "https://wherempsstand.com/people/10669/hilary-benn",
             "text": "I have always supported the right to trial by jury, as my speech of 2008 makes clear.",
-            "link": "https://hansard.parliament.uk/commons/2008-06-11", "email": "hilary.benn.mp@parliament.uk"}
+            "link": "https://hansard.parliament.uk/commons/2008-06-11", "email": "office@member.example"}
     return {**body, **over}
 
 
@@ -61,7 +61,7 @@ def test_a_statement_is_stored_as_pending_and_not_shown(site):
     assert client.post("/api/statements", json=statement()).json() == {"ok": True}
     [s] = list_statements(client)
     assert s["status"] == "pending" and s["item_path"] == "/people/10669" and s["person"] == BENN
-    assert s["email"] == "hilary.benn.mp@parliament.uk"
+    assert s["email"] == "office@member.example"
     assert client.get(f"/api/statements?person={BENN}").json() == {"statements": []}  # not until published
 
 
@@ -153,7 +153,7 @@ def test_owner_publishes_declines_updates_and_withdraws(site):
     shown = client.get(f"/api/statements?person={BENN}").json()["statements"]
     assert [s["item"] for s in shown] == ["/people/10669", "/groups/commons/socialist-campaign-group"]
     assert set(shown[0]) == {"id", "name", "role", "item", "person", "text", "link", "date"}  # never the email
-    assert "parliament.uk" not in json.dumps(shown).replace("hansard.parliament.uk", "")
+    assert "member.example" not in json.dumps(shown)  # the confirming address is never shown
     beside = client.get("/api/statements", params={"path": "https://wherempsstand.com/groups/commons/socialist-campaign-group"})
     assert [s["id"] for s in beside.json()["statements"]] == [group]
     assert client.get("/api/statements").json() == {"statements": []}
@@ -199,7 +199,7 @@ def test_the_statements_commands(settings, monkeypatch, tmp_path):
     sid = replies.submit(**statement())
     run = CliRunner().invoke
     listed = run(cli.app, ["statements", "list"])
-    assert listed.exit_code == 0 and f"#{sid}  pending" in listed.output and "hilary.benn.mp@parliament.uk" in listed.output
+    assert listed.exit_code == 0 and f"#{sid}  pending" in listed.output and "office@member.example" in listed.output
     assert run(cli.app, ["statements", "publish", str(sid)]).exit_code != 0  # --checked is required
     unsaid = run(cli.app, ["statements", "publish", str(sid), "--checked", " "])  # and must say something
     assert unsaid.exit_code == 1 and "how you confirmed who sent it" in unsaid.output
@@ -317,7 +317,9 @@ def test_nothing_that_searches_or_writes_briefings_reads_statements():
     record's pages and feeds. (The table is the shared package's, ``wts_statements``; ``store/wts.py`` names the
     site's old one once, to bring its rows across.)"""
     src = Path(__file__).resolve().parents[1] / "src" / "hansard"
-    allowed = {"replies.py", "owner.py", "api/app.py", "cli.py", "sync.py", "store/wts.py"}
+    # erased.py only ends again a statement that a restore from a backup brought back, by its number and time of
+    # arrival, and deletes its address again: it reads no statement's words (docs/DECISIONS.md, 66)
+    allowed = {"replies.py", "owner.py", "api/app.py", "cli.py", "sync.py", "store/wts.py", "erased.py"}
     table = re.compile(r"\b(FROM|JOIN|INTO|UPDATE|TABLE IF NOT EXISTS)\s+(wts_)?statements?(_log)?\b", re.I)
     for path in src.rglob("*.py"):
         rel = path.relative_to(src).as_posix()

@@ -35,11 +35,16 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# nothing on any of the sites uses these, so no page, and nothing a page loads, may ask for them
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# The family's policy (the charity's privacy plan of December 2026): everything from the site alone, no
+		# plug-ins (object-src), no <base> pointing elsewhere, forms sent to the site only, and no other site may
+		# frame a page. style-src keeps 'unsafe-inline': the pages set some styles on elements.
 		# This site's policy, unless the site sends one of its own, which it does only while its measurement switch is
 		# on ([ads] measurement, or HANSARD_ADS_MEASUREMENT in .env; docs/DECISIONS.md, 50): then it is this policy
 		# with the hosts the Google tag needs added, from the family kit's measure-csp.json (src/hansard/api/measure.py).
 		# So the site's one switch changes its policy too. The other sites' policies are set below, whatever they send.
-		?Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
+		?Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		# Cloudflare must pass pages on as they are: this stops it adding its own analytics script (Web Analytics
 		# can be switched on for a site by default), which the privacy notice says this site does not use
 		+Cache-Control "no-transform"
@@ -65,7 +70,8 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		+Cache-Control "no-transform"
 		-Server
 	}
@@ -89,7 +95,8 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.uk; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.uk https://ad.doubleclick.net; frame-ancestors 'none'; script-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com; frame-src 'self' https://www.googletagmanager.com"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.uk; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.uk https://ad.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com; frame-src 'self' https://www.googletagmanager.com"
 		+Cache-Control "no-transform"
 		-Server
 	}

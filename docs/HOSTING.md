@@ -165,7 +165,7 @@ Then set up email alerts ([Email from the server](#email-from-the-server)) and o
 
 ## Email from the server
 
-The server emails wheretheystanduk@gmail.com, for every site on it, when:
+The server emails the charity's operations mailbox, for every site on it, when:
 
 - a scheduled job fails: any site's update or nightly backup (Where Countries Stand's update also fails on purpose
   when briefing spending reaches 80% of a cap, or briefings keep failing);
@@ -179,7 +179,8 @@ and its last lines in the system log, and the same job is reported at most once 
 It sends through Gmail with an app password, which can be revoked without changing the account's password. To set
 it up, once:
 
-1. Sign in to wheretheystanduk@gmail.com, open myaccount.google.com, Security, and turn on 2-Step Verification if
+1. Sign in to the operations mailbox (a Gmail account; its address is in the charity's own operations notes, not
+   in this repository), open myaccount.google.com, Security, and turn on 2-Step Verification if
    it is off (Google offers app passwords only with it).
 2. Open myaccount.google.com/apppasswords, name a new password "server" and press Create. Google shows it once.
 3. On the server, run the following. `setup` asks for the password without showing it and saves it where only root
@@ -262,6 +263,13 @@ The other sites run from their own folders under `/opt`, with their own containe
 and update timers. Caddy, in this repository, answers every domain with the same protections (Cloudflare's
 certificate, connections not through Cloudflare closed, a 1 MB request limit, the security headers) and passes each
 site's visitors to its container over a shared Docker network called `sites`.
+
+The security headers are the family's set, the same for every site on the server (`deploy/Caddyfile`;
+`tests/test_security.py`): a content security policy that takes everything from the site alone, with `object-src
+'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; `Strict-Transport-Security` for a year,
+with no `preload`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`;
+`X-Frame-Options: DENY`; and a `Permissions-Policy` that turns off the camera, microphone, location, payment and USB,
+none of which any page uses. A change to them goes live for all four sites when `update.sh` reloads Caddy.
 
 `SITES` in `deploy/.env` lists them as `domain=container` pairs (see `deploy/.env.example`). A site is served once
 its Cloudflare origin certificate is added; until then Caddy leaves its domain alone.

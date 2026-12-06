@@ -4,6 +4,10 @@
 # waited four working days. Run every 15 minutes by wheretheystand-waiting.timer, for Where MPs Stand and each site
 # in SITES in deploy/.env.
 #
+# A report that is a complaint about how someone's information is handled (the report form's choice "A complaint
+# about how we handle your information") is named as a complaint, in the subject and in the email, because the
+# law gives it a deadline of its own: acknowledged within 30 days.
+#
 # It asks each site about itself as the nightly check does (GET /api/check with the family's check token, from the
 # site's own .env), and so it learns only counts and ages: never a name, a question or a word of a report. When a
 # site has more reports or more statements waiting than it had at the last look, it emails the counts and the
@@ -23,7 +27,7 @@ env_value() {  # the value of $2 in the .env file $1
 }
 
 look() {  # name, domain, its deploy folder
-  local name="$1" domain="$2" deploy="$3" var token cli answer counts reports statements oldest before
+  local name="$1" domain="$2" deploy="$3" var token cli answer counts reports statements oldest complaints before
   var="$(grep -oE '^[A-Z]+_CHECK_TOKEN=' "$deploy/.env" 2>/dev/null | head -1 | tr -d '=')"
   token="$( [[ -n "$var" ]] && env_value "$deploy/.env" "$var")"
   if [[ -z "$token" ]]; then
@@ -32,12 +36,14 @@ look() {  # name, domain, its deploy folder
   fi
   cli="$(tr '[:upper:]' '[:lower:]' <<<"${var%_CHECK_TOKEN}")"
   answer="$(curl -s --max-time 20 -H "Authorization: Bearer $token" "https://$domain/api/check" 2>/dev/null)"
-  # "reports statements oldest", or nothing if the answer isn't a site's check
+  # "reports statements oldest complaints", or nothing if the answer isn't a site's check. Complaints are the
+  # reports that are complaints about how someone's information is handled (the report form's choice; Data
+  # Protection Act 2018, s.164A): each is one of the reports too. A site that doesn't say has none.
   counts="$(python3 -c '
 import json, sys
 try:
     w = json.loads(sys.stdin.read())["waiting"]
-    print(int(w["reports"]), int(w["statements"]), int(w.get("oldest_working_days") or 0))
+    print(int(w["reports"]), int(w["statements"]), int(w.get("oldest_working_days") or 0), int(w.get("complaints") or 0))
 except Exception:
     pass
 ' <<<"$answer")"
@@ -45,22 +51,29 @@ except Exception:
     logger -t wheretheystand-waiting "$name: no check answer, so not looked at"
     return
   fi
-  read -r reports statements oldest <<<"$counts"
+  read -r reports statements oldest complaints <<<"$counts"
   before="$(cat "$STATE/$domain" 2>/dev/null || true)"
-  echo "$reports $statements" > "$STATE/$domain"
-  local had_reports=0 had_statements=0
-  [[ -n "$before" ]] && read -r had_reports had_statements <<<"$before"
-  (( reports > had_reports || statements > had_statements )) || return 0
+  echo "$reports $statements $complaints" > "$STATE/$domain"
+  local had_reports=0 had_statements=0 had_complaints=0
+  [[ -n "$before" ]] && read -r had_reports had_statements had_complaints <<<"$before"
+  had_complaints="${had_complaints:-0}"  # a file written before complaints were counted has two numbers
+  (( reports > had_reports || statements > had_statements || complaints > had_complaints )) || return 0
 
-  local new=() what
-  (( reports > had_reports )) && new+=("$(( reports - had_reports )) new report$( (( reports - had_reports == 1 )) || echo s)")
+  # a new complaint is named as one, and not also counted among the new reports
+  local new=() what new_complaints=0 new_reports=0
+  (( complaints > had_complaints )) && new_complaints=$(( complaints - had_complaints ))
+  (( reports > had_reports )) && new_reports=$(( reports - had_reports - new_complaints ))
+  (( new_complaints > 0 )) && new+=("$new_complaints new complaint$( (( new_complaints == 1 )) || echo s) about how information is handled")
+  (( new_reports > 0 )) && new+=("$new_reports new report$( (( new_reports == 1 )) || echo s)")
   (( statements > had_statements )) && new+=("$(( statements - had_statements )) new statement$( (( statements - had_statements == 1 )) || echo s)")
-  what="$(IFS=,; echo "${new[*]}" | sed 's/,/ and /')"
+  what="$(printf '%s\n' "${new[@]}" | python3 -c 'import sys; n = [l.strip() for l in sys.stdin if l.strip()]; print(", ".join(n[:-1]) + (" and " if len(n) > 1 else "") + n[-1])')"
   logger -t wheretheystand-waiting "$name: $what"
   bash "$DIR/deploy/mail.sh" alert "$name: $what" <<EOF
 $name has $what waiting for you.
 
 Waiting now: $reports report$( (( reports == 1 )) || echo s) from readers (corrections, problems with a briefing, and requests from people named), and $statements statement$( (( statements == 1 )) || echo s) under the right of reply. The oldest has waited $oldest working day$( (( oldest == 1 )) || echo s). The sites promise a reply within 5 working days.
+$( (( complaints > 0 )) && echo "
+Of the reports, $complaints $( (( complaints == 1 )) && echo "is a complaint" || echo "are complaints") about how someone's information is handled. The law says each is acknowledged within 30 days of arriving, the person kept informed, and told the outcome. Enter each in the complaints and requests log (the charity's policies/data-protection/complaints-and-requests.md).")
 
 To read them, on the server:
   cd $deploy && docker compose run --rm -T app $cli waiting
