@@ -1020,7 +1020,19 @@ legend:not(.wts-label),
   padding-inline: 0.25rem;
 }
 
+/* "Copy citation" beside a member's contribution (docs/DECISIONS.md, 84): 24px tall everywhere, 44px on a touch
+   screen */
+button.copy-citation {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--wts-target-min);
+}
+
 @media (pointer: coarse) {
+  button.copy-citation {
+    min-block-size: var(--wts-target);
+  }
+
   .feedback button.link {
     min-inline-size: var(--wts-target);
     min-block-size: var(--wts-target);
@@ -2348,8 +2360,8 @@ main:focus {
   gap: var(--space-2xs);
 }
 
-.proof__head > h3,
-.wts-headings .proof__head > h3 {
+.proof__head > h2,
+.wts-headings .proof__head > h2 {
   margin: 0;
   font-size: var(--step-1);
 }
@@ -2448,7 +2460,10 @@ main:focus {
   .empty .examples,
   .examples-head,
   .banner,
-  .status::before {
+  .status::before,
+  .ask-about,
+  .glance-topics,
+  .show-more {
     display: none !important;
   }
 

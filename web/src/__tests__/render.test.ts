@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseChunk } from "../api";
-import { demoteHeadings, highlightParts, renderAnswer, segmentsToMarkdown, sessionWhen, shorten, typographic, witnessParts } from "../render";
+import { citationOf, columnOf, contributionId, demoteHeadings, highlightParts, isSittingUrl, renderAnswer, segmentsToMarkdown, sessionWhen, shorten, sittingLabel, typographic, witnessParts } from "../render";
 import type { Segment } from "../types";
 
 const seg = (text: string, status: Segment["status"], sources: number[] = []): Segment => ({
@@ -47,6 +47,14 @@ describe("answer rendering", () => {
     const html = renderAnswer(segmentsToMarkdown([seg("- A first point with no source\n- A second", "unsupported")]));
     expect(html.match(/<li>/g)).toHaveLength(2);
     expect(html.match(/class="wts-nosource"/g)).toHaveLength(2);
+  });
+
+  it("gives every piece of a passage across two bullets its screen-reader text, and the visible tag once, on the first", () => {
+    // the audit of 7 December 2026 (Batch 2, item 2): on the other sites only the last piece had them
+    const html = renderAnswer(segmentsToMarkdown([seg("- A first point with no source\n- A second", "unsupported")]));
+    expect(html.match(/<span class="wts-vh"> \(no source\)<\/span>/g)).toHaveLength(2);
+    expect(html.match(/wts-nosource__tag/g)).toHaveLength(1);
+    expect(html).toContain('<span class="wts-nosource" id="nosource-0">A first point with no source<span class="wts-nosource__tag">No source</span>');
   });
 
   it("marks quotations not found in their sources, the record's own words, and loaded words, in the same segment", () => {
@@ -246,5 +254,35 @@ describe("evidence sessions and witnesses", () => {
       "Session",
     ]);
     expect(sessionWhen({ date: "2026-11-18" }, all)).toBe("18 November 2026"); // a copy with no times yet
+  });
+});
+
+describe("links to a sitting day's Hansard", () => {
+  it("say which day and column they are for (the owner, 7 December 2026, answer 15)", () => {
+    expect(isSittingUrl("https://hansard.parliament.uk/Commons/2026-12-01")).toBe(true);
+    expect(isSittingUrl("https://hansard.parliament.uk/Commons/2026-12-01/debates/abc/Falklands")).toBe(false);
+    expect(columnOf("uk.org.publicwhip/debate/2026-12-01c.848.2")).toBe("848");
+    expect(columnOf("uk.org.publicwhip/westminhall/2026-12-01a.250.0")).toBe("250WH");
+    expect(columnOf("uk.org.publicwhip/wrans/2026-12-01.12345.h")).toBe(null);
+    expect(sittingLabel("2026-12-01", "848")).toBe("Hansard for 1 December 2026, col. 848");
+    expect(sittingLabel("2026-12-01")).toBe("Hansard for 1 December 2026");
+  });
+});
+
+describe("a member's contributions", () => {
+  it("each have their own address and a citation to copy (the owner, 7 December 2026, answer 17)", () => {
+    const c = {
+      record_id: "uk.org.publicwhip/debate/2026-12-01c.848.2",
+      date: "2026-12-01",
+      chamber: "House of Commons",
+      heading: "Falkland Islands: Joint Ministerial Council",
+      official_url: "https://hansard.parliament.uk/Commons/2026-12-01",
+      twfy_url: "https://www.theyworkforyou.com/debates/?id=2026-12-01c.848.2",
+    };
+    expect(contributionId(c.record_id)).toBe("c-debate-2026-12-01c-848-2");
+    expect(citationOf("A Member", c)).toBe(
+      "A Member, House of Commons, 1 December 2026, Falkland Islands: Joint Ministerial Council, col. 848. " +
+        "https://hansard.parliament.uk/Commons/2026-12-01",
+    );
   });
 });

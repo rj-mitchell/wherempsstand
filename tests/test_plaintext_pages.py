@@ -102,3 +102,31 @@ def test_index_lists_go_where_the_app_draws_its_list_and_pages_link_to_members()
     w = week_text({"start": "2026-11-16", "days": [], "previous": "2026-11-09", "next": None})
     assert '<a href="/weeks/2026-11-09">The week before</a>' in w and '<a href="/weeks">Every week</a>' in w
     assert "<h1>Week of 16 November 2026</h1>" in w  # the heading the app gives the page
+
+
+def test_a_members_text_has_the_fixed_notes_and_a_tiny_majority():
+    from hansard.api.plaintext import person_text
+
+    core = {"name": "A Member", "status": "MP for Somewhere (Sinn Féin)",
+            "notes": ["Sinn Féin MPs do not take their seats, so they make no speeches or votes in the Commons."],
+            "seats": [{"constituency": "Somewhere", "results": [
+                {"election": "2024 general election", "majority": 6, "pct": 0.0}]}]}
+    text = person_text(core, None)
+    assert "<p>Sinn Féin MPs do not take their seats" in text
+    assert "majority 6 (under 0.1%)" in text
+
+
+def test_a_members_text_gives_each_contribution_its_address_and_ministers_their_note():
+    from hansard.api.plaintext import contribution_id, person_text
+
+    assert contribution_id("uk.org.publicwhip/debate/2026-12-01c.848.2") == "c-debate-2026-12-01c-848-2"
+    core = {"name": "A Member", "status": "MP for Somewhere", "offices": [
+        {"kind": "gov", "title": "Minister of State", "start": "2024-07-08", "end": None}]}
+    activity = {"contributions": [{"record_id": "uk.org.publicwhip/debate/2026-12-01c.848.2", "date": "2026-12-01",
+                                   "chamber": "House of Commons", "excerpt": "Words.", "twfy_url": "https://t.example/"}],
+                "voting": {"votes": 278, "rebellions": 6}}
+    text = person_text(core, activity)
+    assert '<li id="c-debate-2026-12-01c-848-2">' in text
+    assert "278 votes recorded" in text
+    assert "<p>Ministers vote with the government under collective responsibility.</p>" in text
+    assert "collective responsibility" not in person_text({**core, "offices": []}, activity)

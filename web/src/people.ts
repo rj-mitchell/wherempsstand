@@ -61,10 +61,16 @@ export const MAJORITY_LABEL: Record<string, string> = {
   unknown: "Not known",
 };
 
+/** A majority as a share of the votes cast: "11.8%", or "under 0.1%" when it rounds to nothing (a majority of 6 is
+ * not 0%), as share_text in sources/elections.py writes it. */
+export function shareText(pct: number): string {
+  return pct < 0.05 ? "under 0.1%" : `${pct}%`;
+}
+
 /** e.g. "4,937 (11.8%) at the 2019 general election". */
 export function majorityText(m: { majority: number; pct: number | null; election: string } | null | undefined): string | null {
   if (!m) return null;
-  return `${m.majority.toLocaleString("en-GB")}${m.pct != null ? ` (${m.pct}% of votes cast)` : ""} at the ${m.election}`;
+  return `${m.majority.toLocaleString("en-GB")}${m.pct != null ? ` (${shareText(m.pct)} of votes cast)` : ""} at the ${m.election}`;
 }
 
 /** How the party that came second in a seat is named, as on the server (RUNNER_UP_NAME in sources/elections.py). */

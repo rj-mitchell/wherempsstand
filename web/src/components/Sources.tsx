@@ -5,7 +5,7 @@ import { besideAnchor, besideCards, StatementBox } from "./Statements";
 import type { Statement } from "../statements";
 import { GROUPS_CAVEAT, PartyGroupList } from "./PartyGroups";
 import { ageLabel, attribution, houseOf, majorityText, reference, roleTitles, runnerUpText, seatTypeLabel } from "../people";
-import { fmtDate, highlightParts, showHeading } from "../render";
+import { columnOf, fmtDate, highlightParts, isSittingUrl, showHeading, sittingLabel } from "../render";
 import type { Highlight, InterestFlag, SourceCard, Speaker } from "../types";
 
 export { roleTitles };
@@ -341,7 +341,9 @@ export function SourceDrawer({
             {source.debate_path && <a href={source.debate_path}>The whole debate on this site</a>}
             {source.official_url && (
               <a href={source.official_url} target="_blank" rel="noreferrer" data-wts-conversion="source_opened">
-                {source.url_kind === "sitting" ? "Official Hansard (sitting day)" : "Official Parliament record"}
+                {source.url_kind === "sitting" || isSittingUrl(source.official_url)
+                  ? sittingLabel(source.date, source.colnum ?? columnOf(source.record_id))
+                  : "Official Parliament record"}
               </a>
             )}
             <a href={source.twfy_url} target="_blank" rel="noreferrer" data-wts-conversion="source_opened">
