@@ -190,3 +190,46 @@ def test_an_mps_entries_as_they_stood_on_the_day_come_from_the_archive():
     # 2008: the paid role then (registered years before, still counted: it was on the register at the time);
     # 2026: the latest edition, as before
     assert held == {1: ["Consultant, Fishing Federation"], 2: ["Betting & Gaming Council - £1,920.00"]}
+
+
+class CutOff(Client):
+    """Cut off at its token limit while it has less room than it needs (docs/DECISIONS.md, 85)."""
+
+    def __init__(self, matches, needs):
+        super().__init__(matches)
+        self.needs, self.asked = needs, []
+
+    def parse(self, **kw):
+        self.asked.append(kw["max_tokens"])
+        if kw["max_tokens"] < self.needs:
+            return SimpleNamespace(stop_reason="max_tokens", parsed_output=None, usage=SimpleNamespace(input_tokens=1))
+        return super().parse(**kw)
+
+
+def test_an_answer_cut_off_is_asked_for_again_with_more_room():
+    from hansard.rag.interests import MAX_TOKENS, RETRY_MAX_TOKENS
+
+    commons = Register({"uk.org.publicwhip/person/1": [GIFT]})
+    match = Match(contribution=1, interest="A1", subjects="s", relevant=True, connection="Gift; gambling.")
+    client = CutOff([match], needs=MAX_TOKENS + 1)
+    flags, usage = check(model_of(client), "m", "q", [source(1, 1, "commons", "Gambling")], commons, Lords())
+    assert client.asked == [MAX_TOKENS, RETRY_MAX_TOKENS]
+    assert [f["source"] for f in flags] == [1]
+    assert usage.as_stored()["input_tokens"] == 2  # both calls are counted
+
+
+def test_an_answer_cut_off_twice_means_no_matches_and_both_calls_are_counted():
+    from hansard.rag.interests import MAX_TOKENS, RETRY_MAX_TOKENS
+
+    commons = Register({"uk.org.publicwhip/person/1": [GIFT]})
+    client = CutOff([], needs=RETRY_MAX_TOKENS + 1)
+    flags, usage = check(model_of(client), "m", "q", [source(1, 1, "commons", "Gambling")], commons, Lords())
+    assert client.asked == [MAX_TOKENS, RETRY_MAX_TOKENS] and flags == []
+    assert usage.as_stored()["input_tokens"] == 2
+
+
+def test_an_empty_answer_is_not_asked_for_again():
+    client = CutOff(None, needs=0)
+    commons = Register({"uk.org.publicwhip/person/1": [GIFT]})
+    flags, _ = check(model_of(client), "m", "q", [source(1, 1, "commons", "Gambling")], commons, Lords())
+    assert flags == [] and len(client.asked) == 1
