@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import re
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -258,28 +259,53 @@ def prompt(question: str, people: dict[str, Any]) -> tuple[str, dict[str, dict[s
     return "\n".join(parts), labels
 
 
+# The room for the model's answer: every entry it weighs is listed, relevant or not, so a briefing that quotes many
+# members with long registers can need more than the first asking allows (the topic page on farming, 7 December 2026).
+MAX_TOKENS = 6000
+# the shared package's own default: a call that isn't streamed must finish within the model client's 300 seconds
+RETRY_MAX_TOKENS = 16000
+
+
+def _plus(a: Usage | None, b: Usage | None) -> Usage | None:
+    """Two calls' usage as one, for the caller to record once."""
+    return b if a is None else a if b is None else a + b
+
+
 def check(client: ModelClient, model: str, question: str, sources: list[Any], commons, lords, donations=None,
           effort: str = "low", cache_instructions: str = "short") -> tuple[list[dict[str, Any]], Usage | None]:
     """Relevant registered interests for the briefing's sources, one entry per source, and the model's usage.
 
-    An answer from the model that cannot be used (nothing in it, one it declines to give, one cut off, one that
-    does not fit) means no matches, as it always has: the shared model client raises ``NoStructuredAnswer`` for
-    each, and that is caught here. The call was billed, so the usage the error carries is handed back, and the
-    caller records it once: it counts towards the caps, as it did before the shared package.
+    An answer cut off at its token limit is asked for once more with room to finish (``RETRY_MAX_TOKENS``), and
+    both calls' usage is handed back as one. An answer that cannot be used (nothing in it, one it declines to give,
+    one cut off on the second asking, one that does not fit) means no matches, as it always has: the shared model
+    client raises ``NoStructuredAnswer`` for each, and that is caught here. The call was billed, so the usage the
+    error carries is handed back, and the caller records it once: it counts towards the caps, as it did before the shared package.
     Any other failure is the caller's to catch (the pipeline's ``find_interests`` never lets one stop a
     briefing)."""
     people = candidates(sources, commons, lords, donations)
     if not people:
         return [], None
     text, labels = prompt(question, people)
-    request = ModelRequest(model=model, instructions=SYSTEM, question=text, max_tokens=6000, effort=effort,
+    request = ModelRequest(model=model, instructions=SYSTEM, question=text, max_tokens=MAX_TOKENS, effort=effort,
                            cache_instructions=cache_instructions)
     try:
         answer, usage = client.structured(request, Matches)
     except NoStructuredAnswer as exc:
-        log.info("interests check: the model's answer could not be used (%s); taken as no matches",
-                 exc.stop_reason or "nothing in it")
-        return [], exc.usage
+        if exc.stop_reason != "max_tokens":
+            log.info("interests check: the model's answer could not be used (%s); taken as no matches",
+                     exc.stop_reason or "nothing in it")
+            return [], exc.usage
+        # cut off before it had finished: asked once more with room to finish (docs/DECISIONS.md, 85)
+        log.info("interests check: the model's answer was cut off at %d tokens; asking again with %d",
+                 MAX_TOKENS, RETRY_MAX_TOKENS)
+        spent = exc.usage
+        try:
+            answer, usage = client.structured(replace(request, max_tokens=RETRY_MAX_TOKENS), Matches)
+        except NoStructuredAnswer as again:
+            log.warning("interests check: the model's answer could not be used on the second asking (%s); taken as "
+                        "no matches", again.stop_reason or "nothing in it")
+            return [], _plus(spent, again.usage)
+        usage = _plus(spent, usage)
     found = answer.matches
     by_source: dict[int, dict[str, Any]] = {}
     for m in found:
