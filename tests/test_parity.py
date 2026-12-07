@@ -115,7 +115,7 @@ def test_the_instructions_tell_the_model_to_cite_the_claim_and_its_quotation_not
     assert "change your words around it, never its words" in " ".join(rule.split())
     # the confirming run of 2 December 2026 still found "will not [make a difference to the energy bills crisis]"
     assert "not even in square brackets" in " ".join(rule.split())
-    assert rule.count("\n") == 8  # eight lines of rule 2, nothing else
+    assert rule.count("\n") == 12  # the twelve lines of rule 2 (names and tallies inside the citation: decision 82)
 
 
 # Page text has curly apostrophes and quotation marks, the server's words for readers too (the charity's

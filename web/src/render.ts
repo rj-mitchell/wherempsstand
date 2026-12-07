@@ -241,6 +241,42 @@ export function fmtDate(iso: string | null | undefined): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** Hansard's address for a whole sitting day (hansard/parse/xml_stream.py, ``official_url``, kind "sitting"):
+ * Parliament's site gives no address for one speech, so the link goes to the day's page and says so. */
+export function isSittingUrl(url: string | null | undefined): boolean {
+  return !!url && /^https:\/\/hansard\.parliament\.uk\/(Commons|Lords)\/\d{4}-\d{2}-\d{2}\/?$/.test(url);
+}
+
+/** The column a ParlParse record id gives ("uk.org.publicwhip/debate/2026-12-01c.848.2" is column 848; Westminster
+ * Hall's are "848WH"), or null. */
+export function columnOf(recordId: string | null | undefined): string | null {
+  const m = (recordId ?? "").match(/\/(debate|westminhall|lords)\/\d{4}-\d{2}-\d{2}[a-z]*\.(\d+)\.\d+$/);
+  return m ? `${m[2]}${m[1] === "westminhall" ? "WH" : ""}` : null;
+}
+
+/** A link to a sitting day's Hansard, named as what it is: "Hansard for 1 December 2026, col. 848" (the owner,
+ * 7 December 2026, answer 15; deep links to the speech itself are a later job). */
+export function sittingLabel(date: string, column?: string | null): string {
+  return `Hansard for ${fmtDate(date.slice(0, 10))}${column ? `, col. ${column}` : ""}`;
+}
+
+/** A member's contribution's own address on their page (#c-debate-2026-12-01c-848-2), as the plain-text page gives
+ * it (``contribution_id`` in src/hansard/api/plaintext.py): from the record's id, so it never changes. */
+export function contributionId(recordId: string): string {
+  return "c-" + recordId.replace(/^uk\.org\.publicwhip\//, "").replace(/[^A-Za-z0-9-]+/g, "-");
+}
+
+/** A contribution as a citation (the owner, 7 December 2026, answer 17): who, where, when, the debate, the column
+ * and a link to the record. */
+export function citationOf(
+  name: string,
+  c: { record_id: string; date: string; chamber: string; heading?: string | null; official_url?: string | null; twfy_url: string },
+): string {
+  const col = columnOf(c.record_id);
+  const where = [name, c.chamber, fmtDate(c.date), c.heading, col ? `col. ${col}` : null].filter(Boolean).join(", ");
+  return `${where}. ${c.official_url ?? c.twfy_url}`;
+}
+
 /** Two days as a reader says them: "24 to 27 November 2026", "30 November to 3 December 2026" (as
  * hansard/api/live.py's span). */
 export function fmtSpan(first: string, last: string): string {

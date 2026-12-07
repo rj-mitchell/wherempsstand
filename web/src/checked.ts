@@ -6,7 +6,7 @@
  * rules are the server's (wts-core's ``check_counts`` and the verifier's reading of a quotation).
  */
 import { chipsFor } from "./components/PlanChips";
-import { fmtDate, showHeading } from "./render";
+import { columnOf, fmtDate, isSittingUrl, showHeading, sittingLabel } from "./render";
 import type { Answer, Meta, Plan, Segment, SourceCard } from "./types";
 
 /** The check strip's three counts, as wts-core's ``check_counts`` gives them for the answer as shown (after the
@@ -202,7 +202,13 @@ export function slipOf(s: SourceCard): Slip {
     house: s.chamber, when: [date, where].filter(Boolean).join(", "), who: sp?.name ?? s.speaker_name_raw ?? null,
     tail: [sp?.party, seat].filter(Boolean).join(", "), heading: s.heading ? showHeading(s.heading) : null,
     href: official ?? s.twfy_url ?? s.url,
-    label: official ? (s.colnum ? "Read it in Hansard" : "Read it on Parliament’s website") : "Read it on TheyWorkForYou",
+    label: official
+      ? s.url_kind === "sitting" || isSittingUrl(official)
+        ? sittingLabel(s.date, s.colnum ?? columnOf(s.record_id))
+        : s.colnum
+          ? "Read it in Hansard"
+          : "Read it on Parliament’s website"
+      : "Read it on TheyWorkForYou",
   };
 }
 

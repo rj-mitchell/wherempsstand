@@ -55,6 +55,7 @@ packages = ["src/hansard"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["site_corrections: the corrections log keeps its own entries (config/corrections.toml)"]
 
 [tool.ruff]
 line-length = 100
