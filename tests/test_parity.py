@@ -364,7 +364,7 @@ def test_the_checks_report_each_briefing_as_before():
     assert [c["name"] for c in golden] == [c["name"] for c in shared.CHECK_CASES]
     for was, case in zip(golden, shared.CHECK_CASES, strict=True):
         answer = dict(checked(case["blocks"], sources))
-        assert list(answer)[-1] == "rules" and answer.pop("rules") == RULES_VERSION == 2, case["name"]
+        assert list(answer)[-1] == "rules" and answer.pop("rules") == RULES_VERSION == 3, case["name"]
         moved: list[str] = []
         assert judged_then(answer, moved) == was["answer"], case["name"]
         assert moved == (list(CLAIMS_NOW[:1]) if case["name"] == "a cited claim, a lead-in and an uncited claim"
@@ -408,12 +408,13 @@ def test_a_saved_briefing_is_shown_as_before_with_its_flags_judged_again():
 def test_a_briefing_written_under_todays_rules_is_shown_as_it_was_saved():
     """A briefing stamped with today's rules is left alone when it is shown again:
     judging it again could only repeat, less well informed, what the verifier did when it was written. Today's
-    rules are version 2 (wts-core 0.3.2); one stamped with version 1 is judged again, as one with no stamp is."""
+    rules are version 3 (wts-core 0.4.1, which no longer ends a sentence at a single initial); one stamped with an
+    earlier version is judged again, as one with no stamp is."""
     from wts_core.checks import RULES_VERSION
 
     from hansard.rag.checks import shown_again
 
-    assert RULES_VERSION == 2
+    assert RULES_VERSION == 3
     stamped = shown_again({**shared.an_answer(), "rules": RULES_VERSION})
     assert [s["status"] for s in stamped["segments"]] == ["cited", "unsupported", "cited", "unsupported"]
     assert stamped["unsupported_segments"] == 2 and stamped["grounded_ratio"] == 0.5
@@ -563,7 +564,7 @@ def test_the_flow_of_a_question_sends_and_writes_what_it_did(name, tmp_path, mon
 # the same through the site's real pipeline, over the tests' own index
 
 REAL = shared.read("ask-real.json")
-RULES = '"rules": 2'
+RULES = re.compile(r', "rules": \d+')
 
 
 def without_rules(value: Any) -> Any:
@@ -572,8 +573,8 @@ def without_rules(value: Any) -> Any:
         return {k: without_rules(v) for k, v in value.items() if k != "rules"}
     if isinstance(value, list):
         return [without_rules(v) for v in value]
-    if isinstance(value, str) and RULES in value:
-        return value.replace(", " + RULES, "")
+    if isinstance(value, str) and RULES.search(value):
+        return RULES.sub("", value)
     return value
 
 
@@ -602,12 +603,12 @@ def test_the_real_pipeline_sends_and_writes_what_it_did(name, indexed_settings, 
         was = follow_ups_as_now(was, now, FOLLOW_UPS[name])
     assert now["calls"] == was["calls"]  # what the model was asked: every request, key for key
     written = [body for _, body in now["sent"] if '"no_records": false' in body]
-    assert all(RULES in body for body in written)
+    assert all(RULES.search(body) for body in written)
     assert set(moved) == ({CLAIMS_NOW[1]} if written else set())
     assert without_rules(now) == was
     if written:
-        assert all(RULES in row[4] for row in now["rows"]["briefings"])  # each saved briefing's events
-        assert all(RULES in row[2] for row in now["rows"]["cache"] if '\\"no_records\\": false' in row[2])
+        assert all(RULES.search(row[4]) for row in now["rows"]["briefings"])  # each saved briefing's events
+        assert all(RULES.search(row[2]) for row in now["rows"]["cache"] if '\\"no_records\\": false' in row[2])
 
 
 # the small tables
