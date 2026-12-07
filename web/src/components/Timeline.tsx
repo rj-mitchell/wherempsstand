@@ -22,6 +22,7 @@ export interface TimelineItem {
   noes?: number;
   vote?: string;
   against_party?: boolean;
+  free_vote?: boolean;
   party_ayes?: number;
   party_noes?: number;
   url?: string | null;
@@ -79,7 +80,7 @@ export function Timeline({ query, showSpeaker }: { query: string; showSpeaker: b
       )}
       <ol className="timeline-list">
         {data.items.map((i, k) => (
-          <li key={i.record_id ?? `${i.date}-${i.number}-${k}`} className={`timeline-item ${i.kind}`}>
+          <li key={i.record_id ?? `${i.date}-${i.number}-${k}`} className={`timeline-item ${i.kind}${i.kind === "voted" ? " wts-keep" : ""}`}>
             <p className="timeline-date">
               <time dateTime={i.date}>{fmtDate(i.date)}</time>
             </p>
@@ -110,7 +111,13 @@ export function Timeline({ query, showSpeaker }: { query: string; showSpeaker: b
                 </p>
                 <p className="timeline-excerpt">
                   {i.vote
-                    ? `Voted ${VOTE[i.vote] ?? i.vote}${i.against_party ? ", against the majority of their party" : ""}.`
+                    ? `Voted ${VOTE[i.vote] ?? i.vote}${
+                        i.against_party
+                          ? ", against the majority of their party"
+                          : i.free_vote
+                            ? ", differently from the majority of their party in a free vote"
+                            : ""
+                      }.`
                     : `The party’s members: ${i.party_ayes ?? 0} Aye, ${i.party_noes ?? 0} No.`}{" "}
                   Result: Ayes {i.ayes}, Noes {i.noes} ({i.house === "lords" ? "Lords" : "Commons"} division {i.number}).
                 </p>

@@ -1,4 +1,11 @@
-# Withdrawn briefings left off the public corrections log: the corrections page (/corrections), /api/corrections and
+# The public corrections log's own entries, and the withdrawn briefings left off it.
+#
+# [[correction]]: a correction the site made to what its own pages said, found in its own checks or an audit rather
+# than in a reader's report (docs/DECISIONS.md, 79). Each has the day it was made (date) and a note saying what the
+# pages said, what was wrong and what they say now (note). They are listed on the log with the reports' and the
+# withdrawals' entries, newest first. Read by hansard.replies (``site_corrections``).
+#
+# [[left_off]]: withdrawn briefings left off the public corrections log: the corrections page (/corrections), /api/corrections and
 # the corrections feed (/feeds/corrections.xml). Read by hansard.replies (``left_off_the_log``).
 #
 # The log tells readers what the site got wrong and put right. A withdrawal that was not that, such as a briefing
@@ -14,3 +21,15 @@
 briefing_id = "hi4zxfp9hp"
 withdrawn_on = 2026-11-18
 why = "Written as a test during a pre-launch check, not a reader's question. The owner asked for the pre-launch test entries to be removed from the log (4 December 2026)."
+
+[[correction]]
+date = 2026-12-07
+note = """Members' pages counted some free votes as rebellions. Where TheyWorkForYou Votes reports that a party gave its MPs a free vote, a vote unlike most of that party's MPs breaks no whip and is not a rebellion. The party names in those reports were not matched to Reform UK's, so Reform UK MPs' votes in free votes, such as the vote on assisted dying in the Terminally Ill Adults (End of Life) Bill on 20 June 2025 (Commons division 245), were counted as rebellions. Timelines also marked a vote in a reported free vote as "against the majority of their party", for members of every party. Both now count such a vote as a difference in a free vote."""
+
+[[correction]]
+date = 2026-12-07
+note = """Members' pages and the sources given to briefings wrote a majority that is under 0.05% of the votes cast as "0%" (for example, "majority 6 (0%)"). Such a majority is now written as "under 0.1%" of the votes cast."""
+
+[[correction]]
+date = 2026-12-07
+note = """Members' pages listed some subjects as what a peer "speaks most about" that were only steps in a bill's passage through the Lords, such as "Amendment 12" or "Motion to Regret". The subject is now the bill or motion the step belongs to, as Hansard's main heading names it, on members' pages and in the summaries and briefings that use them."""

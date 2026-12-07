@@ -16,7 +16,8 @@ import { hasVoteKind, VoteKind } from "./components/VoteKind";
 import { type SeatCouncil, SeatCouncils } from "./components/SeatCouncils";
 import { type Quoted, QuotedIn } from "./components/QuotedIn";
 import { MemberSummary, type Summary } from "./components/MemberSummary";
-import { fmtDate } from "./render";
+import { citationOf, columnOf, contributionId, fmtDate, isSittingUrl, sittingLabel } from "./render";
+import { shareText } from "./people";
 import type { PartyGroup, VoteType } from "./types";
 
 interface Result {
@@ -41,6 +42,10 @@ interface Contribution {
   debate_path: string | null;
 }
 
+/** Said beside the votes of anyone who has held a government office (the owner, 7 December 2026, answer 16), as on
+ * the plain-text page (MINISTERS_NOTE in src/hansard/api/plaintext.py). */
+const MINISTERS_NOTE = "Ministers vote with the government under collective responsibility.";
+
 interface PersonData {
   number: number;
   name: string;
@@ -50,6 +55,7 @@ interface PersonData {
   age: number | null;
   age_approximate: boolean | null;
   first_elected: string | null;
+  notes?: string[]; // fixed notes written by the site, not AI: Sinn Féin, the Speaker and deputies
   parliament_id?: string | null;
   current: { house: string; constituency: string | null; party: string | null } | null;
   memberships: { house: string; constituency: string | null; party: string | null; start: string; end: string | null }[];
@@ -163,6 +169,11 @@ function Person({ number }: { number: string }) {
         {p.first_elected && p.memberships.some((m) => m.house === "commons") && `. First elected ${fmtDate(p.first_elected)}`}.
       </p>
       {p.other_names.length > 0 && <p className="muted small">Also recorded as {p.other_names.join("; ")}.</p>}
+      {(p.notes ?? []).map((n) => (
+        <p key={n} className="member-note">
+          {n}
+        </p>
+      ))}
       {p.summary && <MemberSummary name={p.name} summary={p.summary} />}
       <Glance
         p={p}
@@ -211,7 +222,13 @@ function Person({ number }: { number: string }) {
         <h2 id="h-recent">Recent contributions</h2>
         {pending(activity, "contributions and voting record")}
         {p.contributions && (
-          <Contributions number={p.number} first={p.contributions} more={!!p.contributions_more} />
+          <Contributions
+            name={p.name}
+            number={p.number}
+            first={p.contributions}
+            more={!!p.contributions_more}
+            since={p.first_elected && p.first_elected > "1997-05-01" ? "since they were first elected" : "since 1997"}
+          />
         )}
       </section>
 
@@ -248,6 +265,9 @@ function Person({ number }: { number: string }) {
               </ul>
             </>
           )}
+          {p.offices.some((o) => o.kind === "gov") && (
+            <p className="muted small">{MINISTERS_NOTE}</p>
+          )}
           <p className="muted small">{p.voting.method}</p>
         </section>
       )}
@@ -281,7 +301,7 @@ function Person({ number }: { number: string }) {
                       {r.majority != null
                         ? `majority ${r.majority.toLocaleString("en-GB")}`
                         : "won (majority not known: the source counts smaller parties and independents together)"}
-                      {r.pct != null && `, ${r.pct}% of votes cast`}
+                      {r.pct != null && `, ${shareText(r.pct)} of votes cast`}
                       {r.band && <span className="muted">, {BAND[r.band]}</span>}
                       {r.runner_up && <span className="muted">, {r.runner_up} second</span>}
                     </li>
@@ -460,7 +480,7 @@ function Glance({
             {result?.majority != null && (
               <>
                 : majority {result.majority.toLocaleString("en-GB")}
-                {result.pct != null && ` (${result.pct}%)`} at the {result.election}
+                {result.pct != null && ` (${shareText(result.pct)})`} at the {result.election}
                 {result.band && <span className="muted">, {BAND[result.band]}</span>}
                 {result.runner_up && <span className="muted">, {result.runner_up} second</span>}
               </>
@@ -567,14 +587,51 @@ function Glance({
   );
 }
 
+/** "Copy citation" (the owner, 7 December 2026, answer 17). Without scripts the contribution's own links stand. */
+function CopyCitation({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setDone(true);
+      setTimeout(() => setDone(false), 2000);
+    } catch {
+      /* the clipboard is not available: the links beside it are the citation */
+    }
+  }
+  return (
+    <>
+      <span className="wts-noprint">, </span>
+      <button type="button" className="link copy-citation wts-noprint" onClick={() => void copy()}>
+        Copy citation
+      </button>
+      <span role="status" className="muted wts-noprint">
+        {done ? " Copied" : ""}
+      </span>
+    </>
+  );
+}
+
 /** Five at first; "Show more" opens the rest already loaded, then fetches ten at a time. Slight interventions
  * ("Will the hon. Member give way?") are left out by the server. */
-function Contributions({ number, first, more }: { number: number; first: Contribution[]; more: boolean }) {
+function Contributions({
+  name,
+  number,
+  first,
+  more,
+  since,
+}: {
+  name: string;
+  number: number;
+  first: Contribution[];
+  more: boolean;
+  since: string;
+}) {
   const [items, setItems] = useState(first);
   const [shown, setShown] = useState(5);
   const [hasMore, setHasMore] = useState(more);
   const [busy, setBusy] = useState(false);
-  if (items.length === 0) return <p className="muted">No contributions in the record since 1997.</p>;
+  if (items.length === 0) return <p className="muted">No contributions in the record {since}.</p>;
   async function showMore() {
     if (shown < items.length) {
       setShown(Math.min(items.length, shown + 10));
@@ -597,7 +654,7 @@ function Contributions({ number, first, more }: { number: number; first: Contrib
     <>
       <ol className="contributions">
         {items.slice(0, shown).map((c) => (
-          <li key={c.record_id}>
+          <li key={c.record_id} id={contributionId(c.record_id)}>
             <p className="muted small">
               {fmtDate(c.date)}, {c.chamber}
               {c.heading ? `, ${c.heading}` : ""}
@@ -608,15 +665,18 @@ function Contributions({ number, first, more }: { number: number; first: Contrib
               {c.official_url && (
                 <>
                   {", "}
-                  <a href={c.official_url}>Official record</a>
+                  <a href={c.official_url}>
+                    {isSittingUrl(c.official_url) ? sittingLabel(c.date, columnOf(c.record_id)) : "Official record"}
+                  </a>
                 </>
               )}
+              <CopyCitation text={citationOf(name, c)} />
             </p>
           </li>
         ))}
       </ol>
       {(shown < items.length || hasMore) && (
-        <p>
+        <p className="show-more">
           <button type="button" className="wts-button wts-button--secondary" onClick={() => void showMore()} disabled={busy}>
             {busy ? "Fetching more contributions" : "Show more contributions"}
           </button>

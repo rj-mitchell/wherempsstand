@@ -153,3 +153,45 @@ def test_a_seat_does_not_claim_the_election_that_ended_it():
 
     seats = People._seats(SimpleNamespace(resolver=Seats()), "p")
     assert [r["election"] for r in seats[0]["results"]] == ["2005 by-election"]
+
+
+def test_the_speaker_and_sinn_fein_have_fixed_notes(people):
+    """The audit of 7 December 2026 (A-06): fixed notes, not AI, for why the Chair and Sinn Féin MPs have few or no
+    votes (docs/DECISIONS.md, 80)."""
+    from hansard.people import SINN_FEIN_NOTE, member_notes
+
+    hoyle = people.page("uk.org.publicwhip/person/10295")
+    # Chairman of Ways and Means from 8 June 2010, then Speaker: one unbroken run in the Chair
+    assert hoyle["notes"] == ["The Speaker and deputies vote only to break a tie; the votes here are from before "
+                              "8 June 2010."]
+    assert people.page(BENN)["notes"] == []
+    sf = [{"house": "commons", "party_id": "sinn-fein", "start": "2017-06-09", "end": None}]
+    assert member_notes(sf, []) == [SINN_FEIN_NOTE]
+    left_the_chair = [{"house": "commons", "party_id": "labour", "start": "2010-05-06", "end": None}]
+    assert member_notes(left_the_chair, [(date(2015, 6, 1), date(2017, 5, 3))]) == []
+    retired_from_it = [{"house": "commons", "party_id": "speaker", "start": "2009-06-22", "end": "2019-11-04"}]
+    assert member_notes(retired_from_it, [(date(2009, 6, 22), date(2019, 11, 4))])[0].endswith("22 June 2009.")
+
+
+def test_a_tiny_majority_is_not_zero_per_cent():
+    from hansard.rag.sources import majority_label
+    from hansard.sources.elections import share_text
+
+    assert share_text(0.0) == "under 0.1%" and share_text(0.1) == "0.1%" and share_text(11.8) == "11.8%"
+    assert share_text(None) is None
+    m = {"majority": 6, "pct": 0.0, "election": "2024 general election"}
+    assert majority_label(m) == "majority 6 (under 0.1%) at the 2024 general election"
+
+
+def test_a_step_in_a_bills_passage_is_not_a_subject():
+    """The Lords' minor headings that name only an amendment or a motion give way to the bill's name (the audit of
+    7 December 2026, A-17)."""
+    import re
+
+    from hansard.people import PROCEDURAL_HEADING
+
+    for h in ("Amendment 12", "Amendments 1 to 5", "Amendment 3A", "Amendment to the Motion", "Motion to Regret",
+              "Motion to Agree", "Motion A", "Motion C1"):
+        assert re.search(PROCEDURAL_HEADING, h.lower()), h
+    for h in ("Onshore Wind", "Amendments to the Immigration Rules", "Motion of No Confidence", "Moving Forward"):
+        assert not re.search(PROCEDURAL_HEADING, h.lower()), h

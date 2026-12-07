@@ -192,7 +192,7 @@ describe("source drawer", () => {
     expect(screen.getByText("827")).toBeInTheDocument();
     expect(screen.getByText("Leeds Central (Yorkshire and The Humber)")).toBeInTheDocument();
     expect(screen.getByText("inflation in costs").tagName).toBe("MARK");
-    expect(screen.getByRole("link", { name: /Official Hansard/ })).toHaveAttribute("href", source.official_url);
+    expect(screen.getByRole("link", { name: "Hansard for 7 March 2018, col. 827" })).toHaveAttribute("href", source.official_url);
     expect(screen.getByRole("link", { name: /TheyWorkForYou/ })).toHaveAttribute("href", source.twfy_url);
     expect(screen.getByText(/Open Parliament Licence/)).toBeInTheDocument();
   });

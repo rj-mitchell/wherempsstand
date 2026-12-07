@@ -10,6 +10,7 @@ and non-affiliated members have no whip and never count as rebels.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date
 from typing import Any
 
@@ -124,10 +125,17 @@ def _scope_note(f: Filters) -> str:
 
 
 def party_key(name: str | None) -> str:
-    """'Liberal Democrat', 'liberal-democrat' and 'SNP' alike -> a comparable key."""
-    k = "".join(ch for ch in (name or "").lower() if ch.isalpha())
-    return {"snp": "scottishnationalparty", "labourcooperative": "labour", "libdem": "liberaldemocrat",
-            "liberaldemocrats": "liberaldemocrat"}.get(k, k)
+    """A party as parlparse names it ('liberal-democrat', 'reform', 'sinn-fein') or as TheyWorkForYou Votes does
+    ('Liberal Democrat', 'Reform UK', 'Sinn Féin', 'SNP') -> one comparable key (tests/test_whips.py checks every
+    party in the reference data)."""
+    plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
+    k = "".join(ch for ch in plain.lower() if ch.isalpha())
+    return PARTY_KEYS.get(k, k)
+
+
+# the names of a party that differ between parlparse (ids and names) and TheyWorkForYou Votes' whip reports
+PARTY_KEYS = {"snp": "scottishnationalparty", "labourcooperative": "labour", "libdem": "liberaldemocrat",
+              "liberaldemocrats": "liberaldemocrat", "reformuk": "reform", "greenparty": "green"}
 
 
 def free_parties(vt: dict[str, Any] | None) -> set[str]:

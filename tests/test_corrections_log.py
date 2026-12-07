@@ -14,7 +14,7 @@ from wts_core.usage import BriefingArchive, BriefingListing
 from hansard import cli
 from hansard.api.briefings import new_briefing_id
 from hansard.owner import replies_for
-from hansard.replies import LeftOff, corrections, left_off_the_log
+from hansard.replies import LeftOff, corrections, left_off_the_log, site_corrections
 from hansard.store.wts import open_core
 
 from .sides import scripted_side
@@ -100,3 +100,22 @@ def test_an_entry_that_could_match_more_than_it_means_is_refused(tmp_path, entry
 
 def test_without_the_file_nothing_is_left_off(tmp_path):
     assert left_off_the_log(tmp_path / "none.toml") == ()
+
+
+@pytest.mark.site_corrections
+def test_the_sites_own_corrections_are_on_the_log_newest_first(site, tmp_path):
+    """Corrections the site made to its own pages (docs/DECISIONS.md, 79): each a day and a note, on the log with
+    the reports' and withdrawals' entries, newest first; the free votes of the audit of 7 December 2026 among them."""
+    own = site_corrections()
+    assert own and all(c["kind"] == "correction" and c["briefing_id"] is None for c in own)
+    assert any("Commons division 245" in c["note"] and c["date"] == "2026-12-07" for c in own)
+    assert [c["date"] for c in own] == sorted((c["date"] for c in own), reverse=True)
+    path = tmp_path / "corrections.toml"
+    path.write_text('[[correction]]\ndate = 2026-12-07\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="date and a note"):
+        site_corrections(path)
+    # on the page's list and in the feed, with a withdrawn briefing, newest first
+    withdrawn(site, "abcdefghjk", TEST_NOTE, on="2026-11-18T11:00:00+00:00")
+    log = site.get("/api/corrections")[1]["corrections"]
+    assert log == [*own, *(c for c in log if c["briefing_id"])] and log[-1]["briefing_id"] == "abcdefghjk"
+    assert site.client.get("/feeds/corrections.xml").text.count("<item>") == len(own) + 1

@@ -18,7 +18,7 @@ from hansard.rank.evidence import (
     speaker_group,
 )
 from hansard.sources.demographics import AGE_BAND_LABEL
-from hansard.sources.elections import MAJORITY_BAND_LABEL
+from hansard.sources.elections import MAJORITY_BAND_LABEL, share_text
 from hansard.votes import division_text
 
 
@@ -59,7 +59,7 @@ def majority_label(m: dict[str, Any] | None) -> str | None:
     """e.g. 'majority 4,937 (11.8%) at the 2019 general election'."""
     if not m:
         return None
-    pct = f" ({m['pct']}%)" if m.get("pct") is not None else ""
+    pct = f" ({share_text(m['pct'])})" if m.get("pct") is not None else ""
     return f"majority {m['majority']:,}{pct} at the {m['election']}"
 
 

@@ -185,6 +185,8 @@
 .wts-slip__found { font-weight: 600; color: var(--wts-cloth-text); }
 /* The record's link and the check's "How it was checked" are at least the family's smallest target (2.5.1) */
 .wts-slip__foot a, .wts-check__more { display: inline-flex; align-items: center; min-block-size: var(--wts-target-min); }
+/* 2.11.0: 44px to a finger, as every site's accessibility statement says */
+@media (pointer: coarse) { .wts-slip__foot a, .wts-check__more { min-block-size: var(--wts-target); } }
 .wts-connector { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .wts-connector path { fill: none; stroke: var(--wts-cloth-text); stroke-width: 1.5; }
 .wts-connector circle { fill: var(--wts-cloth-text); }

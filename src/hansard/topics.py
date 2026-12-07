@@ -47,6 +47,37 @@ class Topic:
     refresh_days: int = 7
 
 
+# A topic page goes live with no review, so a new version is not published if any of its text with no source names a
+# person or gives a vote's tally (the owner, 7 December 2026, answer 1; docs/DECISIONS.md, 82; the charity's
+# family/BRIEFINGS.md). A reader's own briefing is shown with such text marked, as always.
+HONORIFIC = re.compile(r"\b(?:Councillor|Cllr|Mr|Mrs|Ms|Miss|Dr|Sir|Dame|Lord|Lady|Baroness)\.?\s+[A-Z]")
+_NUM = r"\d[\d,]*"
+TALLY = re.compile(rf"\b{_NUM}\s+(?:votes?\s+)?(?:for|against|in favour|abstained|abstentions?|members)\b"
+                   rf"|\b(?:voted|votes?|by)\s+{_NUM}\s*(?:to|-|–)\s*{_NUM}\b|\b{_NUM}\s+votes?\b", re.I)
+
+
+def held_back(answer: dict[str, Any], events: list[dict[str, Any]]) -> str | None:
+    """Why a new topic briefing is not published, or None: a passage with no source (or whose citations failed the
+    check) that names a person, by an honorific (Councillor, Mr, Dr, Lord, Baroness and the like) or by the name of
+    a member in its sources, or that gives a vote's tally (a number beside for, against, abstained, voted, votes or
+    members)."""
+    names: set[str] = set()
+    for ev in events:
+        for card in ev.get("sources") or [] if ev.get("type") == "sources" else []:
+            names.add(((card.get("speaker") or {}).get("name") or "").strip())
+            names.update((r.get("name") or "").strip() for r in card.get("rebels") or [])
+    names = {n for n in names if len(n.split()) >= 2}
+    for seg in answer.get("segments") or []:
+        if seg.get("status") not in ("unsupported", "invalid"):
+            continue
+        text = " ".join((seg.get("text") or "").split())
+        if HONORIFIC.search(text) or any(n in text for n in names):
+            return "a sentence with no source names a person"
+        if TALLY.search(text):
+            return "a sentence with no source gives a vote's tally"
+    return None
+
+
 def topics_file(settings: Settings) -> Path:
     name = settings.section("topics").get("file", "topics.toml")
     return settings.config_path.parent / name
@@ -121,6 +152,10 @@ def is_due(topic: Topic, state: StateDB, archive: SavedBriefings, latest_record:
     if chk and chk["outcome"].startswith("evidence unchanged") and \
             now - datetime.fromisoformat(chk["checked_at"]) < timedelta(hours=RECHECK_HOURS):
         return False, "checked recently: evidence unchanged"
+    # a version held back (``held_back``) was paid for: the next try is a full refresh period later, not next update
+    if chk and chk["outcome"].startswith("held back") and \
+            now - datetime.fromisoformat(chk["checked_at"]) < timedelta(days=topic.refresh_days):
+        return False, "held back recently: tried again a week after"
     return True, "due"
 
 
@@ -226,6 +261,12 @@ def refresh_topics(settings: Settings, state: StateDB, pipeline: Pipeline, parts
             break
         if answer.get("no_records"):
             note(t, "no records found: not written")
+            continue
+        held = held_back(answer, kept)
+        if held:  # paid for, but not published: the previous version stays (and the run's log says so)
+            log.warning("topic %s: new version held back (%s); the previous version stays", t.slug, held)
+            failed(t.question, f"new version held back: {held}; the previous version stays")
+            note(t, f"held back: {held}; kept the previous version")
             continue
         meta = keep(parts.archive, state, t.question, {"mode": "summary", "topic": t.slug}, kept, final)
         with state.connect() as con:
