@@ -19,6 +19,7 @@ import pytest  # noqa: E402
 from hansard.config import STATIC_DIR, load_settings  # noqa: E402
 from hansard.reference.build import build_reference, write_reference  # noqa: E402
 from hansard.reference.profiles import ProfileResolver  # noqa: E402
+from hansard.replies import site_corrections as _SITE_CORRECTIONS  # noqa: E402
 from hansard.sources.demographics import load_demographics  # noqa: E402
 from hansard.sources.elections import load_elections  # noqa: E402
 
@@ -104,3 +105,25 @@ def model_of(sdk):
     from wts_core.adapters.anthropic import BASE_URL, AnthropicClient
 
     return None if sdk is None else AnthropicClient("test-key", base_url=BASE_URL, client=sdk)
+
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _no_site_corrections():
+    """The corrections log's own entries (config/corrections.toml, ``[[correction]]``; docs/DECISIONS.md, 79) stay out
+    of the tests that replay the log as it was recorded, from the start of the session (some replay it in a fixture
+    shared by a module), unless a test is marked ``site_corrections``."""
+    import hansard.replies
+
+    patch = pytest.MonkeyPatch()
+    patch.setattr(hansard.replies, "site_corrections", lambda path=None: ())
+    yield
+    patch.undo()
+
+
+@pytest.fixture(autouse=True)
+def _site_corrections_when_marked(request, monkeypatch):
+    if request.node.get_closest_marker("site_corrections") is not None:
+        import hansard.replies
+
+        monkeypatch.setattr(hansard.replies, "site_corrections", _SITE_CORRECTIONS)

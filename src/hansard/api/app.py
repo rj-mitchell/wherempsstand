@@ -2087,10 +2087,12 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             return RedirectResponse(f"/people/{info['number']}/{info['slug']}{query}", status_code=301)
         desc = f"{info['status']}. What {info['name']} has said in Parliament, with roles, majorities and votes."
         # contributions only when already at hand, so the page is never held up by them; otherwise the debates they
-        # last spoke in, which are quick to find (their headings only)
+        # last spoke in, which are quick to find (their headings only). The count of their votes is always there
+        # (the audit of 7 December 2026): read on its own when the rest is not at hand
         activity = remembered_if_ready(f"person:{number}:activity")
         text = readable(lambda: person_text(
-            remembered(f"person:{number}:core", lambda: person_core(number)), activity,
+            remembered(f"person:{number}:core", lambda: person_core(number)),
+            activity or {"voting": remembered(f"person:{number}:voting", lambda: pp.voting(pid))},
             None if activity else remembered(f"person:{number}:debates", lambda: pp.recent_debates(pid))))
         page_url = f"{base}/people/{info['number']}/{info['slug']}"
         current = info.get("current") or {}

@@ -494,6 +494,14 @@ def commons_member_ids(people_json: Path, since: str = "1997-05-01") -> list[str
 # calculations
 
 
+def share_text(pct: float | None) -> str | None:
+    """A majority as a share of the votes cast, as the site writes it: "11.8%", or "under 0.1%" when it rounds to
+    nothing (a majority of 6 is not 0%: the audit of 7 December 2026)."""
+    if pct is None:
+        return None
+    return "under 0.1%" if pct < 0.05 else f"{pct}%"
+
+
 def majority_band(pct: float | None) -> str | None:
     if pct is None:
         return None

@@ -14,6 +14,7 @@ from wts_core.adapters.cards import card_count_lines
 from hansard.api.briefings import ASKED_BY_READER, briefing_title, fmt_date
 from hansard.api.cards import counts_of
 from hansard.sisters import COUNCILS_NAME, spine
+from hansard.sources.elections import share_text
 
 # the page's placeholder ("Fetching the debate."), with any attributes it carries (role="status" in web/*.html)
 _ROOT = re.compile(r'(<div id="[\w-]+-root">)\s*<p class="muted"[^>]*>[^<]*</p>\s*(</div>)')
@@ -123,11 +124,22 @@ def briefing_text(view: dict[str, Any], heading: str | None = None) -> str:
     return "".join(parts)
 
 
+def contribution_id(record_id: str) -> str:
+    """A contribution's own address on a member's page, as the app gives it (``contributionId`` in web/src/render.ts):
+    from the record's id, so a link to it never changes (the owner, 7 December 2026, answer 17)."""
+    return "c-" + re.sub(r"[^A-Za-z0-9-]+", "-", record_id.removeprefix("uk.org.publicwhip/"))
+
+
+# beside the votes of anyone who has held a government office (the owner, 7 December 2026, answer 16)
+MINISTERS_NOTE = "Ministers vote with the government under collective responsibility."
+
+
 def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
                 recent: list[dict[str, Any]] | None = None) -> str:
     """A member's page. Their latest contributions when they are at hand; otherwise the debates they last spoke in
     (``recent``), which are quick to find."""
-    parts = [f"<h1>{e(core['name'])}</h1>", f"<p>{e(core.get('status') or '')}.</p>", member_summary_text(core)]
+    parts = [f"<h1>{e(core['name'])}</h1>", f"<p>{e(core.get('status') or '')}.</p>",
+             *(f"<p>{e(n)}</p>" for n in core.get("notes") or []), member_summary_text(core)]
     if core.get("memberships"):
         parts.append("<h2>Membership</h2><ul>")
         for m in reversed(core["memberships"]):
@@ -142,7 +154,7 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
                          f"{e(fmt_date(o['end'])) if o.get('end') else 'now'})</li>")
         parts.append("</ul>")
     for s in core.get("seats") or []:
-        results = "; ".join(f"{r['election']}: majority {r['majority']:,}" + (f" ({r['pct']}%)" if r.get("pct") else "")
+        results = "; ".join(f"{r['election']}: majority {r['majority']:,}" + (f" ({share_text(r['pct'])})" if r.get("pct") is not None else "")
                             + (f", second: {r['runner_up']}" if r.get("runner_up") else "")
                             for r in s.get("results") or [] if r.get("majority") is not None)
         if results:
@@ -159,7 +171,7 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
     if contributions:
         parts.append("<h2>Recent contributions</h2><ol>")
         for c in contributions:
-            parts.append(f"<li><p>{e(fmt_date(c['date']))}, {e(c['chamber'])}"
+            parts.append(f"<li id=\"{e(contribution_id(c['record_id']))}\"><p>{e(fmt_date(c['date']))}, {e(c['chamber'])}"
                          + (f", {e(c['heading'])}" if c.get("heading") else "") + "</p>"
                          f"<p>{e(c['excerpt'])}</p><p>{_link(c.get('debate_path') or c.get('twfy_url'), 'Read in full')}</p></li>")
         parts.append("</ol>")
@@ -173,6 +185,8 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
     if voting and voting.get("votes"):
         parts.append(f"<h2>Voting record</h2><p>{voting['votes']:,} votes recorded, of which {voting['rebellions']:,} "
                      "were against the majority of their own party.</p>")
+        if any(o.get("kind") == "gov" for o in core.get("offices") or []):
+            parts.append(f"<p>{MINISTERS_NOTE}</p>")
     return "".join(parts)
 
 

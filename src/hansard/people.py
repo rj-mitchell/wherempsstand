@@ -61,6 +61,41 @@ def _iso(d: date | None) -> str | None:
     return None if d is None or d == OPEN_END else d.isoformat()
 
 
+# The Commons' Chair: the Speaker and the three deputies (the Chairman of Ways and Means and the First and Second
+# Deputy Chairmen), as Parliament's parliamentary posts name them; not the Lords' Speaker or deputies
+CHAIR = re.compile(r"^(speaker of the house of commons|(deputy speaker and )?((first|second) deputy )?chairman of "
+                   r"ways and means)$", re.I)
+SINN_FEIN_NOTE = "Sinn Féin MPs do not take their seats, so they make no speeches or votes in the Commons."
+
+
+def _day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def member_notes(memberships: list[dict[str, Any]], chair: list[tuple[date, date | None]]) -> list[str]:
+    """Fixed notes for a member's page, written by the site, not by AI (the audit of 7 December 2026, A-06): why a
+    Sinn Féin MP has no speeches or votes, and why the Speaker and deputies have few votes. ``chair`` is their spells
+    in the Commons' Chair (start, end or None). The Chair note is shown while they are in the Chair, or if they left
+    the Commons from it; its date is when they took the Chair, at the start of their latest unbroken run in it."""
+    notes = []
+    last = memberships[-1] if memberships else None
+    if last and last.get("party_id") == "sinn-fein" and last["house"] == "commons":
+        notes.append(SINN_FEIN_NOTE)
+    if chair:
+        spells = sorted((s, e or OPEN_END) for s, e in chair)
+        start, end = spells[-1]
+        for s, e in reversed(spells[:-1]):
+            if e >= start - timedelta(days=7):  # one post after another (deputy, then Speaker) is one run
+                start, end = min(s, start), max(e, end)
+        commons = [m for m in memberships if m["house"] == "commons"]
+        left = max((date.fromisoformat(m["end"]) if m.get("end") else OPEN_END for m in commons), default=None)
+        if end == OPEN_END and (left is None or left == OPEN_END) or left is not None and end >= left:
+            notes.append("The Speaker and deputies vote only to break a tie; the votes here are from before "
+                         f"{_day(start.isoformat())}.")
+    return notes
+
+
 # Contributions too slight to list as something a member "said": a request to intervene, a point of order on its own,
 # a formal motion. Short only: an intervention that goes on to ask a real question is kept.
 TRIVIAL_PATTERN = (r"give way|giving way|point of order|i beg to (move|present)|hear,? hear|indicated (assent|dissent)|"
@@ -68,6 +103,11 @@ TRIVIAL_PATTERN = (r"give way|giving way|point of order|i beg to (move|present)|
 TRIVIAL_SQL = "length(trim(text)) < 40 OR (length(trim(text)) < 110 AND regexp_matches(lower(trim(text)), ?))"
 # subjects that say nothing about what a member cares about: the routine of the House
 _CHAIR = re.compile(r"\s*[—-]\s*\[[^\]]*\bin the Chair\]", re.I)  # as hansard.rank.places
+# A heading that names only a step in a bill's or a motion's passage, as the Lords' minor headings do ("Amendment
+# 12", "Amendment to the Motion", "Motion to Regret"): the subject is the major heading, the bill or motion's name
+# (the audit of 7 December 2026, A-17)
+PROCEDURAL_HEADING = (r"^(amendments? \d+[a-z]?\b.*|amendment to the motion.*|motion to (regret|agree|disagree)\b.*|"
+                      r"motion [a-z]\d*)$")
 ROUTINE_SUBJECTS = (r"^(engagements|topical questions|business of the house|points? of order|prime minister|"
                     r"oral answers|speaker'?s statement|bills? presented|deferred divisions?|business without debate|"
                     r"royal assent|petitions?|observations|arrangement of business|business|"
@@ -126,18 +166,20 @@ class People:
         names = [r[0] for r in self.con.execute(
             "SELECT name FROM ref_names WHERE person_id = ? GROUP BY name ORDER BY min(start)", [person_id]).fetchall()]
         memberships = [
-            {"house": h, "constituency": c, "gss_code": gss, "region": reg, "party": party, "start": _iso(s),
-             "end": _iso(e)}
-            for h, c, gss, reg, party, s, e in self.con.execute(
-                """SELECT house, constituency, gss_code, region, party_name, start, "end" FROM ref_memberships
+            {"house": h, "constituency": c, "gss_code": gss, "region": reg, "party": party, "party_id": pid,
+             "start": _iso(s), "end": _iso(e)}
+            for h, c, gss, reg, party, pid, s, e in self.con.execute(
+                """SELECT house, constituency, gss_code, region, party_name, party_id, start, "end" FROM ref_memberships
                    WHERE person_id = ? ORDER BY start""", [person_id]).fetchall()]
-        offices = []
+        offices, chair = [], []
         for kind, role, cid, cname, s, e in self.con.execute(
                 """SELECT kind, role, committee_id, committee_name, start, "end" FROM ref_offices
                    WHERE person_id = ? AND kind IN ('gov', 'shadow', 'chair', 'whip', 'parliamentary')
                    ORDER BY start DESC""", [person_id]).fetchall():
             title = office_display({"kind": kind, "role": role, "committee_id": cid, "committee_name": cname}, s)
             offices.append({"kind": kind, "title": title, "start": _iso(s), "end": _iso(e)})
+            if kind == "parliamentary" and CHAIR.match(" ".join((role or "").split())):
+                chair.append((s, None if e is None or e == OPEN_END else e))
         current = [m for m in memberships if m["end"] is None]
         seats = self._seats(person_id)
         birth = assumed_birth(born, precision)
@@ -158,6 +200,9 @@ class People:
             "seats": seats,
             "first_elected": self.resolver._seat_index()["first"].get(person_id).isoformat()
             if self.resolver._seat_index()["first"].get(person_id) else None,
+            "notes": member_notes(memberships, chair + [  # parlparse also gives the Chair as a "party"
+                (date.fromisoformat(m["start"]), date.fromisoformat(m["end"]) if m["end"] else None)
+                for m in memberships if m["party_id"] in ("speaker", "deputy-speaker")]),
         }
 
     @staticmethod
@@ -188,7 +233,8 @@ class People:
                     votes = r.get("votes") or 0
                     pct = round(100 * r["majority"] / votes, 1) if votes and r.get("majority") is not None else None
                     results.append({"election": election_label(r), "date": r["date"], "majority": r["majority"],
-                                    "pct": pct, "band": majority_band(pct), "party": r.get("party"),
+                                    "pct": pct, "band": majority_band(pct),
+                                    "party": r.get("party"),
                                     "runner_up": r.get("runner_up"), "runner_up_votes": r.get("runner_up_votes")})
             out.append({"constituency": cname, "start": start.isoformat(), "end": _iso(end), "results": results})
         return out
@@ -252,11 +298,13 @@ class People:
                     SELECT date, trim(CASE WHEN source = 'standing' AND nullif(bill, '') IS NOT NULL THEN bill
                                            WHEN regexp_matches(lower(coalesce(minor_heading, '')),
                                                                '^examination of witness') THEN major_heading
+                                           WHEN regexp_matches(lower(trim(coalesce(minor_heading, ''))), ?)
+                                                AND nullif(trim(major_heading), '') IS NOT NULL THEN major_heading
                                            ELSE coalesce(nullif(minor_heading, ''), major_heading) END) AS subject
                     FROM records WHERE year BETWEEN {int(since.year)} AND {int(until.year)} AND date >= ?
                       AND date <= ? AND list_contains(?, xml_person_id) AND NOT ({TRIVIAL_SQL}))
                 WHERE subject IS NOT NULL AND subject <> '' AND NOT regexp_matches(lower(subject), ?)""",
-            [since, until, xml, TRIVIAL_PATTERN, ROUTINE_SUBJECTS]).fetchall()
+            [PROCEDURAL_HEADING, since, until, xml, TRIVIAL_PATTERN, ROUTINE_SUBJECTS]).fetchall()
         # "Air Pollution: Yeovil" from the MP for Yeovil is the same subject as "Air Pollution"
         seats = {c.lower() for (c,) in self.con.execute(
             "SELECT DISTINCT constituency FROM ref_memberships WHERE person_id = ? AND constituency IS NOT NULL",

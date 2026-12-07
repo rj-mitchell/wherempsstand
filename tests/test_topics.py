@@ -154,3 +154,38 @@ def test_featuring_a_briefing(site):
     assert f"/b/{bid}" in client.get("/sitemap-briefings.xml").text
     assert client.delete(f"/api/admin/featured/{bid}", headers=TOKEN).status_code == 200
     assert client.get("/api/topics").json()["featured"] == []
+
+
+def test_a_new_version_with_unsourced_names_or_tallies_is_held_back(site, monkeypatch):
+    """A topic page goes live with no review: a new version whose text with no source names a person or gives a
+    vote's tally is not published, and the previous version stays (the owner, 7 December 2026, answer 1)."""
+    import hansard.topics as topics
+    from hansard.topics import held_back
+
+    seg = lambda text, status="unsupported": {"text": text, "status": status}  # noqa: E731
+    cards = [{"type": "sources", "sources": [{"speaker": {"name": "Jo Smith"}},
+                                             {"rebels": [{"name": "Sam Patel"}]}]}]
+    for text in ("Councillor P. Maginnis opposed it.", "Jo Smith opposed it.", "Sam Patel voted against.",
+                 "The motion fell by 30 votes to 12.", "It passed, 214 for and 120 against.",
+                 "Members voted 30 to 12.", "Lord Smith of Finsbury spoke."):
+        assert held_back({"segments": [seg(text)]}, cards), text
+    for text in ("Several members opposed it.", "It was debated for 3 hours in 2024.", "Jo Smith opposed it."):
+        status = "cited" if text.startswith("Jo") else "unsupported"
+        assert held_back({"segments": [seg(text, status)]}, cards) is None, text
+    assert held_back({"segments": [seg("A first point by Mr Jones", "invalid")]}, [])
+
+    assert refresh(site)[0]["outcome"].startswith("rewritten")
+    first = standing(site)[0]["briefing_id"]
+    monkeypatch.setattr(topics, "held_back", lambda answer, events: "a sentence with no source names a person")
+    out = refresh(site, force=True)[0]["outcome"]
+    assert out == "held back: a sentence with no source names a person; kept the previous version"
+    assert [v["briefing_id"] for v in standing(site)] == [first]
+    # it was paid for: tried again a refresh period later, not at the next update
+    s, _, state, client = site
+    topic = load_topics(s.config_path.parent / s.raw["topics"]["file"])[0]
+    week_ago = (datetime.now(UTC) - timedelta(days=8)).isoformat(timespec="seconds")
+    with state.connect() as con:
+        con.execute("UPDATE topic_versions SET records_up_to = '2000-01-01', prepared_at = ?", (week_ago,))
+    archive = client.app.state.parts.archive
+    assert is_due(topic, state, archive, "2026-10-01") == (False, "held back recently: tried again a week after")
+    assert is_due(topic, state, archive, "2026-10-01", datetime.now(UTC) + timedelta(days=8))[0]

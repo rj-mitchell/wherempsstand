@@ -347,9 +347,10 @@ def _read_left_off(path: Path) -> tuple[LeftOff, ...]:
     return tuple(out)
 
 
-def corrections(replies_: Replies, briefings: SavedBriefings, *, left_off: Iterable[LeftOff] | None = None
-                ) -> list[dict[str, Any]]:
-    """The public log: withdrawn briefings and public notes on closed reports, newest first. Of a closed report
+def corrections(replies_: Replies, briefings: SavedBriefings, *, left_off: Iterable[LeftOff] | None = None,
+                published: Iterable[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """The public log: withdrawn briefings, public notes on closed reports and the corrections the site made to its
+    own pages (``published``, else config/corrections.toml: ``site_corrections``), newest first. Of a closed report
     only the date, the kind and what the owner chose to say publicly: never what its sender typed, the page they
     named or a briefing they reported. Every entry there is: the log is not cut short, except for the withdrawn
     briefings the owner has left off it (``left_off``, else config/corrections.toml: ``left_off_the_log``)."""
@@ -359,5 +360,33 @@ def corrections(replies_: Replies, briefings: SavedBriefings, *, left_off: Itera
     entries = replies_.corrections(limit=1_000_000, withdrawn=withdrawn)
     # the owner's note with the site's curly apostrophes and quotation marks, as it is shown (it is stored as typed);
     # the question is a reader's words and is quoted as asked
-    return [{"date": e["date"], "kind": e["kind"], "briefing_id": e.get("briefing_id"),
-             "question": e.get("question"), "note": curly(e["note"]) if e["note"] else e["note"]} for e in entries]
+    log = [{"date": e["date"], "kind": e["kind"], "briefing_id": e.get("briefing_id"),
+            "question": e.get("question"), "note": curly(e["note"]) if e["note"] else e["note"]} for e in entries]
+    own = list(site_corrections() if published is None else published)
+    # newest first, by day: an entry of the site's own is dated by its day alone, so it sorts as that day's end
+    return sorted(log + own, key=lambda c: str(c["date"])[:10] + ("~" if len(str(c["date"])) == 10 else
+                                                                   str(c["date"])[10:]), reverse=True)
+
+
+def site_corrections(path: Path | None = None) -> tuple[dict[str, Any], ...]:
+    """The corrections the site made to what its own pages said, found in its own checks or an audit rather than in
+    a reader's report (MPs' docs/DECISIONS.md, 79): config/corrections.toml's ``[[correction]]`` entries, each a
+    day (``date``) and what was wrong and what was done (``note``), as the log shows them."""
+    return _read_site_corrections(path or CORRECTIONS_FILE)
+
+
+@lru_cache(maxsize=8)
+def _read_site_corrections(path: Path) -> tuple[dict[str, Any], ...]:
+    if not path.exists():
+        return ()
+    out = []
+    for k, entry in enumerate(tomllib.loads(path.read_text(encoding="utf-8")).get("correction", []), 1):
+        where = f"{path.name}, correction entry {k}"
+        if set(entry) != {"date", "note"}:
+            raise ValueError(f"{where}: give exactly a date and a note")
+        on = entry["date"].isoformat() if isinstance(entry["date"], date) else str(entry["date"])
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) or not str(entry["note"]).strip():
+            raise ValueError(f"{where}: the date is a day, as 2026-12-07, and the note says what was put right")
+        out.append({"date": on, "kind": "correction", "briefing_id": None, "question": None,
+                    "note": curly(" ".join(str(entry["note"]).split()))})
+    return tuple(sorted(out, key=lambda c: c["date"], reverse=True))
