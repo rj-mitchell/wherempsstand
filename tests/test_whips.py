@@ -62,3 +62,42 @@ def test_wording_and_free_votes_are_not_rebellions():
     assert "as reported by TheyWorkForYou Votes: Labour: a free vote" in text
     assert "unlike most of their party (aye), in a free vote for the Labour" in text
     assert "against the Conservative majority (no)" in text
+
+
+# The names TheyWorkForYou Votes gives parties in its whip reports, as on the free vote on assisted dying
+# (Commons division 245, 20 June 2025), and the party each is in parlparse.
+TWFY_NAMES = {"Labour": "labour", "Conservative": "conservative", "Liberal Democrat": "liberal-democrat",
+              "UUP": "uup", "Independent": "independent", "Plaid Cymru": "plaid-cymru",
+              "Labour/Co-operative": "labourco-operative", "DUP": "dup",
+              "Social Democratic and Labour Party": "social-democratic-and-labour-party", "Alliance": "alliance",
+              "Green": "green", "Traditional Unionist Voice": "traditional-unionist-voice", "Reform UK": "reform",
+              "SNP": "scottish-national-party", "Sinn Féin": "sinn-fein"}
+
+
+def test_every_party_id_matches_its_names():
+    """A free vote reported for "Reform UK" must reach a member whose parlparse party is "reform" (the audit of
+    7 December 2026, A-01): every party in the reference data has the same key under its id and its name, and every
+    name TheyWorkForYou Votes uses has the key of its parlparse id."""
+    from pathlib import Path
+
+    people = json.loads((Path(__file__).parent / "fixtures" / "members" / "people.json").read_text())
+    parties = [o for o in people["organizations"] if o.get("classification") == "party"]
+    assert len(parties) > 40
+    for org in parties:
+        assert party_key(org["id"]) == party_key(org["name"]), org
+    for name, pid in TWFY_NAMES.items():
+        assert party_key(name) == party_key(pid), name
+    assert party_key("Labour/Co-operative") == party_key("labour")
+
+
+def test_a_reported_free_vote_is_not_against_the_party():
+    from hansard.timeline import not_against_free_votes
+
+    vt = {"kind": "other", "whips": [{"party": "Reform UK", "direction": "free", "priority": "free"}]}
+    votes = [{"division_id": "d245", "against_party": True, "whip_group": "reform", "vote_type": vt},
+             {"division_id": "d244", "against_party": True, "whip_group": "reform"},  # no report: never inferred
+             {"division_id": "d1", "against_party": True, "whip_group": "labour", "vote_type": vt}]
+    not_against_free_votes(votes)
+    assert votes[0]["against_party"] is False and votes[0]["free_vote"] is True
+    assert votes[1]["against_party"] is True and votes[2]["against_party"] is True
+    assert all("whip_group" not in v for v in votes)

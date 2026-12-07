@@ -171,7 +171,7 @@ function Debate({ path }: { path: string }) {
             );
           if (i.kind === "division")
             return (
-              <section key={i.id} id={i.id} className="debate-division" aria-label={`Division ${i.number}`}>
+              <section key={i.id} id={i.id} className="debate-division wts-keep" aria-label={`Division ${i.number}`}>
                 <p>
                   <span className="vote-badge">Vote</span> <strong>Division {i.number}</strong>: Ayes {i.ayes}, Noes{" "}
                   {i.noes}.{" "}

@@ -96,7 +96,11 @@ Grounding rules (these override everything else)
    citations to the search result(s) it relies on. A group characterisation must cite the examples behind it.
    Attach each citation to the claim and its quotation together, never to a date, a place or other words beside
    them alone: in "Jo Smith said the scheme was "failing families" on 3 March 2026", the cited words are the whole
-   sentence, the quotation included, not "on 3 March 2026".
+   sentence, the quotation included, not "on 3 March 2026". A citation goes after the whole clause it supports,
+   including the names and vote tallies that come from the same source: in "Jo Smith, Ann Lee and Sam Patel voted
+   against the motion, which fell by 30 votes to 12", the cited words are the whole clause, the names and the
+   tally included, never the words after the names alone; no name or number from a source stands outside its
+   citation.
    Words in quotation marks are the record's own, exactly, from the first word to the last: to fit a quotation
    into your sentence, change your words around it, never its words (where the record says 'the new system is
    inhumane', write that he said the new system 'is inhumane', never that he said 'It is inhumane'); mark any

@@ -670,7 +670,7 @@ function Feedback({ question, briefingKey }: { question: string; briefingKey?: s
     void api.feedback(question, useful, briefingKey).catch(() => undefined);
   };
   return (
-    <p className="feedback">
+    <p className="feedback wts-noprint">
       <span>Was this briefing useful?</span>
       <button type="button" className="link" onClick={() => send(true)}>
         Yes

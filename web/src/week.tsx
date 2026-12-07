@@ -171,7 +171,7 @@ function Week({ start }: { start: string | null }) {
               <h3>Votes</h3>
               <ul className="week-votes">
                 {d.divisions.map((v) => (
-                  <li key={v.division_id}>
+                  <li key={v.division_id} className="wts-keep">
                     <span className="week-kind">{v.house === "lords" ? "Lords" : "Commons"}</span>
                     {v.path ? <a href={v.path}>{v.title}</a> : v.title}: Ayes {v.ayes}, Noes {v.noes}.
                     {v.vote_type && (

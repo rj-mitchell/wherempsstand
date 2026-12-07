@@ -31,7 +31,7 @@ export function ReportProblem({ briefingId }: { briefingId?: string }) {
   }
   if (!open) {
     return (
-      <button type="button" className="link small report-open" onClick={() => setOpen(true)}>
+      <button type="button" className="link small report-open wts-noprint" onClick={() => setOpen(true)}>
         Report a problem
       </button>
     );
