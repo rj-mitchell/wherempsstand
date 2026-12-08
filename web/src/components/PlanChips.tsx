@@ -112,6 +112,15 @@ export function PlanChips({ plan, meta, onRerun, busy }: Props) {
           {editing ? "Close" : "Edit filters"}
         </button>
       </div>
+      {plan.see && plan.see.length > 0 && (
+        <ul className="plan-see small">
+          {plan.see.map((x) => (
+            <li key={x.path}>
+              <a href={x.path}>{x.text}</a>
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="filter-tags">
         <li className="filter-tag search-text" title="Words used for retrieval">
           “{draft.search_text}”

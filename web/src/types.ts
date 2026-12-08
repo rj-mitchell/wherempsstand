@@ -161,6 +161,7 @@ export interface VoteType {
   title?: string;
   aye_means?: string;
   no_means?: string;
+  mover?: string; // an amendment to a Lords amendment: who moved it, as the record names them
   whips?: { party: string; direction: string | null; priority: string | null }[];
   whip_text?: string;
 }
@@ -198,6 +199,8 @@ export interface Plan {
   group_by?: "role" | "gender" | "age" | "tenure" | "majority" | "runner_up" | "group";
   /** sides compared, each searched separately */
   compare?: CompareSide[];
+  /** the site's own pages that answer everyday words in the question ("second jobs"; config/everyday.toml) */
+  see?: { path: string; text: string }[];
 }
 
 export interface CompareSide {
@@ -349,10 +352,17 @@ export interface InterestFlag {
   }[];
 }
 
-/** The sources with each one's interest flag attached. */
-export function withInterests(sources: SourceCard[], flags: InterestFlag[] | null | undefined): SourceCard[] {
-  if (!flags?.length) return sources;
-  const by = new Map(flags.map((f) => [f.source, f]));
+/** The sources with each one's interest flag attached: only on a source the briefing cites (in a passage whose
+ * citation passed the check), and none on a "No records found." answer or where there is no answer
+ * (docs/DECISIONS.md, 86). The server sends only those; this keeps the page to the same rule. */
+export function withInterests(
+  sources: SourceCard[],
+  flags: InterestFlag[] | null | undefined,
+  answer: Answer | null | undefined,
+): SourceCard[] {
+  if (!flags?.length || !answer || answer.no_records) return sources;
+  const cited = new Set(answer.segments.filter((s) => s.status === "cited").flatMap((s) => s.sources));
+  const by = new Map(flags.filter((f) => cited.has(f.source)).map((f) => [f.source, f]));
   return sources.map((s) => (by.has(s.n) ? { ...s, interest: by.get(s.n) } : s));
 }
 

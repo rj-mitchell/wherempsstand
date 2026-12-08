@@ -131,7 +131,9 @@ def test_refresh_store_and_the_mp_page(indexed_settings, tmp_path):
         assert not refresh(path, con, client=httpx.Client(transport=httpx.MockTransport(handler)))["updated"], \
             "weekly"
         mine = Donations(path).for_person(GREENING)
-        assert mine["totals"] == {"personal": 3500.0, "personal_count": 2, "local": 10000.0, "local_count": 1}
+        assert mine["totals"] == {"personal": 3500.0, "personal_count": 2, "local": 10000.0, "local_count": 1,
+                                  "personal_first": "2012-03-02", "personal_last": "2013-03-02",
+                                  "local_first": "2012-04-05", "local_last": "2012-04-05"}
         assert mine["personal"][0]["url"].endswith("/Donations/C2")
 
         client = TestClient(make_app(indexed_settings, tmp_path, auth=False)[0])
@@ -139,6 +141,9 @@ def test_refresh_store_and_the_mp_page(indexed_settings, tmp_path):
         assert page["donations"]["totals"]["personal_count"] == 2
         index = client.get("/api/donations").json()
         assert index["top_donors"] == [], "the biggest donors are of the last five years"
+        assert index["since"] < date.today().isoformat()  # the dates the totals cover are said (M4a)
+        donor = client.get("/api/donations/donors", params={"q": "acme"}).json()["donors"][0]
+        assert (donor["first"], donor["last"]) == ("2012-03-02", "2012-04-05")
         assert index["recent"][0]["member"]["name"] == "Justine Greening"
         assert client.get("/api/donations/donors", params={"q": "acme"}).json()["donors"][0]["n"] == 2
         assert len(client.get("/api/donations/donor", params={"name": "Acme Ltd"}).json()["donations"]) == 2

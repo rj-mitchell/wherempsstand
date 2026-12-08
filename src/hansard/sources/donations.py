@@ -437,6 +437,9 @@ class Donations:
         local = [self._item(r) for r in rows if r["kind"] == "local_party"]
         totals = {"personal": round(sum(r["value"] or 0 for r in personal), 2), "personal_count": len(personal),
                   "local": round(sum(r["value"] or 0 for r in local), 2), "local_count": len(local)}
+        for name, items in (("personal", personal), ("local", local)):  # the dates each total covers (M4a)
+            days = sorted(str(r["accepted"])[:10] for r in items if r["accepted"])
+            totals[f"{name}_first"], totals[f"{name}_last"] = (days[0], days[-1]) if days else (None, None)
         donors: dict[str, float] = defaultdict(float)
         for r in personal:
             donors[r["donor"] or "Unknown"] += r["value"] or 0
@@ -449,16 +452,17 @@ class Donations:
         with self.connect() as con:
             if con is None:
                 return {"available": False}
+            since = (date.today() - timedelta(days=365 * 5)).isoformat()
+            # each total with the dates it covers (the research plan of 8 December 2026, M4a)
             top = con.execute("""
                 SELECT donor, donor_status, round(sum(value), 2) AS total, count(*) AS n,
-                       count(DISTINCT person_id) AS mps
+                       count(DISTINCT person_id) AS mps, min(accepted) AS first, max(accepted) AS last
                 FROM donations WHERE person_id IS NOT NULL AND kind != 'local_party' AND accepted >= ?
-                GROUP BY donor, donor_status ORDER BY total DESC LIMIT ?""",
-                              ((date.today() - timedelta(days=365 * 5)).isoformat(), limit)).fetchall()
+                GROUP BY donor, donor_status ORDER BY total DESC LIMIT ?""", (since, limit)).fetchall()
             recent = con.execute("""SELECT * FROM donations WHERE person_id IS NOT NULL AND kind != 'local_party'
                                     ORDER BY accepted DESC, ec_ref LIMIT ?""", (limit,)).fetchall()
-        return {"available": True, "top_donors": [dict(r) for r in top], "recent": [self._item(r) for r in recent],
-                **self.meta()}
+        return {"available": True, "since": since, "top_donors": [dict(r) for r in top],
+                "recent": [self._item(r) for r in recent], **self.meta()}
 
     def donor(self, name: str, limit: int = 500) -> list[dict[str, Any]]:
         with self.connect() as con:
@@ -478,7 +482,7 @@ class Donations:
                 return []
             rows = con.execute(f"""
                 SELECT donor, donor_status, round(sum(value), 2) AS total, count(*) AS n,
-                       count(DISTINCT person_id) AS mps, max(accepted) AS last
+                       count(DISTINCT person_id) AS mps, min(accepted) AS first, max(accepted) AS last
                 FROM donations WHERE person_id IS NOT NULL AND {' AND '.join('lower(donor) LIKE ?' for _ in words)}
                 GROUP BY donor, donor_status ORDER BY total DESC LIMIT ?""",
                                [*(f"%{w}%" for w in words), limit]).fetchall()

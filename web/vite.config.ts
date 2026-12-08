@@ -131,6 +131,7 @@ export default defineConfig({
         bills: here("./bills.html"),
         bill: here("./bill.html"),
         debate: here("./debate.html"),
+        division: here("./division.html"),
         week: here("./week.html"),
         edms: here("./edms.html"),
         edm: here("./edm.html"),

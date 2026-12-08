@@ -28,7 +28,8 @@ def _client(indexed_settings, tmp_path) -> TestClient:
                         **{n: f'<h1>{n}</h1><div id="{n}-root"><p class="muted" role="status">Fetching.</p></div>'
                            for n in ("committees", "edms", "groups", "devolved")},
                         **{n: f'<div id="{r}-root"><p class="muted" role="status">Fetching.</p></div>'
-                           for n, r in (("week", "week"), ("debate", "debate"), ("person", "person"))}}.items():
+                           for n, r in (("week", "week"), ("debate", "debate"), ("person", "person"),
+                                       ("division", "division"))}}.items():
         (dist / f"{name}.html").write_text(f"{head}{inner}</body></html>")
     s = dataclasses.replace(indexed_settings, raw={
         **indexed_settings.raw, "paths": {**indexed_settings.raw.get("paths", {}), "web_dist": str(dist)}})
@@ -190,3 +191,42 @@ def test_structured_data_names_the_site_and_its_publisher_and_the_trail_above_ea
     names = [i["name"] for i in graph["@graph"][0]["itemListElement"]]
     assert names[1].startswith("Week of ") and graph["@graph"][0]["itemListElement"][1]["item"].startswith(
         "http://testserver/weeks/")
+
+
+def test_each_division_has_a_page_in_the_sitemap_linked_from_its_debate(indexed_settings, tmp_path):
+    """The research plan of 8 December 2026, M1 and M4a (docs/DECISIONS.md, 88)."""
+    client = _client(indexed_settings, tmp_path)
+    names = re.findall(r"sitemap-(divisions-\d{4})\.xml", client.get("/sitemap.xml").text)
+    assert names
+    urls = [u for n in names for u, _ in _urls(client.get(f"/sitemap-{n}.xml").text)]
+    assert urls and all(re.fullmatch(r"http://testserver/divisions/(commons|lords)/\d{4}-\d{2}-\d{2}/\d+", u)
+                        for u in urls)
+    path = urls[0].removeprefix("http://testserver")
+    page = client.get(path)
+    assert page.status_code == 200
+    d = client.get(f"/api{path}").json()
+    assert f"<title>{d['title']}: how {d['members']} voted, " in page.text.replace("&#x27;", "'")
+    assert "<h2>By party</h2>" in page.text and "the tellers’ count" in page.text
+    assert f'href="{path}/parliament"' in page.text
+    assert "How the parties whipped is not recorded" in page.text or "Whipping, as reported" in page.text
+    voters = [v for v in d["voters"] if v["number"]]
+    assert voters and all(f"/people/{v['number']}/{v['slug']}" in _links(page.text) for v in voters)
+    assert d["ayes"] + d["noes"] > 0 and sum(p["aye"] + p["no"] for p in d["parties"]) == len(d["voters"])
+    # the debate it was held in links to it, in the page as the server writes it
+    if d["debate_path"]:
+        assert path in _links(client.get(d["debate_path"]).text)
+    for bad in ("/divisions/commons/2026-01-01/999", "/divisions/house/2026-01-01/1", "/divisions/commons/x/1",
+                "/divisions/commons/2026-01-01/x"):
+        assert client.get(bad).status_code == 404, bad
+    assert client.get("/sitemap-divisions-1990.xml").status_code == 404
+
+
+def test_a_division_page_without_a_whip_report_says_so():
+    from hansard.api.plaintext import WHIPS_NOT_RECORDED, division_items_text, whipping_line
+
+    assert whipping_line(None) == WHIPS_NOT_RECORDED == whipping_line({"kind": "other"})
+    assert whipping_line({"whip_text": "Labour whipped aye"}).startswith("Whipping, as reported")
+    text = division_items_text([{"number": 91, "ayes": 268, "noes": 204, "path": "/divisions/commons/2021-10-20/91",
+                                 "vote_type": None}])
+    assert "the tellers’ count" in text and WHIPS_NOT_RECORDED in text
+    assert 'href="/divisions/commons/2021-10-20/91"' in text

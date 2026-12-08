@@ -26,7 +26,7 @@ const turnOf = (b: Saved, extra: Partial<Turn> = {}): Turn => ({
   id: "t1",
   question: b.question,
   settings: {} as Turn["settings"],
-  sources: withInterests(b.sources, b.interests),
+  sources: withInterests(b.sources, b.interests, b.answer),
   streamText: "",
   answer: b.answer,
   status: "done",
@@ -138,6 +138,22 @@ describe("the marks", () => {
     const flagged = container.querySelectorAll(".wts-chip .chip-interest");
     expect(flagged.length).toBeGreaterThan(0);
     expect(flagged[0].textContent).toBe("Registered interest that may relate");
+  });
+
+  it("flag registered interests only on the sources a briefing cites, and none on No records found", () => {
+    // MPS-08 of the overnight audit (docs/DECISIONS.md, 86): flags came with every source found
+    const b = BRIEFINGS.wbhnb95p3u;
+    const cited = new Set(b.answer.segments.filter((s) => s.status === "cited").flatMap((s) => s.sources));
+    const uncited = b.sources.find((s) => !cited.has(s.n))!;
+    const citedOne = b.sources.find((s) => cited.has(s.n))!;
+    const flag = (n: number) => ({ source: n, person_id: `p${n}`, name: `Member ${n}`, register: "commons", link: null,
+                                   items: [] });
+    const flags = [flag(uncited.n), flag(citedOne.n)];
+    const shown = withInterests(b.sources, flags, b.answer).filter((s) => s.interest).map((s) => s.n);
+    expect(shown).toEqual([citedOne.n]);
+    const none = { ...b.answer, no_records: true };
+    expect(withInterests(b.sources, flags, none).some((s) => s.interest)).toBe(false);
+    expect(withInterests(b.sources, flags, null).some((s) => s.interest)).toBe(false);
   });
 
   it("find every quotation the verifier counted in a briefing with none missing", () => {

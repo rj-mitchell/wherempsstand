@@ -2,7 +2,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./pages";
-import { type Donation, donorLink, MONEY, what } from "./components/Donations";
+import { type Donation, dated, donorLink, FOR_THEIR_WORK, MONEY, span, what } from "./components/Donations";
 import { fmtDate } from "./render";
 
 interface Donor {
@@ -11,14 +11,17 @@ interface Donor {
   total: number;
   n: number;
   mps: number;
-  last?: string;
+  first?: string | null;
+  last?: string | null;
 }
 interface Index {
   available: boolean;
   top_donors?: Donor[];
   recent?: Donation[];
   built?: string;
+  since?: string;
 }
+
 
 function Member({ d }: { d: Donation }) {
   const m = d.member;
@@ -75,7 +78,7 @@ function DonorList({ donors }: { donors: Donor[] }) {
           {donorLink(d.donor)}
           {d.donor_status && <span className="muted small"> ({d.donor_status.toLowerCase()})</span>}:{" "}
           {MONEY.format(d.total)} in {d.n} donation{d.n === 1 ? "" : "s"} to {d.mps} MP{d.mps === 1 ? "" : "s"}
-          {d.last ? `, most recently ${fmtDate(d.last)}` : ""}
+          {span(d.first, d.last)}
         </li>
       ))}
     </ol>
@@ -104,11 +107,11 @@ function OneDonor({ name }: { name: string }) {
       <p>
         {rows.length === 0
           ? "No donations from this donor are matched to MPs."
-          : `${rows.length} donation${rows.length === 1 ? "" : "s"} matched to MPs or their local parties, worth ${MONEY.format(total)} in all.`}
+          : `${rows.length} donation${rows.length === 1 ? "" : "s"} matched to MPs or their local parties, worth ${MONEY.format(total)} in all${dated(rows)}.`}
       </p>
       {personal.length > 0 && (
         <>
-          <h3>To MPs</h3>
+          <h3>To MPs, {FOR_THEIR_WORK}</h3>
           <DonationTable items={personal} showDonor={false} />
         </>
       )}
@@ -182,7 +185,10 @@ function Page() {
       <Search />
       <section aria-labelledby="h-top">
         <h2 id="h-top">Biggest donors to MPs in the last five years</h2>
-        <p className="muted small">Donations to MPs personally (not to parties), by total value.</p>
+        <p className="muted small">
+          Donations to MPs {FOR_THEIR_WORK}, accepted from {d.since ? fmtDate(d.since) : "five years ago"} to the
+          latest in the register; by total value, each with the dates it covers.
+        </p>
         <DonorList donors={d.top_donors ?? []} />
       </section>
       <section aria-labelledby="h-recent">

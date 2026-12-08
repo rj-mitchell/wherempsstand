@@ -31,6 +31,20 @@ def test_second_reading_and_the_amendment_to_decline_it():
                 "lords") == "reasoned_amendment"
 
 
+def test_second_reading_in_other_word_orders_and_from_the_outcome():
+    """The overnight audit (research plan of 8 December 2026, M4a): two assisted-dying divisions were shown as a generic motion,
+    one moved "That the Bill now be read a Second time", one recorded only by its outcome."""
+    bill = "Terminally Ill Adults (End of Life) Bill"
+    assert kind("Question put, That the Bill now be read a Second time.", "", bill) == "second_reading"
+    assert kind("Question put, That the Bill be read a Second time.", "", bill) == "second_reading"
+    assert kind("Question put, That the Bill now be read the Third time.", "", bill) == "third_reading"
+    # the question not recorded: the outcome says what it was
+    assert kind("The House divided.", "Question accordingly agreed to.\nBill accordingly read a Second time.",
+                bill) == "second_reading"
+    # an amendment is not a reading, whatever follows it
+    assert kind("Question put, That the amendment be made.", "Bill read a Second time.", bill) != "second_reading"
+
+
 def test_procedural_and_amending_votes():
     assert kind("Question put, That the following provisions shall apply to the Safety of Rwanda Bill:",
                 "", "SAFETY OF RWANDA (ASYLUM AND IMMIGRATION) BILL (PROGRAMME)") == "programme"
@@ -48,6 +62,27 @@ def test_procedural_and_amending_votes():
     assert kind("", "", "Benefit Cap Regulations 2016 - Motion to Regret", None, "lords") == "regret_motion"
     assert kind("Question put, That the Question be now put.", "", "Assisted Dying Bill") == "closure"
     assert kind("", "", "Universal Credit", None) == "other"
+
+
+def test_an_amendment_to_a_lords_amendment_is_a_kind_of_its_own_with_its_mover():
+    """Commons division 91 of 20 October 2021 (the Environment Bill, on sewage) was labelled "Lords amendment": the
+    question put was the Government's amendment (a) to Lords amendment 45, so an aye was for changing it (the
+    overnight audit of December 2026, MPS-02; rules version 3)."""
+    before = ("Lords amendment 45, as amended, agreed to.\nAmendment (a) proposed to Lords amendment 45.—(Rebecca "
+              "Pow.)\nQuestion put, That the amendment be made.")
+    out = classify(before, "Question accordingly agreed to.", "Environment Bill", "Lords amendment 45", "commons")
+    assert out["kind"] == "lords_amendment_amendment" and out["label"] == "Amendment to a Lords amendment"
+    assert out["mover"] == "Rebecca Pow"
+    assert out["question"] == "Amendment (a) to Lords amendment 45, moved by Rebecca Pow: That the amendment be made"
+    assert "Question accordingly agreed to" in out["outcome"]
+    # with no mover recorded the question says so by leaving it out
+    assert classify("Amendment (b) proposed to Lords amendment 12.\nQuestion put, That the amendment be made.", "",
+                    "Rwanda Bill", "", "commons")["question"].startswith("Amendment (b) to Lords amendment 12: That")
+    # a motion to disagree with a Lords amendment is still a Lords amendment, and the Lords' own amendments too
+    assert kind("Question put, That this House disagrees with Lords amendment 45.", "", "Environment Bill",
+                "Lords amendment 45") == "lords_amendment"
+    assert kind("Amendment (a) proposed to Lords amendment 45.\nQuestion put, That the amendment be made.", "",
+                "Environment Bill", "", "lords") != "lords_amendment_amendment"
 
 
 def test_every_kind_is_explained_in_the_glossary():

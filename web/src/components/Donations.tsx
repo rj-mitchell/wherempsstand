@@ -22,7 +22,16 @@ export interface Donation {
 export interface MemberDonations {
   personal: Donation[];
   local: Donation[];
-  totals: { personal?: number; personal_count?: number; local?: number; local_count?: number };
+  totals: {
+    personal?: number;
+    personal_count?: number;
+    local?: number;
+    local_count?: number;
+    personal_first?: string | null;
+    personal_last?: string | null;
+    local_first?: string | null;
+    local_last?: string | null;
+  };
   top_donors?: { donor: string; value: number }[];
   source: string;
 }
@@ -86,6 +95,21 @@ function Rows({ items, local = false }: { items: Donation[]; local?: boolean }) 
   );
 }
 
+/** The dates a total covers, as ", from 3 March 2021 to 4 May 2025" (the research plan of 8 December 2026, M4a). */
+export function span(first?: string | null, last?: string | null): string {
+  if (!first || !last) return last ? `, most recently ${fmtDate(last)}` : "";
+  return first === last ? `, on ${fmtDate(first)}` : `, from ${fmtDate(first)} to ${fmtDate(last)}`;
+}
+
+/** The dates a list of donations covers, by the day each was accepted. */
+export function dated(rows: Donation[]): string {
+  const days = rows.map((d) => d.accepted).filter((d): d is string => !!d).sort();
+  return days.length ? span(days[0], days[days.length - 1]) : "";
+}
+
+/** What "donations to MPs" are here, so that a total is not read as income in a screenshot. */
+export const FOR_THEIR_WORK = "for their work as an MP (Register category 2), not to parties";
+
 /** Donations registered with the Electoral Commission: to the MP, and (separately) to their local party. */
 export function DonationsSection({ donations, name }: { donations: MemberDonations; name: string }) {
   const { personal, local, totals } = donations;
@@ -95,11 +119,11 @@ export function DonationsSection({ donations, name }: { donations: MemberDonatio
       <h2 id="h-donations">Political donations</h2>
       <p>
         {personal.length > 0
-          ? `${totals.personal_count} donation${totals.personal_count === 1 ? "" : "s"} to ${name}, worth ${MONEY.format(totals.personal ?? 0)} in all, ` +
+          ? `${totals.personal_count} donation${totals.personal_count === 1 ? "" : "s"} to ${name} ${FOR_THEIR_WORK}, worth ${MONEY.format(totals.personal ?? 0)} in all${span(totals.personal_first, totals.personal_last)}, ` +
             "are registered with the Electoral Commission"
           : `No donations to ${name} personally are matched in the Electoral Commission’s register`}
         {local.length > 0
-          ? `, and ${totals.local_count} to their local party, worth ${MONEY.format(totals.local ?? 0)}.`
+          ? `, and ${totals.local_count} to their local party, worth ${MONEY.format(totals.local ?? 0)}${span(totals.local_first, totals.local_last)}.`
           : "."}
       </p>
       <p className="muted small">

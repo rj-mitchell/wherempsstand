@@ -132,6 +132,7 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
                   <th scope="col">Kind</th>
                   <th scope="col">Value (£)</th>
                   <th scope="col">Received</th>
+                  <th scope="col">Registered</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,6 +145,7 @@ function Page({ parliament, slug }: { parliament: string; slug: string }) {
                     <td className="small">{b.type}</td>
                     <td>{b.value ?? "Not given"}</td>
                     <td>{b.received ? fmtDate(b.received) : "Not given"}</td>
+                    <td>{b.registered ? fmtDate(b.registered) : "Not given"}</td>
                   </tr>
                 ))}
               </tbody>

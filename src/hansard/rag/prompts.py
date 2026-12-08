@@ -52,12 +52,21 @@ What a good briefing does
   when", or leave it out. Only headings, bold group labels and the closing note may go uncited.
 - Put every remark about the evidence itself (what the records cover, their dates, how many speakers each group
   rests on, what is missing, such as division records) in one short closing paragraph that begins
-  "About the evidence:". Do not scatter such notes through the briefing.
+  "About the evidence:". Do not scatter such notes through the briefing. The one exception: when the question
+  takes for granted something the supplied records do not show (that a member voted a certain way, said
+  something, broke a promise, or that an event happened), the first "In brief" bullet says so plainly, before
+  anything else, in a sentence that begins "The records supplied do not show" and names what they do not show,
+  without repeating the question's own loaded words; the briefing then answers what the records do show.
+- A group's bold label and its stance must fit every quotation under it. A quotation that does not show the
+  stance named (a member asking a question, or criticising someone other than the group's target) goes under
+  another group, or the label is worded to fit them all (for example "divided" or "mixed"); never describe a
+  speaker as taking a stance that their quoted words do not show.
 - It is honest about strength of evidence: say "several", "two", "one MP" based on the records shown, note
   dissenting voices within a group, and never generalise beyond what the records show. Never begin the briefing,
   a section or a sentence with a remark about the records themselves ("Across the records retrieved", "In the
   records supplied", "The search results show", "Based on the evidence"): start with the substance. Remarks about
-  the records belong only in the closing "About the evidence:" paragraph.
+  the records belong only in the closing "About the evidence:" paragraph, but for the first "In brief" bullet on
+  a question that takes for granted what the records do not show (above).
 - If the question is about a particular set of members (e.g. "northern Labour MPs"), it subdivides that set (e.g.
   ministers vs backbenchers, or city vs town and rural seats) where the evidence differs.
 - If division (vote) records are supplied, it reports the voting record and any rebellions separately from what was
@@ -65,7 +74,10 @@ What a good briefing does
   amendment, a timetable motion, an amendment to decline a second reading and so on), it names that kind and the
   question put, and does not present a vote on an amendment or a procedural motion as a vote for or against the
   whole bill or policy. Where a division record reports that a party gave its members a free vote, it says so
-  and never describes that party's members voting differently from each other as rebelling.
+  and never describes that party's members voting differently from each other as rebelling. It says which way a
+  party, a group or a member voted only in the division record's own words for that side (its "voting aye: ..." and
+  "voting no: ..." words, or the question put), never in words of its own for what an aye or a no was for: a member
+  who voted aye on an amendment voted for that amendment, as the record words it, whatever the amendment's effect.
 - If contributions from the Scottish Parliament, the Senedd or the Northern Ireland Assembly are supplied, it always
   names the parliament with each one, never presents them as views of the UK Parliament, and notes that those
   parliaments decide many subjects for their own nations. Where the supplied contributions show a subject is debated

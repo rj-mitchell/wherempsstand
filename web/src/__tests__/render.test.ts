@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseChunk } from "../api";
-import { citationOf, columnOf, contributionId, demoteHeadings, highlightParts, isSittingUrl, renderAnswer, segmentsToMarkdown, sessionWhen, shorten, sittingLabel, typographic, witnessParts } from "../render";
+import { citationOf, columnOf, contributionId, demoteHeadings, highlightParts, inBriefRange, isSittingUrl, renderAnswer, segmentsToMarkdown, sessionWhen, shorten, sittingLabel, typographic, witnessParts } from "../render";
 import type { Segment } from "../types";
 
 const seg = (text: string, status: Segment["status"], sources: number[] = []): Segment => ({
@@ -74,6 +74,29 @@ describe("answer rendering", () => {
     expect(html).toContain("(quotation, found word for word in source 1)");
     expect(html).toContain('<span class="wts-loaded"');
     expect(html).toContain('<span class="wts-vh"> (flagged as a judgemental word)</span></span>');
+  });
+
+  it("shows a quotation not found word for word in In brief as the briefing's own words, still marked", () => {
+    // the owner's answer 10 of 8 December 2026 (docs/DECISIONS.md, 87): without its quotation marks in "In brief",
+    // in them everywhere else
+    const brief = '**In brief**\n- She said the plan "will cut waiting lists" in May.\n';
+    const after = '**Ministers - supportive**\nHe said "we will never do that" in June.\n';
+    const segs: Segment[] = [
+      { text: brief, sources: [1], cited: [], status: "cited", misquotes: [{ start: 33, end: 57, text: "x" }] },
+      { text: after, sources: [2], cited: [], status: "cited", misquotes: [{ start: 35, end: 58, text: "y" }] },
+    ];
+    expect(brief.slice(33, 57)).toBe('"will cut waiting lists"');
+    expect(after.slice(35, 58)).toBe('"we will never do that"');
+    const html = renderAnswer(segmentsToMarkdown(segs));
+    expect(html).toContain(
+      '<span class="wts-quote wts-quote--missing wts-quote--own" id="misquote-0" data-seg="0">will cut waiting lists' +
+        '<span class="wts-quote__tick" aria-hidden="true">Not found word for word</span>' +
+        '<span class="wts-vh"> (not found word for word in source 1)</span></span>',
+    );
+    expect(html).toContain('<span class="wts-quote wts-quote--missing" id="misquote-1" data-seg="1">\u201cwe will never do that\u201d');
+    expect(html).toContain("(quotation not found word for word in source 2)");
+    expect(inBriefRange(brief + after)).toEqual([0, brief.length]);
+    expect(inBriefRange(after)).toBeNull();
   });
 
   it("sanitises model output", () => {

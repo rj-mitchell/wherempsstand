@@ -248,7 +248,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
                 question: b.question,
                 settings,
                 plan: b.plan ?? undefined,
-                sources: withInterests(b.sources, b.interests),
+                sources: withInterests(b.sources, b.interests, b.answer),
                 candidates: b.candidates,
                 semantic: b.semantic,
                 evidence: b.evidence,
@@ -304,7 +304,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             question: b.question,
             settings,
             plan: b.plan ?? undefined,
-            sources: withInterests(b.sources, b.interests),
+            sources: withInterests(b.sources, b.interests, b.answer),
             candidates: b.candidates,
             semantic: b.semantic,
             evidence: b.evidence,
@@ -442,9 +442,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
           continue;
         }
         flush();
-        if (ev.type === "interests")
-          update(id, (t) => ({ sources: withInterests(t.sources, ev.interests as InterestFlag[]) }));
-        else if (ev.type === "progress") {
+        if (ev.type === "progress") {
           if (typeof ev.passages === "number") update(id, { passages: ev.passages });
           if (ev.step === "checking") update(id, { status: "verifying" });
         } else if (ev.type === "plan") update(id, { plan: ev.plan as Plan, status: "searching" });
@@ -465,7 +463,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
         else if (ev.type === "final")
           update(id, (t) => ({
             live: true,
-            sources: withInterests(t.sources, ev.interests as InterestFlag[] | undefined),
+            sources: withInterests(t.sources, ev.interests as InterestFlag[] | undefined, ev.answer as Answer | null),
             answer: (ev.answer as Answer | null) ?? null,
             briefingKey: (ev.briefing_key as string | undefined) ?? undefined,
             briefingId: (ev.briefing_id as string | undefined) ?? undefined,
@@ -736,7 +734,13 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             </p>
             {/* the question box, with the latest week's most discussed debates beside it (the kit's wts-ask-live) */}
             <div className="wts-ask-live home-ask">
-              <div className="home-ask__box">{composer("composer composer-inline")}</div>
+              <div className="home-ask__box">
+                {composer("composer composer-inline")}
+                {/* the research plan of 8 December 2026, M4: the postcode box on /people, in one line */}
+                <p className="home-mp small">
+                  <a href="/people#your-mp">Who is my MP?</a> Find them by postcode.
+                </p>
+              </div>
               <div className="home-live" dangerouslySetInnerHTML={{ __html: LIVE }} />
             </div>
             <Proof />

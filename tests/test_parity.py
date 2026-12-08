@@ -109,6 +109,42 @@ def without_citation_rule(value: Any) -> Any:
     return strings(value, lambda text: text.replace(rule, ""))
 
 
+# The rules the instructions for a briefing were given on 8 December 2026 (the charity's research plan, B2 and B5;
+# docs/DECISIONS.md, 87): each side of a vote in the record's own words, a question's unshown premise said in the
+# first "In brief" bullet, and a group's label fitting every quotation under it. (now, then) pairs.
+def research_plan_rules() -> list[tuple[str, str]]:
+    from hansard.rag.prompts import ANSWER_SYSTEM
+
+    def between(start: str, end: str) -> str:
+        a = ANSWER_SYSTEM.index(start)
+        return ANSWER_SYSTEM[a:ANSWER_SYSTEM.index(end, a)]
+
+    return [
+        (between(" It says which way a\n  party", "\n- If contributions from the Scottish"), ""),
+        (between(" The one exception: when the question", "\n- It is honest about"), ""),
+        (between(", but for the first \"In brief\" bullet", "\n- If the question is about"), "."),
+    ]
+
+
+def without_research_plan_rules(value: Any) -> Any:
+    """What was sent, with the instructions as they were before 8 December 2026."""
+    rules = research_plan_rules()
+
+    def then(text: str) -> str:
+        for now, before in rules:
+            text = text.replace(now, before)
+        return text
+
+    return strings(value, then)
+
+
+def test_the_instructions_say_each_side_and_an_unshown_premise_first():
+    rules = [" ".join(now.split()) for now, _ in research_plan_rules()]
+    assert "only in the division record's own words for that side" in rules[0]
+    assert 'begins "The records supplied do not show"' in rules[1]
+    assert "must fit every quotation under it" in rules[1]
+
+
 def test_the_instructions_tell_the_model_to_cite_the_claim_and_its_quotation_not_a_date_beside_them():
     rule = citation_rule()
     assert "never to a date, a place or other words beside them alone" in " ".join(rule.split())
@@ -596,7 +632,7 @@ def test_the_real_pipeline_sends_and_writes_what_it_did(name, indexed_settings, 
         only=name), tmp=tmp_path)[name]
     was = REAL[name]
     now = without_unfinished(summary_effort_then(parse_effort_then(without_citation_rule(without_research_rule(
-        straight_then(now))))), name)
+        without_research_plan_rules(straight_then(now)))))), name)
     moved: list[str] = []
     now = claims_then(now, moved)
     if name in FOLLOW_UPS:

@@ -233,3 +233,18 @@ def test_an_empty_answer_is_not_asked_for_again():
     commons = Register({"uk.org.publicwhip/person/1": [GIFT]})
     flags, _ = check(model_of(client), "m", "q", [source(1, 1, "commons", "Gambling")], commons, Lords())
     assert flags == [] and len(client.asked) == 1
+
+
+def test_a_flag_is_shown_only_on_a_source_the_briefing_cites():
+    """MPS-08 of the overnight audit (docs/DECISIONS.md, 86): flags were checked on every source found and shown
+    even on "No records found.", naming a member the briefing never mentions."""
+    from hansard.rag.interests import cited_only
+
+    flags = [{"source": 1, "name": "A"}, {"source": 2, "name": "B"}, {"source": 3, "name": "C"}]
+    answer = {"no_records": False, "segments": [
+        {"text": "A said so", "status": "cited", "sources": [1]},
+        {"text": " and B said so", "status": "invalid", "sources": [2]},
+        {"text": " C did not.", "status": "unsupported", "sources": []}]}
+    assert cited_only(flags, answer) == [{"source": 1, "name": "A"}]
+    assert cited_only(flags, {**answer, "no_records": True}) == []
+    assert cited_only(flags, None) == [] and cited_only(None, answer) == []

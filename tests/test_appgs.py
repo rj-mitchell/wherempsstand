@@ -40,6 +40,8 @@ def write_dataset(folder):
          'parliament', DATE '2026-06-29', 'https://example.org/rail.htm', NULL::BOOLEAN),
         ('Justine Greening', NULL, NULL, NULL, NULL, 'uk', 'rail', false, 'mp', 'manual', DATE '2016-06-29',
          'https://rail.example/members', false),
+        ('Hilary Benn', NULL, '{BENN}', NULL, NULL, 'uk', 'rail', false, 'mp', 'manual', DATE '2016-06-29',
+         'https://rail.example/members', false),
         ('Acme Trains Ltd', NULL, NULL, NULL, NULL, 'uk', 'rail', false, 'other', 'manual', DATE '2016-06-29',
          'https://rail.example/members', false),
         ('Non-parliamentary members:', NULL, NULL, NULL, NULL, 'uk', 'rail', false, 'other', 'manual',
@@ -67,9 +69,11 @@ def test_build_links_members_and_leaves_out_ai_search(indexed_settings, tmp_path
     # a group whose row on the register has no name is named from its address there, not listed blank (the UX
     # audit of December 2026: the British Muslims group)
     assert Groups(path).group("women-in-the-uk")["title"] == "Women in the UK All-Party Parliamentary Group"
-    assert stats["left_out_ai_search"] == 1 and stats["members"] == 3 and stats["linked"] == 2
+    assert stats["left_out_ai_search"] == 1 and stats["members"] == 4 and stats["linked"] == 3
     g = Groups(path).group("rail")
     assert "Secret Street" not in json.dumps(g) and "a@example.org" not in json.dumps(g), "no contact details"
+    # an officer in the group's list of members as well is listed once, as an officer (research plan, M4a)
+    assert [m["name"] for m in g["members"] if m["person_id"] == BENN] == ["Hilary Benn MP"]
     by_name = {m["name"]: m for m in g["members"]}
     assert by_name["Hilary Benn MP"]["linked_by"] == "ParlParse ID" and by_name["Hilary Benn MP"]["is_officer"]
     assert by_name["Justine Greening"]["person_id"] == GREENING, "exact name of a member sitting then"
@@ -111,6 +115,7 @@ def test_refresh_and_pages(indexed_settings, tmp_path):
         assert 'href="/groups/uk/rail"' in client.get("/groups").text
         assert f'href="/people/{BENN.rsplit("/", 1)[1]}/hilary-benn"' in client.get("/groups/uk/rail").text
         assert client.get("/groups/uk/rail").status_code == 200 and client.get("/groups/uk/none").status_code == 404
+        assert "registered 17 October 2025" in client.get("/groups/uk/rail").text  # when each benefit was registered
         page = client.get(f"/api/people/{BENN.rsplit('/', 1)[1]}").json()
         assert page["groups"][0]["role"] == "Chair & Registered Contact"
     finally:

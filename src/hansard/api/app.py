@@ -78,6 +78,7 @@ from hansard.api.plaintext import (
     devolved_day_text,
     devolved_list_text,
     devolved_year_text,
+    division_page_text,
     edm_text,
     edms_list_text,
     evidence_text,
@@ -113,7 +114,7 @@ from hansard.devolution import notes_for
 from hansard.engine import Engine, Scope
 from hansard.rag import prompts
 from hansard.rag.checks import as_shown
-from hansard.rag.interests import without_public_office
+from hansard.rag.interests import cited_only, without_public_office
 from hansard.rag.pipeline import AskRequest, Pipeline
 from hansard.rag.query_parse import ITL1_REGIONS, QueryPlan, parse_model
 from hansard.rag.query_parse import system_prompt as query_parse_instructions
@@ -301,6 +302,29 @@ def _public_run(run: dict[str, Any]) -> dict[str, Any]:
     return {"finished_at": run.get("finished_at"), "status": run.get("status")}
 
 
+def person_title(info: dict[str, Any]) -> str:
+    """A member's page title, in the words people search with (the research plan of 8 December 2026, M2;
+    docs/DECISIONS.md, 90)."""
+    cur = info.get("current") or {}
+    last = (info.get("memberships") or [{}])[-1]
+    if cur.get("house") == "commons" and cur.get("constituency"):
+        who = f"{info['name']}, MP for {cur['constituency']}"
+    elif cur.get("house") == "lords":
+        who = f"{info['name']}, Member of the House of Lords"
+    elif not cur and last.get("house") == "commons" and last.get("constituency"):
+        who = f"{info['name']}, former MP for {last['constituency']}"
+    elif not cur and last.get("house") == "lords":
+        who = f"{info['name']}, former Member of the House of Lords"
+    else:
+        who = info["name"]
+    return f"{who}: votes, speeches and interests | Where MPs Stand"
+
+
+def person_description(info: dict[str, Any]) -> str:
+    return (f"{info['status']}. How {info['name']} has voted, what they have said in Parliament, and their registered "
+            "interests, including outside earnings and donations.")
+
+
 def breadcrumbs(base: str, trail: list[tuple[str, str]]) -> dict[str, Any]:
     """schema.org's trail of pages above this one, from the home page: (name, path) each, this page last."""
     return {"@type": "BreadcrumbList", "itemListElement": [
@@ -359,7 +383,8 @@ COMMITTEE_HOUSES = {"Commons": "House of Commons", "Lords": "House of Lords", "J
 EMPTY_PAGE = "<!doctype html><html><head></head><body></body></html>"
 # the built pages that are only frames for one item, filled in from their address (/people/<number>/<name> uses
 # person.html): at their own address (/person, /bill.html) they are empty, so they answer 404, not an empty page
-TEMPLATES = {"person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday", "week"}
+TEMPLATES = {"person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday", "week",
+             "division"}
 CLOSED = ("resolved", "dismissed")  # how a report may be closed
 WITHDRAWN_BY_AUTHOR = "Withdrawn by the author."  # the note of a withdrawal, when the owner gives none
 WITHDRAWN = "This briefing has been withdrawn."  # what a withdrawn briefing's address says
@@ -463,8 +488,10 @@ class SiteHooks(Hooks):
             self.parts.cache.delete_briefing(taken_down[0])
             return [*(e for e in hit if e.get("type") in ("plan", "sources")),
                     {"type": "final", "answer": None, "usage": None, "note": taken_down[1]}]
-        if hit and hit[-1].get("interests"):  # saved before posts in government were left out
-            hit[-1] = {**hit[-1], "interests": without_public_office(hit[-1]["interests"])}
+        if hit and hit[-1].get("interests"):  # saved before posts in government, or uncited sources, were left out
+            hit[-1] = {**hit[-1], "interests": cited_only(without_public_office(hit[-1]["interests"]),
+                                                          hit[-1].get("answer"))}
+        hit = [e for e in hit if e.get("type") != "interests"]  # cached before flags waited for the final event
         final = hit[-1]
         if final.get("answer") and not final["answer"].get("no_records") and not final.get("briefing_id"):
             # cached before shareable links existed: give it an address now, and remember it
@@ -1100,6 +1127,68 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
                                                  description=description, url=url, image=None, noindex=False,
                                                  data=structured(trail)),
                                   readable(lambda: debate_text(d))), media_type="text/html")
+
+    # a division's own page (docs/DECISIONS.md, 88)
+    def get_divisions():
+        from hansard.divisions import Divisions
+
+        debates = get_debates()  # before the lock, which get_debates takes too
+        with lock:
+            if "divisions" not in holder:
+                holder["divisions"] = Divisions(settings, debates)
+        return holder["divisions"]
+
+    _HOUSE = re.compile(r"^(commons|lords)$")
+
+    def find_division(house: str, day: str, number: str):
+        if not (_HOUSE.match(house) and _DAY.match(day) and number.isdigit() and len(number) < 6):
+            return None
+        return get_divisions().get(house, day, int(number), state.latest_record_date())
+
+    @app.get("/api/divisions/{house}/{day}/{number}")
+    def division_detail(house: str, day: str, number: str):
+        """One division: the question, the result, each party's counts and majority, who voted against their own
+        party's majority, and every member's vote. Free: no AI."""
+        d = find_division(house, day, number)
+        if d is None:
+            raise HTTPException(404, "There is no division at this address.")
+        return d
+
+    @app.get("/divisions/{house}/{day}/{number}/parliament", include_in_schema=False)
+    def division_on_parliament(house: str, day: str, number: str):
+        """To the division's page on votes.parliament.uk, looked up once (docs/DECISIONS.md, 89); to the official
+        report when Parliament's APIs do not give it."""
+        d = find_division(house, day, number)
+        if d is None:
+            raise HTTPException(404, "There is no division at this address.")
+        from hansard.sources.parliament_divisions import page_url
+
+        url = page_url(house, day, int(number), settings.data_dir / "parliament_divisions.json")
+        target = url or d.get("official_url") or d.get("twfy_url") or d["path"]
+        return RedirectResponse(target, status_code=302)
+
+    @app.get("/divisions/{house}/{day}/{number}", include_in_schema=False)
+    def division_page(house: str, day: str, number: str, request: Request):
+        d = find_division(house, day, number)
+        index = dist / "division.html"
+        page = index.read_text() if index.is_file() else "<!doctype html><html><head></head><body></body></html>"
+        base = str(request.base_url).rstrip("/")
+        url = f"{base}/divisions/{house}/{day}/{number}"
+        if d is None:
+            return Response(page_with_meta(page, title="Division not found | Where MPs Stand",
+                                           description="There is no division at this address.", url=url, image=None),
+                            status_code=404, media_type="text/html")
+        result = ("the ayes had it" if d["ayes"] > d["noes"] else "the noes had it" if d["noes"] > d["ayes"]
+                  else "a tie")
+        description = (f"How every {'MP' if house == 'commons' else 'peer'} voted in {d['house_name']} division "
+                       f"{d['number']} on {fmt_date(d['date'])}, {d['title']}: ayes {d['ayes']}, noes {d['noes']}, "
+                       f"{result}. By party, with who voted against their own party's majority.")
+        trail = [(f"{d['title']}, {fmt_date(d['date'])}", d["debate_path"])] if d.get("debate_path") else []
+        trail.append((f"Division {d['number']}", f"/divisions/{house}/{day}/{d['number']}"))
+        return Response(with_text(page_with_meta(
+            page, title=f"{d['title']}: how {d['members']} voted, {fmt_date(d['date'])} | Where MPs Stand",
+            description=description, url=url, image=None, noindex=False, data=structured(breadcrumbs(base, trail))),
+            readable(lambda: division_page_text(d))), media_type="text/html")
 
     # the week in Parliament
     def get_weeks():
@@ -1842,6 +1931,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         # shown once the owner has read some ([summaries] shown)
         visible = bool(settings.section("summaries").get("shown", False)) and seat.get("house") == "commons"
         page["summary"] = for_page(state, shown(), pid) if visible else None
+        page["page_title"] = person_title(page)
         return page
 
     def quoted_index() -> dict[str, list[dict[str, Any]]]:
@@ -2085,7 +2175,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             # one address for each member: a missing or old name, or a number since merged into theirs, is sent on
             query = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(f"/people/{info['number']}/{info['slug']}{query}", status_code=301)
-        desc = f"{info['status']}. What {info['name']} has said in Parliament, with roles, majorities and votes."
+        desc = person_description(info)
         # contributions only when already at hand, so the page is never held up by them; otherwise the debates they
         # last spoke in, which are quick to find (their headings only). The count of their votes is always there
         # (the audit of 7 December 2026): read on its own when the rest is not at hand
@@ -2113,7 +2203,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
                      if (info.get("current") or {}).get("party") else {})}
         listed = ("MPs and peers", "/people") if info.get("current") else ("Former MPs and peers", "/people/former")
         trail = breadcrumbs(base, [listed, (info["name"], f"/people/{info['number']}/{info['slug']}")])
-        return Response(with_text(page_with_meta(html_doc, title=f"{info['name']} | Where MPs Stand", description=desc,
+        return Response(with_text(page_with_meta(html_doc, title=person_title(info), description=desc,
                                                  url=page_url, noindex=False, data=structured(person, trail)), text),
                         media_type="text/html")
 
@@ -2133,7 +2223,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         except Exception:  # noqa: BLE001 - the motions not set up on this server: none listed
             log.warning("no early day motions for the sitemap", exc_info=True)
             edm_years = []
-        return [*SITEMAPS, *(f"debates-{y}" for y in get_debates().years()), *(f"edms-{y}" for y in edm_years)]
+        return [*SITEMAPS, *(f"debates-{y}" for y in get_debates().years()),
+                *(f"divisions-{y}" for y in get_divisions().years()), *(f"edms-{y}" for y in edm_years)]
 
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_index(request: Request):
@@ -2182,6 +2273,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             raise HTTPException(404, "There is no sitemap at this address.")
         found = get_debates().listing(int(year), state.latest_record_date())
         return sitemap([(base + path, day) for path, day in found], f"debates-{year}")
+
+    @app.get("/sitemap-divisions-{year}.xml", include_in_schema=False)
+    def sitemap_divisions(year: str, request: Request):
+        """The year's divisions, each dated by the day it was held."""
+        base = str(request.base_url).rstrip("/")
+        if not _YEAR.match(year) or int(year) not in get_divisions().years():
+            raise HTTPException(404, "There is no sitemap at this address.")
+        found = get_divisions().listing(int(year), state.latest_record_date())
+        return sitemap([(base + path, day) for path, day in found], f"divisions-{year}")
 
     @app.get("/sitemap-committees.xml", include_in_schema=False)
     def sitemap_committees(request: Request):

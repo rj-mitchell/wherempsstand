@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { aboutRecord } from "../procedure";
-import { VoteKind } from "./VoteKind";
+import { TellersNote, VoteKind } from "./VoteKind";
 import { besideAnchor, besideCards, StatementBox } from "./Statements";
 import type { Statement } from "../statements";
 import { GROUPS_CAVEAT, PartyGroupList } from "./PartyGroups";
 import { ageLabel, attribution, houseOf, majorityText, reference, roleTitles, runnerUpText, seatTypeLabel } from "../people";
 import { columnOf, fmtDate, highlightParts, isSittingUrl, showHeading, sittingLabel } from "../render";
-import type { Highlight, InterestFlag, SourceCard, Speaker } from "../types";
+import type { Highlight, InterestFlag, SourceCard, Speaker, VoteType } from "../types";
 
 export { roleTitles };
 
@@ -476,7 +476,29 @@ function AskAbout({ source }: { source: SourceCard }) {
   );
 }
 
+/** What voting aye and voting no meant, in the record's words (TheyWorkForYou Votes' description, or the question
+ * put), repeated beside the counts by side so that each line says it (docs/DECISIONS.md, 87). */
+export function sideMeanings(vt: VoteType | undefined): { aye: string; no: string } | null {
+  const trim = (s?: string) => (s ?? "").trim().replace(/\.$/, "");
+  if (vt?.aye_means) return { aye: trim(vt.aye_means), no: trim(vt.no_means) };
+  if (vt?.question && vt.kind !== "other") return { aye: `for the question put, ${vt.question}`, no: "against it" };
+  return null;
+}
+
+/** A division's own page (/divisions/<house>/<day>/<number>, docs/DECISIONS.md, 88), from its source card. */
+export function divisionPath(source: SourceCard): string | null {
+  const house = source.chamber === "House of Commons" ? "commons" : source.chamber === "House of Lords" ? "lords" : null;
+  return house && source.number != null && /^\d{4}-\d{2}-\d{2}/.test(source.date)
+    ? `/divisions/${house}/${source.date.slice(0, 10)}/${source.number}`
+    : null;
+}
+
 function DivisionDetail({ source }: { source: SourceCard }) {
+  const sides = sideMeanings(source.vote_type);
+  const means = (vote: string) => {
+    const m = vote === "aye" ? sides?.aye : vote === "no" ? sides?.no : "";
+    return m ? ` (${m})` : "";
+  };
   return (
     <section className="division">
       <p>
@@ -495,9 +517,23 @@ function DivisionDetail({ source }: { source: SourceCard }) {
           Noes <b>{source.noes}</b>
         </span>
       </p>
+      <TellersNote path={divisionPath(source)} vt={source.vote_type} />
+      {divisionPath(source) && (
+        <p className="small">
+          <a href={divisionPath(source)!}>How each member voted, by party</a>
+        </p>
+      )}
       {source.party_votes && (
         <table>
-          <caption className="muted small">Votes by party ({source.scope_note})</caption>
+          <caption className="muted small">
+            Votes by party ({source.scope_note})
+            {sides && (
+              <>
+                . Voting aye: {sides.aye}
+                {sides.no ? `; voting no: ${sides.no}` : ""}.
+              </>
+            )}
+          </caption>
           <thead>
             <tr>
               <th scope="col">Party</th>
@@ -522,7 +558,9 @@ function DivisionDetail({ source }: { source: SourceCard }) {
           {source.rebels.map((r, i) => (
             <li key={i}>
               {r.name} ({r.party}
-              {r.constituency ? `, ${r.constituency}` : ""}) voted {r.vote}; party majority {r.majority}
+              {r.constituency ? `, ${r.constituency}` : ""}) voted {r.vote}
+              {means(r.vote)}; party majority {r.majority}
+              {means(r.majority)}
             </li>
           ))}
         </ul>

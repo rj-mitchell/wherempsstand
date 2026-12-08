@@ -2208,6 +2208,13 @@ main:focus {
   white-space: nowrap;
 }
 
+/* in "In brief", a quotation not found word for word is the briefing's own words: set in its typeface, without
+   quotation marks, and still marked (docs/DECISIONS.md, 87) */
+.wts-quote--own {
+  font-family: inherit;
+  font-size: inherit;
+}
+
 /* the record's own words are never hyphenated, and a passage keeps the record's paragraphs */
 .answer-body .wts-quote,
 .wts-passage {
@@ -3544,3 +3551,20 @@ main:focus {
   }
 }
 
+/* the site's own pages for everyday words in a question (config/everyday.toml) */
+.plan-see {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+}
+
+/* "Who is my MP?" under the home page's question box (the research plan of 8 December 2026, M4) */
+.home-mp {
+  margin: 0.5rem 0 0;
+}
+
+/* a division's page (/divisions/…, docs/DECISIONS.md, 88) */
+.division-parties caption {
+  text-align: start;
+  caption-side: top;
+}

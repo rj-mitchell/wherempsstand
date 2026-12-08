@@ -101,3 +101,29 @@ def test_a_reported_free_vote_is_not_against_the_party():
     assert votes[0]["against_party"] is False and votes[0]["free_vote"] is True
     assert votes[1]["against_party"] is True and votes[2]["against_party"] is True
     assert all("whip_group" not in v for v in votes)
+
+
+def test_each_side_is_said_on_the_lines_that_count_by_side():
+    """Commons division 91 of 20 October 2021: the card said what an aye meant, but the party counts and the rebels
+    under it did not, and a briefing put 22 Conservative MPs on the wrong side (the overnight audit of December
+    2026, MPS-02). Each of those lines now carries each side's meaning in the card's own words."""
+    from hansard.votes import side_meanings
+
+    vt = {"kind": "lords_amendment_amendment", "question": "Amendment (a) to Lords amendment 45, moved by Rebecca "
+          "Pow: That the amendment be made", "aye_means": "against requiring improved sewerage.",
+          "no_means": "for requiring improved sewerage.", "label": "Amendment to a Lords amendment", "note": "N"}
+    d = {"house": "commons", "number": 91, "date": "2021-10-20", "major_heading": "Environment Bill",
+         "minor_heading": "Lords amendment 45", "ayes": 268, "noes": 204, "vote_type": vt, "scope_note": "all members",
+         "party_votes": {"Conservative": {"aye": 265, "no": 22}},
+         "rebels": [{"name": "A Member", "party": "Conservative", "constituency": "Somewhere", "vote": "no",
+                     "majority": "aye"}]}
+    blocks = division_text(d)
+    sides = "voting aye: against requiring improved sewerage; voting no: for requiring improved sewerage"
+    assert f"Votes by party (all members; {sides}): Conservative: 265 aye, 22 no." in blocks
+    assert any(b.startswith(f"Members voting against their own party's majority (all members; {sides}): A Member")
+               for b in blocks)
+    assert "Amendment (a) to Lords amendment 45, moved by Rebecca Pow" in " ".join(blocks)
+    # with no description, the question put says what an aye was for; with neither, nothing is said
+    assert side_meanings({"kind": "amendment", "question": "That the amendment be made"}) == (
+        "voting aye: for the question put, That the amendment be made; voting no: against it")
+    assert side_meanings({"kind": "other", "question": ""}) == "" and side_meanings(None) == ""

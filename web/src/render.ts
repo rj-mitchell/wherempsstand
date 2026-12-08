@@ -15,12 +15,13 @@ interface Mark {
   end: number;
   open: string;
   close: string;
+  unquote?: boolean;
 }
 
 /** The marks inside one passage: judgemental words in the briefing's own voice, quotations not found word for word
  * in their sources (offsets from the server), and the record's own words, found word for word. Loaded words are only
  * flagged outside quotations, so the marks never nest. */
-function marked_(s: Segment, i: number, quotes: Quotation[]): string {
+function marked_(s: Segment, i: number, quotes: Quotation[], inBrief = false): string {
   const marks: Mark[] = [];
   for (const q of quotes) {
     if (q.seg !== i) continue;
@@ -29,7 +30,10 @@ function marked_(s: Segment, i: number, quotes: Quotation[]): string {
   }
   for (const f of s.misquotes ?? []) {
     const src = s.sources.join(",");
-    marks.push({ start: f.start, end: f.end, open: T(`M:${i}:${src}`), close: T(`/M:${src}`) });
+    // in "In brief", a quotation not found word for word is shown as the briefing's own words, without its
+    // quotation marks, and still marked (docs/DECISIONS.md, 87; the owner, 8 December 2026)
+    const own = inBrief ? ":own" : "";
+    marks.push({ start: f.start, end: f.end, open: T(`M:${i}:${src}${own}`), close: T(`/M:${src}${own}`), unquote: inBrief });
   }
   for (const f of s.loaded ?? []) {
     if (marks.some((m) => f.start < m.end && m.start < f.end)) continue;
@@ -37,9 +41,30 @@ function marked_(s: Segment, i: number, quotes: Quotation[]): string {
   }
   let text = s.text;
   for (const f of marks.sort((a, b) => b.start - a.start)) {
-    text = text.slice(0, f.start) + f.open + text.slice(f.start, f.end) + f.close + text.slice(f.end);
+    const inner = f.unquote ? unquoted(text.slice(f.start, f.end)) : text.slice(f.start, f.end);
+    text = text.slice(0, f.start) + f.open + inner + f.close + text.slice(f.end);
   }
   return text;
+}
+
+/** A quotation's words without the marks around it (a piece of one spread over passages keeps the words it has). */
+function unquoted(text: string): string {
+  return text.replace(/^["\u201c\u2018]/, "").replace(/["\u201d\u2019]$/, "");
+}
+
+const IN_BRIEF = /^[ \t]*(?:#{1,6}[ \t]*|\*\*[ \t]*)In brief\b/im;
+const SECTION_END = /^[ \t]*(?:#{1,6}\s|\*\*[^*\n]+\*\*:?[ \t]*$|About the evidence\b)/gm;
+
+/** Where "In brief" runs in a briefing's text: from its label to the next heading, bold group label or "About the
+ * evidence"; null when there is none. */
+export function inBriefRange(text: string): [number, number] | null {
+  const m = IN_BRIEF.exec(text);
+  if (!m) return null;
+  const from = text.indexOf("\n", m.index);
+  if (from < 0) return [m.index, text.length];
+  SECTION_END.lastIndex = from + 1;
+  const end = SECTION_END.exec(text);
+  return [m.index, end ? end.index : text.length];
 }
 
 /** Each line of a passage with no source wrapped in its mark, keeping a list's or a heading's marker outside it so
@@ -66,9 +91,13 @@ export function segmentsToMarkdown(segments: Segment[]): string {
   const quotes = quotations(segments);
   const first = { done: false };
   let previous: Segment | undefined;
+  const brief = inBriefRange(segments.map((s) => s.text).join(""));
+  const starts: number[] = [];
+  segments.reduce((at, s) => (starts.push(at), at + s.text.length), 0);
   return segments
     .map((s, i) => {
-      const text = marked_(s, i, quotes);
+      const inBrief = brief !== null && starts[i] >= brief[0] && starts[i] < brief[1];
+      const text = marked_(s, i, quotes, inBrief);
       const lead = text.match(/^\s*/)?.[0] ?? "";
       const trail = text.slice(lead.length).match(/\s*$/)?.[0] ?? "";
       const core = text.slice(lead.length, text.length - trail.length);
@@ -155,11 +184,14 @@ export function renderAnswer(md: string, words: BriefingWords = {}): string {
           `<span class="wts-vh"> (quotation, found word for word in ${inSources(rest[0])})</span></span>`
         );
       case "M":
-        return `<span class="wts-quote wts-quote--missing" id="${id}misquote-${misquote++}" data-seg="${rest[0]}">`;
+        return (
+          `<span class="wts-quote wts-quote--missing${rest[2] === "own" ? " wts-quote--own" : ""}" ` +
+          `id="${id}misquote-${misquote++}" data-seg="${rest[0]}">`
+        );
       case "/M":
         return (
           `<span class="wts-quote__tick" aria-hidden="true">Not found word for word</span>` +
-          `<span class="wts-vh"> (quotation not found word for word in ${inSources(rest[0])})</span></span>`
+          `<span class="wts-vh"> (${rest[1] === "own" ? "" : "quotation "}not found word for word in ${inSources(rest[0])})</span></span>`
         );
       case "N":
         return `<span class="wts-nosource"${rest[3] ? ` id="${id}nosource-${rest[0]}"` : ""}>`;
