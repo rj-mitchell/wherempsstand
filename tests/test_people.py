@@ -101,7 +101,11 @@ def test_people_api_and_page(indexed_settings, tmp_path):
     assert any(p["number"] == 10669 for p in client.get("/api/people?q=benn").json()["people"])
     assert client.get("/api/postcode/xyz").status_code == 400
     page = client.get("/people/10669/hilary-benn")
-    assert page.status_code == 200 and "<title>Hilary Benn | Where MPs Stand</title>" in page.text
+    # in the words people search with (the research plan of 8 December 2026, M2)
+    title = f"Hilary Benn, MP for {core['current']['constituency']}: votes, speeches and interests | Where MPs Stand"
+    assert page.status_code == 200 and f"<title>{title}</title>" in page.text and core["page_title"] == title
+    assert ("How Hilary Benn has voted, what they have said in Parliament, and their registered interests, including "
+            "outside earnings and donations.") in page.text
     assert 'content="noindex"' not in page.text  # member pages are for search engines
     assert "/people/10669/hilary-benn" in client.get("/sitemap-people.xml").text
     # one address for each member: without the name, or with another, a permanent redirect to it

@@ -302,6 +302,29 @@ def _public_run(run: dict[str, Any]) -> dict[str, Any]:
     return {"finished_at": run.get("finished_at"), "status": run.get("status")}
 
 
+def person_title(info: dict[str, Any]) -> str:
+    """A member's page title, in the words people search with (the research plan of 8 December 2026, M2;
+    docs/DECISIONS.md, 90)."""
+    cur = info.get("current") or {}
+    last = (info.get("memberships") or [{}])[-1]
+    if cur.get("house") == "commons" and cur.get("constituency"):
+        who = f"{info['name']}, MP for {cur['constituency']}"
+    elif cur.get("house") == "lords":
+        who = f"{info['name']}, Member of the House of Lords"
+    elif not cur and last.get("house") == "commons" and last.get("constituency"):
+        who = f"{info['name']}, former MP for {last['constituency']}"
+    elif not cur and last.get("house") == "lords":
+        who = f"{info['name']}, former Member of the House of Lords"
+    else:
+        who = info["name"]
+    return f"{who}: votes, speeches and interests | Where MPs Stand"
+
+
+def person_description(info: dict[str, Any]) -> str:
+    return (f"{info['status']}. How {info['name']} has voted, what they have said in Parliament, and their registered "
+            "interests, including outside earnings and donations.")
+
+
 def breadcrumbs(base: str, trail: list[tuple[str, str]]) -> dict[str, Any]:
     """schema.org's trail of pages above this one, from the home page: (name, path) each, this page last."""
     return {"@type": "BreadcrumbList", "itemListElement": [
@@ -1908,6 +1931,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         # shown once the owner has read some ([summaries] shown)
         visible = bool(settings.section("summaries").get("shown", False)) and seat.get("house") == "commons"
         page["summary"] = for_page(state, shown(), pid) if visible else None
+        page["page_title"] = person_title(page)
         return page
 
     def quoted_index() -> dict[str, list[dict[str, Any]]]:
@@ -2151,7 +2175,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             # one address for each member: a missing or old name, or a number since merged into theirs, is sent on
             query = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(f"/people/{info['number']}/{info['slug']}{query}", status_code=301)
-        desc = f"{info['status']}. What {info['name']} has said in Parliament, with roles, majorities and votes."
+        desc = person_description(info)
         # contributions only when already at hand, so the page is never held up by them; otherwise the debates they
         # last spoke in, which are quick to find (their headings only). The count of their votes is always there
         # (the audit of 7 December 2026): read on its own when the rest is not at hand
@@ -2179,7 +2203,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
                      if (info.get("current") or {}).get("party") else {})}
         listed = ("MPs and peers", "/people") if info.get("current") else ("Former MPs and peers", "/people/former")
         trail = breadcrumbs(base, [listed, (info["name"], f"/people/{info['number']}/{info['slug']}")])
-        return Response(with_text(page_with_meta(html_doc, title=f"{info['name']} | Where MPs Stand", description=desc,
+        return Response(with_text(page_with_meta(html_doc, title=person_title(info), description=desc,
                                                  url=page_url, noindex=False, data=structured(person, trail)), text),
                         media_type="text/html")
 

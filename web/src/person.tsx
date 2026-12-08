@@ -52,6 +52,7 @@ interface PersonData {
   slug: string;
   other_names: string[];
   status: string;
+  page_title?: string;
   age: number | null;
   age_approximate: boolean | null;
   first_elected: string | null;
@@ -136,7 +137,7 @@ function Person({ number }: { number: string }) {
     part("core")
       .then((d) => {
         setCore(d);
-        document.title = `${d.name} | Where MPs Stand`;
+        document.title = d.page_title ?? `${d.name} | Where MPs Stand`;
         const want = `/people/${d.number}/${d.slug}`;
         if (window.location.pathname !== want) window.history.replaceState(null, "", want);
       })
