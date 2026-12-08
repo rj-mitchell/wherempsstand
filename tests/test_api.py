@@ -342,10 +342,10 @@ def test_static_pages_are_served_at_clean_addresses(indexed_settings, tmp_path):
     # a page that is only a frame for one item (person.html for /people/<number>/<name>) is not a page at its own
     # address (it answered 200 with an empty shell: audit, 19 November 2026)
     for name in ("person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday",
-                 "week"):
+                 "week", "division"):
         (dist / f"{name}.html").write_text(f'<div id="{name}-root"><p class="muted">Fetching.</p></div>')
     for path in ("/person", "/bill", "/debate", "/committee", "/inquiry", "/evidence", "/edm", "/group",
-                 "/devolvedday", "/week", "/person.html", "/week/"):
+                 "/devolvedday", "/week", "/person.html", "/week/", "/division"):
         assert client.get(path).status_code == 404, path
     assert client.get("/this-week").status_code == 200 and client.get("/bills/no-such-bill").status_code == 404
     assert client.get("/methodology").status_code == 200

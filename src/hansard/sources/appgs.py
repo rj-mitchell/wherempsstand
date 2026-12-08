@@ -311,6 +311,11 @@ class Groups:
             benefits = con.execute("""SELECT funder, type, value, value_low, received, registered, description
                                       FROM benefits WHERE slug = ? AND parliament = ?
                                       ORDER BY received DESC""", (slug, parliament)).fetchall()
+        # an officer is often in the group's list of members too: listed once, as an officer (the research plan of
+        # 8 December 2026, M4a)
+        officers = {r["person_id"] or " ".join(r["name"].lower().split()) for r in members if r["is_officer"]}
+        members = [r for r in members
+                   if r["is_officer"] or (r["person_id"] or " ".join(r["name"].lower().split())) not in officers]
         return {**dict(g), "parliament_name": PARLIAMENTS[g["parliament"]],
                 "members": [dict(r) | {"source_label": SOURCES.get(r["source"], r["source"])} for r in members],
                 "benefits": [dict(r) for r in benefits], "official": OFFICIAL, "dataset": DATASET,

@@ -250,6 +250,9 @@ def debate_text(d: dict[str, Any]) -> str:
         if it.get("kind") == "heading":
             parts.append(f"<h2>{e(' '.join(it.get('paragraphs') or []) or it.get('text') or '')}</h2>")
             continue
+        if it.get("kind") == "division":
+            parts.append(division_items_text([it]))
+            continue
         if it.get("kind") != "said":
             continue
         sp = it.get("speaker") or {}
@@ -376,7 +379,8 @@ def group_text(g: dict[str, Any]) -> str:
         parts.append("<h2>Funding and benefits registered</h2><ul>" + "".join(
             f"<li>{e(b.get('funder') or '')}: {e(b.get('type') or '')}"
             f"{', £' + e(b['value']) if b.get('value') else ''}"
-            f"{' (received ' + e(fmt_date(b['received'])) + ')' if b.get('received') else ''}</li>"
+            f"{' (received ' + e(fmt_date(b['received'])) + ')' if b.get('received') else ''}"
+            f"{', registered ' + e(fmt_date(b['registered'])) if b.get('registered') else ''}</li>"
             for b in g["benefits"][:MAX_ITEMS]) + "</ul>")
     if g.get("source_url"):
         parts.append(f"<p>{_link(g['source_url'], 'The official register entry')}.</p>")
@@ -550,3 +554,121 @@ def weeks_list_text(weeks: list[dict[str, str]]) -> str:
         parts.append(f"<h2>{e(y)}</h2><ul>" + "".join(
             f"<li>{_link(f'/weeks/{w['start']}', 'Week of ' + fmt_date(w['start']))}</li>" for w in ws) + "</ul>")
     return "".join(parts)
+
+
+# What the tellers' count is, under every division (the research plan of 8 December 2026, M4a)
+TELLERS_NOTE = "Totals are the tellers’ count; the names recorded can differ slightly."
+WHIPS_NOT_RECORDED = ("How the parties whipped is not recorded for this vote. TheyWorkForYou Votes reports it for "
+                      "some votes only, so a vote with no report may have been whipped, or free.")
+
+
+def whipping_line(vt: dict[str, Any] | None) -> str:
+    """How the parties whipped, as reported, or that it is not recorded (never nothing)."""
+    if vt and vt.get("whip_text"):
+        return f"Whipping, as reported by TheyWorkForYou Votes: {vt['whip_text']}."
+    return WHIPS_NOT_RECORDED
+
+
+def division_page_text(d: dict[str, Any]) -> str:
+    """A division's page (/divisions/<house>/<day>/<number>), whole: the page is the server's, with no app drawn over
+    it (docs/DECISIONS.md, 88). Every value escaped."""
+    vt = d.get("vote_type") or {}
+    members = d["members"]
+    parts = ['<p class="page-context">Division</p>',
+             f"<h1>{e(d['title'])}: how {e(members)} voted</h1>",
+             f'<p class="division-when">{e(d["house_name"])} division {int(d["number"])}, '
+             f"{e(fmt_date(d['date']))}" + (f". {e(d['subtitle'])}" if d.get("subtitle") else "") + ".</p>"]
+    what = []
+    if vt.get("kind") and vt["kind"] != "other":
+        what.append(f'<a href="/glossary#vote-{e(vt["kind"].replace("_", "-"))}">{e(vt["label"])}</a>.')
+    if vt.get("question"):
+        what.append(f"The question put: “{e(vt['question'])}”.")
+    if d.get("sides"):
+        what.append(e(d["sides"][0].upper() + d["sides"][1:]) + ".")
+    if vt.get("outcome"):
+        what.append(f"Recorded outcome: {e(vt['outcome'])}")
+    if vt.get("note") and vt.get("kind") != "other":
+        what.append(f'<span class="muted">{e(vt["note"])}</span>')
+    if what:
+        parts.append(f'<p class="division-question">{" ".join(what)}</p>')
+    result = "The ayes have it" if d["ayes"] > d["noes"] else "The noes have it" if d["noes"] > d["ayes"] else "A tie"
+    parts.append(f'<p class="tally"><span>Ayes <b>{int(d["ayes"])}</b></span> <span>Noes <b>{int(d["noes"])}</b>'
+                 f"</span> <span>{e(result)}.</span></p>")
+    parts.append(f'<p class="small muted tellers-note">{e(TELLERS_NOTE)} '
+                 f'<a href="{e(d["path"])}/parliament" rel="nofollow">The division on votes.parliament.uk</a>.</p>')
+    parts.append(f'<p class="small whipping">{e(whipping_line(vt))}</p>')
+    # each party
+    parts.append("<h2>By party</h2>")
+    parts.append('<div class="table-wrap"><table class="admin-table division-parties"><caption class="muted small">'
+                 'How each party’s members voted, '
+                 "by their party on the day.</caption><thead><tr><th scope=\"col\">Party</th>"
+                 '<th scope="col">Aye</th><th scope="col">No</th><th scope="col">Most of the party</th></tr>'
+                 "</thead><tbody>")
+    for p in d["parties"]:
+        most = ("a free vote" if p["free"] else {"aye": "aye", "no": "no"}.get(p["majority"] or "", "—"))
+        parts.append(f'<tr><th scope="row">{e(p["party"])}</th><td>{int(p["aye"])}</td><td>{int(p["no"])}</td>'
+                     f"<td>{e(most)}</td></tr>")
+    parts.append("</tbody></table></div>")
+    # against their own party's majority
+    parts.append("<h2>Voted against their own party’s majority</h2>")
+    free = [p["party"] for p in d["parties"] if p["free"]]
+    if free:
+        parts.append(f'<p class="small muted">Left out: {e(", ".join(free))}, reported by TheyWorkForYou Votes as '
+                     "giving a free vote, which no vote breaks.</p>")
+    if d["rebels"]:
+        parts.append('<ul class="division-rebels">')
+        for r in d["rebels"]:
+            seat = f", {r['constituency']}" if r.get("constituency") else ""
+            parts.append(f"<li>{_link(person_path(r), r['name'] or 'A member')} ({e(r['party'] or '')}{e(seat)}) "
+                         f"voted {e(r['vote'])}{e(_means(d, r['vote']))}; most of their party voted "
+                         f"{e(r['majority'])}{e(_means(d, r['majority']))}.</li>")
+        parts.append("</ul>")
+    else:
+        parts.append("<p>Nobody.</p>")
+    # every vote
+    for side, label in (("aye", "Voted aye"), ("no", "Voted no")):
+        who = [v for v in d["voters"] if v["vote"] == side]
+        parts.append(f"<h2>{e(label)} ({len(who)})</h2>")
+        meant = _means(d, side).strip()[1:-1]
+        if meant:
+            parts.append(f'<p class="small muted">{e(label)}: {e(meant)}.</p>')
+        parts.append('<ul class="division-voters">')
+        for v in who:
+            seat = ", ".join(x for x in (v.get("party"), v.get("constituency")) if x)
+            extra = []
+            if v.get("teller"):
+                extra.append("teller")
+            said = f' <a href="{e(v["spoke"])}">What they said in the debate</a>' if v.get("spoke") else ""
+            parts.append(f"<li>{_link(person_path(v), v['name'] or 'A member')}"
+                         + (f" ({e(seat)})" if seat else "") + (f" [{', '.join(extra)}]" if extra else "")
+                         + f"{said}</li>")
+        parts.append("</ul>")
+    links = [_link(d.get("debate_path"), "The debate") if d.get("debate_path") else "",
+             _link(d.get("official_url"), "The division in Hansard") if d.get("official_url") else "",
+             _link(d.get("twfy_url"), "TheyWorkForYou") if d.get("twfy_url") else ""]
+    parts.append(f'<p class="division-links">{" · ".join(x for x in links if x)}</p>')
+    return "".join(parts)
+
+
+def _means(d: dict[str, Any], side: str) -> str:
+    """" (what voting ``side`` meant)", in the record's words, or nothing."""
+    sides = d.get("sides") or ""
+    if not sides:
+        return ""
+    aye, _, no = sides.partition("; voting no: ")
+    text = aye.removeprefix("voting aye: ") if side == "aye" else no
+    return f" ({text})" if text else ""
+
+
+def division_items_text(items: list[dict[str, Any]]) -> str:
+    """A debate's divisions, for its readable copy: each with its result, the tellers' note, its kind and a link to
+    its own page (the research plan of 8 December 2026, M4a)."""
+    out = []
+    for it in items:
+        vt = it.get("vote_type") or {}
+        kind = f" {e(vt['label'])}." if vt.get("kind") and vt["kind"] != "other" else ""
+        out.append(f'<section class="debate-division"><p><strong>Division {e(str(it.get("number") or ""))}</strong>: Ayes '
+                   f"{int(it['ayes'])}, Noes {int(it['noes'])}.{kind} "
+                   + (_link(it.get("path"), "How each member voted") if it.get("path") else "")
+                   + f'</p><p class="small muted">{e(TELLERS_NOTE)} {e(whipping_line(vt))}</p></section>')
+    return "".join(out)

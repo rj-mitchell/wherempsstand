@@ -20,9 +20,11 @@ def test_the_index_lists_every_sitemap_and_each_one_made_by_the_site_answers(ind
     assert "<sitemapindex " in r.text and "<urlset" not in r.text
     listed = re.findall(r"<loc>([^<]+)</loc>", r.text)
     names = [loc.rsplit("/", 1)[1] for loc in listed]
-    # the fixed ones, then the debates a year each (the fixtures have days in 2026 and 2012; no motions here)
-    assert names == [f"sitemap-{name}.xml" for name in CHILDREN] + ["sitemap-debates-2026.xml",
-                                                                    "sitemap-debates-2012.xml"]
+    # the fixed ones, then the debates and the divisions a year each (the fixtures have debates in 2026 and 2012,
+    # divisions in 2025 and 2012; no motions here)
+    assert names == [f"sitemap-{name}.xml" for name in CHILDREN] + [
+        "sitemap-debates-2026.xml", "sitemap-debates-2012.xml", "sitemap-divisions-2025.xml",
+        "sitemap-divisions-2012.xml"]
     for name in names[1:]:  # the fixed pages are a static file, served with the built site
         assert client.get(f"/{name}").status_code == 200, name
     assert client.get("/sitemap-debates-1990.xml").status_code == 404

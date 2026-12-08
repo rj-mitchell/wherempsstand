@@ -18,7 +18,9 @@ const base = process.argv[2] ?? "http://localhost:8000";
 const pages = ["/", "/about", "/methodology", "/glossary", "/developers", "/use-it", "/topics", "/bills", "/people",
   "/charts", "/this-week", "/committees", "/witnesses", "/devolved", "/edms", "/timeline", "/compare", "/corrections",
   "/named", "/privacy", "/small-print", "/status", "/groups", "/donations", "/directorships",
-  "/resources", "/lighter-side", "/no-such-page"];
+  "/resources", "/lighter-side", "/no-such-page",
+  // a division's page, from the sample data (docs/DECISIONS.md, 88)
+  "/divisions/commons/2025-12-16/393"];
 
 const repo = process.argv[3] ?? process.env.GITHUB_WORKSPACE ?? join(new URL(".", import.meta.url).pathname, "..");
 const fixtures = join(repo, "web", "src", "__tests__", "fixtures", "briefings");

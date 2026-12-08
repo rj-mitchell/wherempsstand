@@ -60,3 +60,29 @@ export function VoteKindKey({ types }: { types: (VoteType | undefined)[] }) {
     </dl>
   );
 }
+
+/** Said where no whipping is reported (the research plan of 8 December 2026, M4a), as the server says it
+ * (src/hansard/api/plaintext.py). */
+export const WHIPS_NOT_RECORDED =
+  "How the parties whipped is not recorded for this vote. TheyWorkForYou Votes reports it for some votes only, so a " +
+  "vote with no report may have been whipped, or free.";
+
+/** Under every division: what its totals are, with the division on votes.parliament.uk (through the site's own
+ * address, which looks up Parliament's id for it), and that no whipping is recorded where none is. */
+export function TellersNote({ path, vt }: { path?: string | null; vt?: VoteType }) {
+  return (
+    <p className="small muted tellers-note">
+      Totals are the tellers’ count; the names recorded can differ slightly.
+      {path && (
+        <>
+          {" "}
+          <a href={`${path}/parliament`} target="_blank" rel="noreferrer nofollow">
+            The division on votes.parliament.uk
+          </a>
+          .
+        </>
+      )}
+      {!vt?.whip_text && <> {WHIPS_NOT_RECORDED}</>}
+    </p>
+  );
+}

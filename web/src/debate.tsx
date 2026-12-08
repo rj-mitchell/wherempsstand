@@ -3,7 +3,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./pages";
 import { Failed, Pending, serverText } from "./serverText";
-import { VoteKind } from "./components/VoteKind";
+import { TellersNote, VoteKind } from "./components/VoteKind";
 import { fmtDate } from "./render";
 import type { VoteType } from "./types";
 
@@ -37,6 +37,7 @@ type Item =
       ayes: number;
       noes: number;
       url: string | null;
+      path?: string | null;
       vote_type?: VoteType;
     };
 interface DebateData {
@@ -175,12 +176,17 @@ function Debate({ path }: { path: string }) {
                 <p>
                   <span className="vote-badge">Vote</span> <strong>Division {i.number}</strong>: Ayes {i.ayes}, Noes{" "}
                   {i.noes}.{" "}
-                  {i.url && (
-                    <a href={i.url} target="_blank" rel="noreferrer">
-                      The division
-                    </a>
+                  {i.path ? (
+                    <a href={i.path}>How each member voted</a>
+                  ) : (
+                    i.url && (
+                      <a href={i.url} target="_blank" rel="noreferrer">
+                        The division
+                      </a>
+                    )
                   )}
                 </p>
+                <TellersNote path={i.path} vt={i.vote_type} />
                 {i.vote_type && (
                   <p className="small">
                     <VoteKind vt={i.vote_type} detail />

@@ -93,6 +93,12 @@ def _paragraphs(text: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
 
 
+def division_path(house: str, day: date | str, number: int) -> str:
+    """A division's own page (docs/DECISIONS.md, 88)."""
+    on = day.isoformat() if isinstance(day, date) else str(day)[:10]
+    return f"/divisions/{house}/{on}/{int(number)}"
+
+
 class Debates:
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -233,7 +239,8 @@ class Debates:
                                           coalesce(official_url, twfy_url) FROM divisions
                                    WHERE date = ? AND house = ?""", [on, house]).fetchall()
         divs = [{"kind": "division", "id": "div-" + anchor(r[0])[1:], "division_id": r[0], "number": r[1], "title": r[3] or r[2],
-                 "ayes": r[4], "noes": r[5], "url": r[6]}
+                 "ayes": r[4], "noes": r[5], "url": r[6],
+                 "path": division_path(house, on, r[1]) if r[1] is not None else None}
                 for r in rows if slug(r[2] or r[3] or "") == debate_slug]
         if not divs:
             return

@@ -3551,3 +3551,8 @@ main:focus {
   }
 }
 
+/* a division's page (/divisions/…, docs/DECISIONS.md, 88) */
+.division-parties caption {
+  text-align: start;
+  caption-side: top;
+}

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { aboutRecord } from "../procedure";
-import { VoteKind } from "./VoteKind";
+import { TellersNote, VoteKind } from "./VoteKind";
 import { besideAnchor, besideCards, StatementBox } from "./Statements";
 import type { Statement } from "../statements";
 import { GROUPS_CAVEAT, PartyGroupList } from "./PartyGroups";
@@ -485,6 +485,14 @@ export function sideMeanings(vt: VoteType | undefined): { aye: string; no: strin
   return null;
 }
 
+/** A division's own page (/divisions/<house>/<day>/<number>, docs/DECISIONS.md, 88), from its source card. */
+export function divisionPath(source: SourceCard): string | null {
+  const house = source.chamber === "House of Commons" ? "commons" : source.chamber === "House of Lords" ? "lords" : null;
+  return house && source.number != null && /^\d{4}-\d{2}-\d{2}/.test(source.date)
+    ? `/divisions/${house}/${source.date.slice(0, 10)}/${source.number}`
+    : null;
+}
+
 function DivisionDetail({ source }: { source: SourceCard }) {
   const sides = sideMeanings(source.vote_type);
   const means = (vote: string) => {
@@ -509,6 +517,12 @@ function DivisionDetail({ source }: { source: SourceCard }) {
           Noes <b>{source.noes}</b>
         </span>
       </p>
+      <TellersNote path={divisionPath(source)} vt={source.vote_type} />
+      {divisionPath(source) && (
+        <p className="small">
+          <a href={divisionPath(source)!}>How each member voted, by party</a>
+        </p>
+      )}
       {source.party_votes && (
         <table>
           <caption className="muted small">
