@@ -189,3 +189,7 @@ Every data source, its licence and how it is credited is in [ATTRIBUTION.md](../
 - About 110 members since 2010, mostly peers, have no recorded date of birth and are left out of groupings by age.
 - Of Public Whip's 1,273 divisions of 1997 to 2001, about 1,165 are matched to the result printed in Hansard. The
   rest keep Public Whip's title and link to the day.
+- A sentence whose only uncited part is the venue and date of the source it cites, written after its citation ("…
+  said the plan would fail [1] in the House of Commons on 14 October 2025."), is marked "No source" (the overnight
+  audit of December 2026, MPS-10). The mark is made by wts-core's checks, so the fix is due in a later version of
+  the package; `tests/test_checked.py` holds the case and will pass once it is fixed there.
