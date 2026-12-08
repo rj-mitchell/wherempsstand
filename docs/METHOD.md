@@ -159,8 +159,10 @@ The authority multiplier `m` depends on the speaker's role on the date of the re
 4. British English. Briefings and the one-line interpretation of each question are written in British
    English (spelling, vocabulary, and dates such as 9 October 2026). A final deterministic pass then converts
    any American spelling left in the model's own words (organize, program, percent, defense and so on). It never
-   touches quotations, which stay exactly as Hansard records them, nor capitalised names such as the World
-   Health Organization.
+   touches quotations, which stay exactly as Hansard records them (in double or single curly quotation marks), nor
+   capitalised names such as the World Health Organization. In a cited passage it also keeps every word that the
+   cited record spells the same way, so that a quotation whose marks are missing keeps Hansard's spelling (wts-core
+   0.4.2; decision 96).
 5. Deterministic retrieval. The same plan and sliders always give the same sources.
 6. Sources only. Claude (Sonnet 5.5) receives only those sources, as search-result blocks with citations
    enabled, under rules that forbid outside knowledge. When the sources don't answer the question, it must say
@@ -189,9 +191,3 @@ Every data source, its licence and how it is credited is in [ATTRIBUTION.md](../
 - About 110 members since 2010, mostly peers, have no recorded date of birth and are left out of groupings by age.
 - Of Public Whip's 1,273 divisions of 1997 to 2001, about 1,165 are matched to the result printed in Hansard. The
   rest keep Public Whip's title and link to the day.
-- A sentence whose only uncited part is the venue and date of the source it cites, written after its citation ("…
-  said the plan would fail [1] in the House of Commons on 14 October 2025."), is marked "No source" (the overnight
-  audit of December 2026, MPS-10). The mark is made by wts-core's checks, and the fix is in wts-core 0.4.2
-  (checks version 4), which this site does not pin yet. `tests/test_checked.py` holds the case as expected to fail
-  while the installed wts-core is older than 0.4.2; raising the pin to 0.4.2 flips it to a test that must pass, with
-  no other change (then delete its `_BEFORE_THE_FIX` mark), and briefings saved before are cleared when shown.

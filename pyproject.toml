@@ -23,7 +23,7 @@ dependencies = [
     # uv.lock holds the file's SHA-256, and nothing is fetched with git. Its extras: the shared commands, off-site
     # copies of backups, the thread-safe DuckDB connection, the libraries behind the model, the embedder and the
     # index, and the share cards of saved briefings (Pillow).
-    "wts-core[cli,offsite,duckdb,ai,cards] @ https://github.com/rj-mitchell/wts-core/releases/download/v0.4.1/wts_core-0.4.1-py3-none-any.whl",
+    "wts-core[cli,offsite,duckdb,ai,cards] @ https://github.com/rj-mitchell/wts-core/releases/download/v0.4.2/wts_core-0.4.2-py3-none-any.whl",
 ]
 
 [project.optional-dependencies]
