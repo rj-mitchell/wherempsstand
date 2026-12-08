@@ -126,6 +126,9 @@ class People:
         self.stores = set(attach_store(self.con, settings.parquet_dir))
         self._lock = threading.Lock()
         self._votes_version: Any = None
+        from hansard.activity import Activity
+
+        self.activity = Activity(self.con, self.stores, settings.data_dir / "sessions.json", today)
 
     # identity
     def resolve(self, number: int) -> str | None:
@@ -136,6 +139,14 @@ class People:
     def _xml_ids(self, person_id: str) -> list[str]:
         return [r[0] for r in self.con.execute("SELECT xml_id FROM ref_person_ids WHERE person_id = ?",
                                                [person_id]).fetchall()]
+
+    def commons_names(self, ids: list[str]) -> dict[str, tuple[str, str | None]]:
+        """Each member's latest name and latest party in the Commons."""
+        with self._lock:
+            return {pid: (name, party) for pid, name, party in self.con.execute("""
+                SELECT p.person_id, p.latest_name, arg_max(m.party_name, m.start)
+                FROM ref_persons p JOIN ref_memberships m ON m.person_id = p.person_id AND m.house = 'commons'
+                WHERE list_contains(?, p.person_id) GROUP BY ALL""", [ids]).fetchall()}
 
     def brief(self, person_id: str, on: str | None = None) -> dict[str, Any] | None:
         """Name, page link and party (on ``on``, or latest) for a list entry."""

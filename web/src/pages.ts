@@ -3,6 +3,7 @@ import "./styles.css";
 import { api } from "./api";
 import { reportSent } from "./measure";
 import { setUpNavMore } from "./navMore";
+import { setUpSortable } from "./sortable";
 import { fmtDate } from "./render";
 import { KIND_ALIASES, MAX_WORDS, NAMED_PAGE, showStatementsForPage, statementProblem, wordCount } from "./statements";
 
@@ -33,6 +34,7 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>(".page-nav a")) {
     a.setAttribute("aria-current", "page");
 }
 setUpNavMore();
+setUpSortable();
 
 interface Status {
   archive_start: string;

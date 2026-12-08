@@ -7,6 +7,7 @@ import { Timeline } from "./components/Timeline";
 import { EdmList, type EdmRow } from "./components/EdmList";
 import { DirectorshipsSection, type MemberDirectorships } from "./components/Directorships";
 import { DonationsSection, type MemberDonations } from "./components/Donations";
+import { EarningsSection, type MemberEarnings } from "./components/Earnings";
 import { GroupsSection, type MemberGroup } from "./components/Groups";
 import { GROUPS_CAVEAT, PartyGroupList } from "./components/PartyGroups";
 import { ELSEWHERE, Elsewhere, type Link } from "./elsewhere";
@@ -86,6 +87,7 @@ interface PersonData {
   } | null;
   edms?: { tabled: number; signed: number; recent: EdmRow[] } | null;
   interests?: Interests | null;
+  earnings?: MemberEarnings | null; // outside earnings in the last 12 months (decision 95)
   donations?: MemberDonations | null;
   directorships?: MemberDirectorships | null;
   registers?: Interests[];
@@ -97,6 +99,115 @@ interface PersonData {
   } | null;
   committee_evidence?: { id: number; date: string | null; role: string | null; committees: string | null; inquiry: string | null; url: string }[];
   topics?: { topics: { subject: string; days: number }[]; since: string | null; until: string | null };
+  sessions?: SessionActivity | null; // votes, spoken contributions and written questions by session (decision 93)
+}
+
+type ActivityKind = "votes" | "spoken" | "written_questions";
+interface SessionRow {
+  session: string;
+  start: string;
+  end: string | null;
+  votes: number | null;
+  spoken: number | null;
+  written_questions: number | null;
+  from?: Partial<Record<ActivityKind, string>>; // where the record starts part-way through the session
+  sat_from?: string;
+  sat_until?: string;
+}
+interface SessionActivity {
+  sessions: SessionRow[];
+  definitions: Record<ActivityKind | "sessions" | "limits", string>;
+  coverage: Partial<Record<ActivityKind, Partial<Record<"commons" | "lords", string>>>>;
+}
+const ACTIVITY_COLUMNS: [ActivityKind, string][] = [
+  ["votes", "Votes"],
+  ["spoken", "Spoken contributions"],
+  ["written_questions", "Written questions"],
+];
+
+/** A member's counts in each session they sat in, newest first, with what each count covers and from when (as the
+ * server writes it for readers without scripts: sessions_text in src/hansard/api/plaintext.py). Plain counts, never
+ * a label. */
+function BySession({ a }: { a: SessionActivity }) {
+  const houses = { commons: "the Commons", lords: "the Lords" } as const;
+  const starts = (kind: ActivityKind) => {
+    const found = a.coverage[kind] ?? {};
+    const said = (["commons", "lords"] as const)
+      .filter((h) => found[h])
+      .map((h) => `in ${houses[h]} from ${fmtDate(found[h] ?? null)}`);
+    return said.length ? ` In the record ${said.join(" and ")}.` : "";
+  };
+  return (
+    <section aria-labelledby="h-sessions">
+      <h2 id="h-sessions">By session</h2>
+      {/* on the narrowest screens the table scrolls sideways: a region the keyboard can reach and scroll */}
+      <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-sessions">
+        <table className="admin-table activity-table">
+          <caption className="muted small">
+            Votes, spoken contributions and written questions in each session they sat in, newest first.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              {ACTIVITY_COLUMNS.map(([k, label]) => (
+                <th scope="col" key={k}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {a.sessions.map((r) => (
+              <tr key={r.session}>
+                <th scope="row">
+                  {r.session}
+                  <br />
+                  <span className="muted small">
+                    {fmtDate(r.start)} to {r.end ? fmtDate(r.end) : "now"}
+                  </span>
+                  {(r.sat_from || r.sat_until) && (
+                    <>
+                      <br />
+                      <span className="muted small">
+                        A member{r.sat_from ? ` from ${fmtDate(r.sat_from)}` : ""}
+                        {r.sat_until ? ` until ${fmtDate(r.sat_until)}` : ""}
+                      </span>
+                    </>
+                  )}
+                </th>
+                {ACTIVITY_COLUMNS.map(([k]) => {
+                  const n = r[k];
+                  const since = r.from?.[k];
+                  return (
+                    <td key={k}>
+                      {n === null ? (
+                        <span className="muted small">not in the record</span>
+                      ) : (
+                        <>
+                          {n.toLocaleString("en-GB")}
+                          {since && <span className="muted small"> from {fmtDate(since)}</span>}
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="small activity-definitions">
+        {ACTIVITY_COLUMNS.map(([k]) => (
+          <li key={k}>
+            {a.definitions[k]}
+            {starts(k)}
+          </li>
+        ))}
+        <li>{a.definitions.sessions}</li>
+      </ul>
+      <p className="small muted">{a.definitions.limits}</p>
+    </section>
+  );
 }
 
 const BAND: Record<string, string> = { marginal: "marginal seat", middle: "majority 10% to 20%", safe: "safe seat" };
@@ -273,6 +384,14 @@ function Person({ number }: { number: string }) {
         </section>
       )}
 
+      {p.sessions && p.sessions.sessions.length > 0 && <BySession a={p.sessions} />}
+      {p.current?.house === "lords" && (
+        <p className="small">
+          <a href="/people/lords">Every peer’s votes, spoken contributions and written questions this session</a>, in a
+          table you can sort.
+        </p>
+      )}
+
       {p.offices.length > 0 && (
         <section aria-labelledby="h-roles">
           <h2 id="h-roles">Roles</h2>
@@ -345,6 +464,7 @@ function Person({ number }: { number: string }) {
       {p.interests && (
         <InterestsSection interests={p.interests} name={p.name} isMP={p.current?.house === "commons"} />
       )}
+      {p.earnings && <EarningsSection e={p.earnings} />}
       {p.registers?.map((r) => (
         <InterestsSection key={r.register} interests={r} name={p.name} isMP={false} />
       ))}

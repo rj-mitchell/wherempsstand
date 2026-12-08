@@ -53,6 +53,21 @@ methodology page and here. A letter asking mySociety to confirm the terms (`outr
 and no reply has come. The owner is not chasing it: mySociety has been told how the descriptions are used, and they
 stay unless mySociety objects. If it does, they will be removed; the site's own labels for kinds of vote are not affected.
 
+## Sessions of Parliament
+
+The dates of each session, by which members' votes, speeches and written questions are counted, come from the UK
+Parliament's [What's On](https://whatson.parliament.uk/) calendar (`whatson-api.parliament.uk`), under the Open
+Parliament Licence v3.0, read again at each update; a copy is kept with the code (`data_static/sessions.json`).
+
+## Statutory instruments
+
+Each statutory instrument's procedure, laying body, enabling Acts, dates (made, laid, in force) and the steps of its
+passage through Parliament, with links to Parliament's papers, come from the UK Parliament's statutory instruments
+data (the [Statutory Instruments API](https://statutoryinstruments-api.parliament.uk/), `statutoryinstruments-api.parliament.uk`),
+under the Open Parliament Licence v3.0. The list is read at each update and the details of up to 300 instruments a
+run, one request a second. Each instrument's page links to its text on [legislation.gov.uk](https://www.legislation.gov.uk/)
+(Crown copyright, Open Government Licence v3.0); the site does not copy that text.
+
 ## Registers of interests
 
 The Register of Members' Financial Interests and the registers of the Scottish Parliament, the Senedd and the
@@ -60,6 +75,12 @@ Northern Ireland Assembly come from the copies published by [TheyWorkForYou](htt
 (mySociety); the Register of Lords' Interests from the UK Parliament
 [Members API](https://members-api.parliament.uk/), under the Open Parliament Licence v3.0 and the equivalent
 licences of the devolved parliaments.
+
+## Outside earnings
+
+Each sitting MP's entries in the Register of Members' Financial Interests, from which the totals of outside earnings
+are worked out, come from the UK Parliament [Members API](https://members-api.parliament.uk/) (`RegisteredInterests`),
+under the Open Parliament Licence v3.0, read weekly for each sitting MP, one request at a time.
 
 ## Political donations
 
