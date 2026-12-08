@@ -88,6 +88,8 @@ from hansard.api.plaintext import (
     lords_text,
     people_list_text,
     person_text,
+    statutory_list_text,
+    statutory_text,
     topics_list_text,
     week_text,
     weeks_list_text,
@@ -385,7 +387,7 @@ EMPTY_PAGE = "<!doctype html><html><head></head><body></body></html>"
 # the built pages that are only frames for one item, filled in from their address (/people/<number>/<name> uses
 # person.html): at their own address (/person, /bill.html) they are empty, so they answer 404, not an empty page
 TEMPLATES = {"person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday", "week",
-             "division", "lords"}
+             "division", "lords", "statutory"}
 CLOSED = ("resolved", "dismissed")  # how a report may be closed
 WITHDRAWN_BY_AUTHOR = "Withdrawn by the author."  # the note of a withdrawal, when the owner gives none
 WITHDRAWN = "This briefing has been withdrawn."  # what a withdrawn briefing's address says
@@ -1190,6 +1192,79 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             page, title=f"{d['title']}: how {d['members']} voted, {fmt_date(d['date'])} | Where MPs Stand",
             description=description, url=url, image=None, noindex=False, data=structured(breadcrumbs(base, trail))),
             readable(lambda: division_page_text(d))), media_type="text/html")
+
+    # a page for each statutory instrument (docs/DECISIONS.md, 94)
+    def get_statutory():
+        from hansard.statutory import StatutoryInstruments
+
+        with lock:
+            if "statutory" not in holder:
+                holder["statutory"] = StatutoryInstruments(settings)
+        return holder["statutory"]
+
+    _SI_ID = re.compile(r"^[A-Za-z0-9]{6,12}$")
+
+    def statutory_page(request: Request, path: str, title: str, description: str, text: Callable[[], str],
+                       status_code: int = 200, trail: list[tuple[str, str]] | None = None) -> Response:
+        base = str(request.base_url).rstrip("/")
+        page = page_with_meta(template("statutory"), title=f"{title} | Where MPs Stand", description=description,
+                              url=base + path, image=None, noindex=status_code != 200,
+                              data=structured(breadcrumbs(base, trail)) if trail else None)
+        return html(with_text(page, readable(text)), status_code)
+
+    @app.get("/statutory-instruments", include_in_schema=False)
+    def statutory_index(request: Request):
+        si = get_statutory()
+        rows, years = si.listing(), si.years()
+        return statutory_page(
+            request, "/statutory-instruments", "Statutory instruments laid before Parliament",
+            "Every statutory instrument in Parliament's statutory instruments data: its procedure, when it was made, "
+            "laid and in force, its debates and any division, and a link to legislation.gov.uk.",
+            lambda: statutory_list_text(rows, years, None, len(rows)),
+            trail=[("Statutory instruments", "/statutory-instruments")])
+
+    @app.get("/statutory-instruments/year/{year}", include_in_schema=False)
+    def statutory_year(year: str, request: Request):
+        si = get_statutory()
+        years = si.years()
+        if year not in years:
+            return not_found("statutory", f"{str(request.base_url).rstrip('/')}/statutory-instruments/year/{year}")
+        rows = si.listing(year)
+        return statutory_page(
+            request, f"/statutory-instruments/year/{year}", f"Statutory instruments of {year}",
+            f"The {len(rows):,} statutory instruments laid before Parliament in {year} (or made then, if not laid), each with its procedure, "
+            "dates, debates and any division.", lambda: statutory_list_text(rows, years, year, len(rows)),
+            trail=[("Statutory instruments", "/statutory-instruments"),
+                   (year, f"/statutory-instruments/year/{year}")])
+
+    @app.get("/api/statutory-instruments/{iid}")
+    def statutory_api(iid: str):
+        """One statutory instrument: its procedure, dates, passage through Parliament (decisions taken without a vote
+        left out), debates and divisions in the record. Free: no AI."""
+        found = get_statutory().get(iid) if _SI_ID.match(iid) else None
+        if found is None:
+            raise HTTPException(404, "There is no statutory instrument with that id.")
+        return found
+
+    @app.get("/statutory-instruments/{iid}", include_in_schema=False)
+    @app.get("/statutory-instruments/{iid}/{name}", include_in_schema=False)
+    def statutory_instrument_page(iid: str, request: Request, name: str = ""):
+        found = get_statutory().get(iid) if _SI_ID.match(iid) else None
+        if found is None:
+            return not_found("statutory", f"{str(request.base_url).rstrip('/')}/statutory-instruments/{iid}")
+        if request.url.path != found["path"]:
+            return RedirectResponse(found["path"], status_code=301)  # one address for each instrument
+        what = ", ".join(x for x in (found.get("si_number"), found.get("procedure") and
+                                     f"{found['procedure'].lower()} procedure") if x)
+        description = (f"{found['name']}" + (f" ({what})" if what else "") + ": when it was made, laid and in force, "
+                       "its passage through Parliament, any debate and division, and a link to legislation.gov.uk.")
+        when = found.get("commons_laid") or found.get("lords_laid") or found.get("made")
+        trail = [("Statutory instruments", "/statutory-instruments")]
+        if when:
+            trail.append((when[:4], f"/statutory-instruments/year/{when[:4]}"))
+        trail.append((found["name"], found["path"]))
+        return statutory_page(request, found["path"], f"{found['name']}: statutory instrument", description,
+                              lambda: statutory_text(found), trail=trail)
 
     # the week in Parliament
     def get_weeks():
@@ -2265,7 +2340,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     # them all. Debates and early day motions have a sitemap a year, which keeps each well under the 50,000
     # addresses a sitemap may hold. A date is given only where the record has a true one (when a debate was held,
     # when a motion was last signed), never the time the sitemap was made.
-    SITEMAPS = ("pages", "people", "briefings", "bills", "weeks", "committees", "groups", "devolved")
+    SITEMAPS = ("pages", "people", "briefings", "bills", "weeks", "committees", "groups", "devolved",
+                "statutory-instruments")
 
     def xml(body: str) -> Response:
         return Response('<?xml version="1.0" encoding="UTF-8"?>' + body, media_type="application/xml")
@@ -2306,6 +2382,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         return sitemap([(f"{base}/people", None), (f"{base}/people/former", None), *lords]
                        + [(f"{base}/people/{p['number']}/{p['slug']}", spoke.get(p["number"])) for p in people],
                        "people")
+
+    @app.get("/sitemap-statutory-instruments.xml", include_in_schema=False)
+    def sitemap_statutory(request: Request):
+        """Every statutory instrument read from Parliament's data, and its years, dated by when it was last read."""
+        base = str(request.base_url).rstrip("/")
+        si = get_statutory()
+        return sitemap([(f"{base}/statutory-instruments", None)]
+                       + [(f"{base}/statutory-instruments/year/{y}", None) for y in si.years()]
+                       + [(base + r["path"], r.get("fetched")) for r in si.listing()], "statutory-instruments")
 
     @app.get("/sitemap-bills.xml", include_in_schema=False)
     def sitemap_bills(request: Request):

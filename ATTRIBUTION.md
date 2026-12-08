@@ -59,6 +59,15 @@ The dates of each session, by which members' votes, speeches and written questio
 Parliament's [What's On](https://whatson.parliament.uk/) calendar (`whatson-api.parliament.uk`), under the Open
 Parliament Licence v3.0, read again at each update; a copy is kept with the code (`data_static/sessions.json`).
 
+## Statutory instruments
+
+Each statutory instrument's procedure, laying body, enabling Acts, dates (made, laid, in force) and the steps of its
+passage through Parliament, with links to Parliament's papers, come from the UK Parliament's statutory instruments
+data (the [Statutory Instruments API](https://statutoryinstruments-api.parliament.uk/), `statutoryinstruments-api.parliament.uk`),
+under the Open Parliament Licence v3.0. The list is read at each update and the details of up to 300 instruments a
+run, one request a second. Each instrument's page links to its text on [legislation.gov.uk](https://www.legislation.gov.uk/)
+(Crown copyright, Open Government Licence v3.0); the site does not copy that text.
+
 ## Registers of interests
 
 The Register of Members' Financial Interests and the registers of the Scottish Parliament, the Senedd and the

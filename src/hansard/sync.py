@@ -487,6 +487,20 @@ def _run_sync(settings: Settings, *, fetch: bool = True, embed_minutes: float | 
                 except Exception as exc:  # never let an outside service stop the sync
                     log.warning("directorships not updated: %s", exc)
                     stats["directorships"] = {"error": str(exc)[:200]}
+        t = time.time()
+        if fetch and settings.section("statutory_instruments").get("enabled", True):
+            try:  # statutory instruments: the list, then a few hundred instruments' details (one request a second)
+                from hansard.sources.statutory import StatutoryStore
+                from hansard.sources.statutory import sync as sync_statutory
+                from hansard.statutory import STORE_FILE
+
+                stats["statutory_instruments"] = {
+                    **sync_statutory(StatutoryStore(settings.data_dir / STORE_FILE),
+                                     per_run=int(settings.section("statutory_instruments").get("per_run", 300))),
+                    "seconds": round(time.time() - t, 1)}
+            except Exception as exc:  # never let an outside service stop the sync; the last good copy stays
+                log.warning("statutory instruments not updated: %s", exc)
+                stats["statutory_instruments"] = {"error": str(exc)[:200]}
         if fetch:
             try:  # Parliament's sessions, by which members' votes, speeches and questions are counted (one request)
                 from hansard.sources.sessions import refresh as refresh_sessions

@@ -3638,3 +3638,13 @@ th[aria-sort="descending"] .sort-button::after {
 .activity-table tbody th .small {
   font-weight: normal;
 }
+
+/* a statutory instrument's page (docs/DECISIONS.md, 94) */
+.si-dates {
+  inline-size: auto;
+}
+.si-steps li,
+.si-debates li,
+.si-divisions li {
+  margin-block-end: var(--space-2xs);
+}

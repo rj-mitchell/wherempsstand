@@ -773,3 +773,112 @@ def lords_text(d: dict[str, Any], path_of: Any) -> str:
     parts.append("</tbody></table></div>")
     parts.append(activity_definitions_text(d["definitions"], d.get("coverage") or {}))
     return "".join(parts)
+
+
+# Statutory instruments (docs/DECISIONS.md, 94): each written whole by the server, with no app drawn over it
+
+def _houses(houses: list[str]) -> str:
+    return " and ".join(f"House of {h}" for h in houses)
+
+
+def statutory_text(i: dict[str, Any]) -> str:
+    """A statutory instrument's page: what it is, its dates, its passage through Parliament (without decisions taken
+    without a vote), its debates and any division, and where to read it."""
+    parts = ['<p class="page-context">Statutory instrument</p>', f"<h1>{e(i['name'])}</h1>"]
+    proc = i.get("procedure") or ""
+    what = [x for x in (i.get("si_number"), proc and f"{proc[:1].lower()}{proc[1:]} procedure") if x]
+    if what:
+        text = ", ".join(what)
+        parts.append(f'<p class="wts-lede">{e(text[:1].upper() + text[1:])}.</p>')
+    if i.get("procedure_note"):
+        parts.append(f'<p class="small muted">{e(i["procedure_note"])}</p>')
+    if i.get("laid_by"):
+        parts.append(f"<p>Laid by: {e(i['laid_by'])}.</p>")
+    if i.get("acts"):
+        parts.append(f"<p>Made under: {e('; '.join(i['acts']))}.</p>")
+    dates = [("Made", i.get("made")), ("Laid before the House of Commons", i.get("commons_laid")),
+             ("Laid before the House of Lords", i.get("lords_laid")), ("Comes into force", i.get("in_force"))]
+    rows = [f'<tr><th scope="row">{e(label)}</th><td>{e(fmt_date(d))}</td></tr>'
+            for label, d in sorted(((label, d) for label, d in dates if d), key=lambda x: x[1])]
+    if not i.get("in_force") and i.get("in_force_note"):
+        rows.append(f'<tr><th scope="row">Comes into force</th><td>{e(i["in_force_note"])}</td></tr>')
+    if rows:
+        parts.append('<h2>Dates</h2><div class="table-wrap"><table class="admin-table si-dates"><tbody>'
+                     + "".join(rows) + "</tbody></table></div>")
+    if not i.get("made") and not i.get("si_number") and (i.get("procedure") or "").startswith("Draft"):
+        parts.append('<p class="small muted">Laid in draft: it has no number until it is made.</p>')
+    # votes first: the record's own divisions on it, each with its page
+    parts.append("<h2>Divisions</h2>")
+    if i.get("divisions"):
+        parts.append('<ul class="si-divisions">')
+        for d in i["divisions"]:
+            result = ("the ayes had it" if d["ayes"] > d["noes"] else "the noes had it" if d["noes"] > d["ayes"]
+                      else "a tie") if d.get("ayes") is not None and d.get("noes") is not None else None
+            house = "House of Commons" if d["house"] == "commons" else "House of Lords"
+            tally = f": ayes {int(d['ayes'])}, noes {int(d['noes'])}, {result}" if result else ""
+            parts.append(f"<li>{_link(d['path'], f'{house} division {d['number']}, {fmt_date(d['date'])}')}"
+                         f"{e(tally)}. <span class=\"muted small\">{e(d['title'])}</span></li>")
+        parts.append("</ul>")
+    else:
+        parts.append("<p>No division on it is in the record here.</p>")
+    parts.append(f'<p class="small muted">{e(i["not_shown"])}</p>')
+    if i.get("debates"):
+        parts.append("<h2>Debates</h2><ul class=\"si-debates\">")
+        for d in i["debates"]:
+            links = [_link(d.get("path"), "The debate on this site") if d.get("path") else "",
+                     _link(d.get("hansard"), "Hansard") if d.get("hansard") else ""]
+            parts.append(f"<li>{e(fmt_date(d['date']))}, {e(_houses(d['houses']) or 'Parliament')}: {e(d['step'])}"
+                         + (f" ({' · '.join(x for x in links if x)})" if any(links) else "") + "</li>")
+        parts.append("</ul>")
+    if i.get("steps"):
+        parts.append("<h2>In Parliament</h2><ol class=\"si-steps\">")
+        for s in i["steps"]:
+            where = _houses(s["houses"])
+            text = "; ".join(s["steps"])
+            parts.append(f"<li>{e(fmt_date(s['date']))}" + (f", {e(where)}" if where else "") + ": "
+                         + (_link(s["link"], text) if s.get("link") else e(text)) + "</li>")
+        parts.append("</ol>")
+    elif not i.get("fetched"):
+        parts.append("<p class=\"muted\">Its passage through Parliament has not yet been read from Parliament’s "
+                     "data. It will be in a day or two.</p>")
+    related = [(label, i.get(k)) for k, label in (("preceded_by", "Replaces"), ("followed_by", "Replaced by"))]
+    for label, r in related:
+        if r:
+            parts.append(f"<p>{e(label)}: {_link(r['path'], r['name'])}</p>")
+    links = [_link(i.get("legislation"), "The instrument on legislation.gov.uk") if i.get("legislation") else "",
+             _link(i.get("legislation_made"), "The instrument as made, on legislation.gov.uk")
+             if i.get("legislation_made") else ""]
+    if any(links):
+        parts.append(f'<p class="si-links">{" · ".join(x for x in links if x)}</p>')
+    parts.append('<p class="small muted">From the UK Parliament’s statutory instruments data, under the Open '
+                 "Parliament Licence v3.0.</p>")
+    return "".join(parts)
+
+
+def statutory_list_text(rows: list[dict[str, Any]], years: list[str], year: str | None, total: int) -> str:
+    """Statutory instruments laid in a year, newest first, each linked; and the other years."""
+    heading = f"Statutory instruments of {year}" if year else "Statutory instruments"
+    parts = ['<p class="page-context">Statutory instruments</p>', f"<h1>{e(heading)}</h1>",
+             '<p class="wts-lede">Laws made by ministers and others under powers Acts of Parliament give them, and laid '
+             "before Parliament: each with its procedure, its dates, its passage through Parliament, any debate and "
+             "division, and a link to legislation.gov.uk.</p>"]
+    if years:
+        parts.append("<p>By the year laid (or made, for one not laid): " + ", ".join(_link(f"/statutory-instruments/year/{y}", y) for y in years)
+                     + ".</p>")
+    shown = rows if year else rows[:100]
+    if year or shown:
+        parts.append(f"<h2>{len(rows):,} instruments" + (f" of {e(year)}" if year else ", latest first")
+                     + "</h2><ul class=\"si-list\">")
+        for r in shown:
+            when = f"laid {fmt_date(r['laid'])}" if r.get("laid") else (
+                f"made {fmt_date(r['made'])}, not laid" if r.get("made") else None)
+            detail = ", ".join(x for x in (r.get("si_number"), r.get("procedure"), when) if x)
+            parts.append(f"<li>{_link(r['path'], r['name'])} <span class=\"muted small\">{e(detail)}</span></li>")
+        parts.append("</ul>")
+        if len(rows) > len(shown):
+            parts.append(f"<p class=\"muted\">The latest {len(shown):,} of {len(rows):,}: see each year for the "
+                         "rest.</p>")
+    if not total:
+        parts.append("<p class=\"muted\">No statutory instruments have been read from Parliament’s data yet.</p>")
+    return "".join(parts)
+

@@ -207,6 +207,13 @@ donate_url = "https://wheretheystand.uk/donate"
 measurement = false
 tag = ""
 
+[statutory_instruments]
+# A page for each statutory instrument (docs/DECISIONS.md, 94), from Parliament's statutory instruments data. Each
+# update reads the list and then the details of up to per_run instruments, one request a second (two each): those
+# never fetched first, newest first, then those still before Parliament. The first few days fill in the backlog.
+enabled = true
+per_run = 300
+
 [summaries]
 # Each sitting MP's summary (docs/DECISIONS.md, 51): whether the member's page shows it. Off until the owner has read
 # a few after a run of `hansard summaries write`; the summaries are written and kept either way, at /b/<id>.

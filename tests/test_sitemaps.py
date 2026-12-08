@@ -5,7 +5,8 @@ import re
 from pathlib import Path
 
 WEB_PUBLIC = Path(__file__).resolve().parents[1] / "web" / "public"
-CHILDREN = ("pages", "people", "briefings", "bills", "weeks", "committees", "groups", "devolved")
+CHILDREN = ("pages", "people", "briefings", "bills", "weeks", "committees", "groups", "devolved",
+            "statutory-instruments")
 
 
 def test_the_index_lists_every_sitemap_and_each_one_made_by_the_site_answers(indexed_settings, tmp_path):
