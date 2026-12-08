@@ -187,6 +187,8 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
                      "were against the majority of their own party.</p>")
         if any(o.get("kind") == "gov" for o in core.get("offices") or []):
             parts.append(f"<p>{MINISTERS_NOTE}</p>")
+    if (activity or {}).get("sessions"):
+        parts.append(sessions_text(activity["sessions"]))  # type: ignore[index]
     return "".join(parts)
 
 
@@ -672,3 +674,102 @@ def division_items_text(items: list[dict[str, Any]]) -> str:
                    + (_link(it.get("path"), "How each member voted") if it.get("path") else "")
                    + f'</p><p class="small muted">{e(TELLERS_NOTE)} {e(whipping_line(vt))}</p></section>')
     return "".join(out)
+
+
+# A member's activity in numbers, by session (docs/DECISIONS.md, 93): plain counts, each with what it covers
+
+ACTIVITY_COLUMNS = (("votes", "Votes"), ("spoken", "Spoken contributions"), ("written_questions", "Written questions"))
+NOT_IN_RECORD = "not in the record"
+
+
+def _count_cell(row: dict[str, Any], kind: str) -> str:
+    n = row.get(kind)
+    if n is None:
+        return f'<td data-sort="-1"><span class="muted small">{NOT_IN_RECORD}</span></td>'
+    since = (row.get("from") or {}).get(kind)
+    note = f' <span class="muted small">from {e(fmt_date(since))}</span>' if since else ""
+    return f'<td data-sort="{int(n)}">{int(n):,}{note}</td>'
+
+
+def _session_dates(s: dict[str, Any]) -> str:
+    return f"{fmt_date(s['start'])} to {fmt_date(s['end']) if s.get('end') else 'now'}"
+
+
+def activity_definitions_text(defs: dict[str, str], coverage: dict[str, dict[str, str]]) -> str:
+    """What each count covers, and from when the record has it in each House."""
+    houses = {"commons": "the Commons", "lords": "the Lords"}
+
+    def starts(kind: str) -> str:
+        found = coverage.get(kind) or {}
+        said = [f"in {houses[h]} from {fmt_date(found[h])}" for h in ("commons", "lords") if found.get(h)]
+        return f" In the record {' and '.join(said)}." if said else ""
+
+    items = [f"<li>{e(defs[k])}{e(starts(k))}</li>" for k, _ in ACTIVITY_COLUMNS]
+    return (f'<ul class="small activity-definitions">{"".join(items)}<li>{e(defs["sessions"])}</li></ul>'
+            f'<p class="small muted">{e(defs["limits"])}</p>')
+
+
+def sessions_text(activity: dict[str, Any]) -> str:
+    """A member's votes, spoken contributions and written questions in each session they sat in, newest first."""
+    rows = activity.get("sessions") or []
+    if not rows:
+        return ""
+    parts = ['<h2 id="h-sessions">By session</h2>',
+             '<div class="table-wrap"><table class="admin-table activity-table"><caption class="muted small">'
+             "Votes, spoken contributions and written questions in each session they sat in, newest first."
+             '</caption><thead><tr><th scope="col">Session</th>'
+             + "".join(f'<th scope="col">{e(label)}</th>' for _, label in ACTIVITY_COLUMNS) + "</tr></thead><tbody>"]
+    for r in rows:
+        sat = []
+        if r.get("sat_from"):
+            sat.append(f"from {fmt_date(r['sat_from'])}")
+        if r.get("sat_until"):
+            sat.append(f"until {fmt_date(r['sat_until'])}")
+        member = f'<br><span class="muted small">A member {e(" ".join(sat))}</span>' if sat else ""
+        parts.append(f'<tr><th scope="row">{e(r["session"])}<br><span class="muted small">'
+                     f"{e(_session_dates(r))}</span>{member}</th>"
+                     + "".join(_count_cell(r, k) for k, _ in ACTIVITY_COLUMNS) + "</tr>")
+    parts.append("</tbody></table></div>")
+    parts.append(activity_definitions_text(activity["definitions"], activity.get("coverage") or {}))
+    return "".join(parts)
+
+
+def lords_text(d: dict[str, Any], path_of: Any) -> str:
+    """Every member of the House of Lords in a session, with their counts, in a table the page's script can sort
+    (``data-sortable``); without scripts, by name. ``path_of``: a session's page."""
+    members = d["members"]
+    parts = ['<p class="page-context">Members of the House of Lords</p>',
+             f"<h1>Peers’ votes, speeches and written questions, {e(d['session'])} session</h1>",
+             f'<p class="wts-lede">How many times each member of the House of Lords voted, spoke and asked a written '
+             f"question in the {e(d['session'])} session ({e(_session_dates(d))}), counted from the official "
+             "record.</p>"]
+    others = [s for s in d["sessions"] if s != d["session"]]
+    if others:
+        parts.append('<details class="page-more"><summary>Other sessions</summary><ul class="session-links">'
+                     + "".join(f"<li>{_link(path_of(s), s)}</li>" for s in others) + "</ul></details>")
+    parts.append(f"<h2>{len(members):,} members in this session</h2>")
+    parts.append('<div class="table-wrap"><table class="admin-table activity-table lords-table" data-sortable>'
+                 '<caption class="muted small">Each member who sat in the House of Lords during the session, by name. '
+                 'A member who joined or left during it says when.</caption><thead><tr>'
+                 '<th scope="col" aria-sort="ascending" data-sort-type="text">Member</th>'
+                 '<th scope="col" data-sort-type="text" class="party-cell">Party</th>'
+                 + "".join(f'<th scope="col" data-sort-type="number">{e(label)}'
+                           + (f' <span class="muted small">from {e(fmt_date(d["from"][k]))}</span>'
+                              if (d.get("from") or {}).get(k) else "") + "</th>" for k, label in ACTIVITY_COLUMNS)
+                 + "</tr></thead><tbody>")
+    for m in members:
+        sat = []
+        if m.get("joined"):
+            sat.append(f"from {fmt_date(m['joined'])}")
+        if m.get("left"):
+            sat.append(f"until {fmt_date(m['left'])}")
+        note = f' <span class="muted small">({e(", ".join(sat))})</span>' if sat else ""
+        row = {**m, "from": {}}  # where the record starts part-way through the session, its heading says so
+        party = e(m.get("party") or "")
+        parts.append(f'<tr><th scope="row" data-sort="{e(m["name"])}">{_link(person_path(m), m["name"])}{note}'
+                     f'<span class="party-inline muted small">{party}</span></th>'
+                     f'<td class="party-cell">{party}</td>'
+                     + "".join(_count_cell(row, k) for k, _ in ACTIVITY_COLUMNS) + "</tr>")
+    parts.append("</tbody></table></div>")
+    parts.append(activity_definitions_text(d["definitions"], d.get("coverage") or {}))
+    return "".join(parts)

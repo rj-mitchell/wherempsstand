@@ -3568,3 +3568,73 @@ main:focus {
   text-align: start;
   caption-side: top;
 }
+
+/* counts by session: a member's page and the Lords' list (docs/DECISIONS.md, 93), and any table the server marks
+   data-sortable (web/src/sortable.ts) */
+.activity-table caption {
+  text-align: start;
+  caption-side: top;
+}
+.activity-table td {
+  font-variant-numeric: tabular-nums;
+}
+.activity-definitions {
+  padding-inline-start: 1.2em;
+}
+.sort-button {
+  all: unset;
+  cursor: pointer;
+  font-weight: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-block-size: 24px;
+}
+.sort-button::after {
+  content: "↕" / "";
+  color: var(--ink-soft);
+  font-size: 0.85em;
+}
+th[aria-sort="ascending"] .sort-button::after {
+  content: "▲" / "";
+  color: var(--accent);
+}
+th[aria-sort="descending"] .sort-button::after {
+  content: "▼" / "";
+  color: var(--accent);
+}
+.sort-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .sort-button {
+    min-block-size: 44px;
+  }
+}
+.session-links {
+  columns: 12rem;
+}
+/* on a phone the Lords' list keeps to the screen: the party goes under the name, and the cells are closer */
+.party-inline {
+  display: none;
+}
+@media (width < 40rem) {
+  .lords-table .party-cell {
+    display: none;
+  }
+  .lords-table .party-inline {
+    display: block;
+    font-weight: normal;
+  }
+  .lords-table th,
+  .lords-table td {
+    padding-inline: 0.25rem;
+  }
+  .lords-table thead th {
+    hyphens: auto;
+  }
+}
+.activity-table tbody th .small {
+  font-weight: normal;
+}

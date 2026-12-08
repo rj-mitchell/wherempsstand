@@ -126,6 +126,9 @@ class People:
         self.stores = set(attach_store(self.con, settings.parquet_dir))
         self._lock = threading.Lock()
         self._votes_version: Any = None
+        from hansard.activity import Activity
+
+        self.activity = Activity(self.con, self.stores, settings.data_dir / "sessions.json", today)
 
     # identity
     def resolve(self, number: int) -> str | None:

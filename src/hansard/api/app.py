@@ -85,6 +85,7 @@ from hansard.api.plaintext import (
     group_text,
     groups_list_text,
     inquiry_text,
+    lords_text,
     people_list_text,
     person_text,
     topics_list_text,
@@ -384,7 +385,7 @@ EMPTY_PAGE = "<!doctype html><html><head></head><body></body></html>"
 # the built pages that are only frames for one item, filled in from their address (/people/<number>/<name> uses
 # person.html): at their own address (/person, /bill.html) they are empty, so they answer 404, not an empty page
 TEMPLATES = {"person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday", "week",
-             "division"}
+             "division", "lords"}
 CLOSED = ("resolved", "dismissed")  # how a report may be closed
 WITHDRAWN_BY_AUTHOR = "Withdrawn by the author."  # the note of a withdrawal, when the owner gives none
 WITHDRAWN = "This briefing has been withdrawn."  # what a withdrawn briefing's address says
@@ -1970,7 +1971,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         contributions = pp.contributions(pid, limit=11)
         return {"contributions": contributions[:10], "contributions_more": len(contributions) > 10,
                 "voting": pp.voting(pid), "edms": edms, "devolved": devolved, "committee_evidence": evidence,
-                "topics": pp.topics(pid)}
+                "topics": pp.topics(pid), "sessions": pp.activity.for_person(pid)}
 
     def person_interests(number: int) -> dict[str, Any]:
         from hansard.sources.companies import mark_declared as _mark_declared
@@ -2049,6 +2050,56 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     @app.get("/people", include_in_schema=False)
     def people_page():
         return html(with_list(template("people"), readable(lambda: people_list_text(people_listing(False)))))
+
+    # Peers' activity in numbers, session by session (docs/DECISIONS.md, 93): plain counts, sortable, no labels
+    def session_path(name: str) -> str:
+        return f"/people/lords/{name.replace('–', '-')}"
+
+    def lords_activity(session: str | None) -> dict[str, Any] | None:
+        act = get_people().activity
+        found = act.session(session.replace("-", "–") if session else None)
+        if found is None:
+            return None
+        return remembered(f"lords-activity:{found.name}", lambda: act.lords(found))
+
+    @app.get("/api/lords")
+    def lords_api(session: str | None = Query(None, max_length=12)):
+        """Every member of the House of Lords in a session (the current one, or ``session`` as "2024-26"), with how
+        many times each voted, spoke and asked a written question in it, and what each count covers. Free: no AI."""
+        d = lords_activity(session)
+        if d is None:
+            raise HTTPException(404, "There is no session of that name.")
+        return d
+
+    def lords_page(request: Request, session: str | None):
+        d = lords_activity(session)
+        base = str(request.base_url).rstrip("/")
+        if d is None:
+            return not_found("lords", f"{base}/people/lords/{session}")
+        current = session is None
+        path = "/people/lords" if current else session_path(d["session"])
+        page = page_with_meta(
+            template("lords"), title=f"Peers’ votes, speeches and written questions, {d['session']} session | "
+                                     "Where MPs Stand",
+            description=f"How many times each member of the House of Lords voted, spoke and asked a written question "
+                        f"in the {d['session']} session, counted from the official record, with what each count "
+                        "covers.",
+            url=base + path, image=None, noindex=False,
+            data=structured(breadcrumbs(base, [("MPs and peers", "/people"), (f"Peers, {d['session']}", path)])))
+        return html(with_text(page, readable(lambda: lords_text(d, session_path))))
+
+    @app.get("/people/lords", include_in_schema=False)
+    def lords_current_page(request: Request):
+        return lords_page(request, None)
+
+    @app.get("/people/lords/{session}", include_in_schema=False)
+    def lords_session_page(session: str, request: Request):
+        if not re.fullmatch(r"\d{4}(-\d{2}|-\d{4})?", session):
+            return not_found("lords", f"{str(request.base_url).rstrip('/')}/people/lords")
+        latest = get_people().activity.session(None)
+        if latest is not None and session_path(latest.name).endswith("/" + session):
+            return RedirectResponse("/people/lords", status_code=301)  # one address for the current session
+        return lords_page(request, session)
 
     @app.get("/people/former", include_in_schema=False)
     def former_people_page(request: Request):
@@ -2182,7 +2233,9 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         activity = remembered_if_ready(f"person:{number}:activity")
         text = readable(lambda: person_text(
             remembered(f"person:{number}:core", lambda: person_core(number)),
-            activity or {"voting": remembered(f"person:{number}:voting", lambda: pp.voting(pid))},
+            activity or {"voting": remembered(f"person:{number}:voting", lambda: pp.voting(pid)),
+                         # the counts by session, once worked out for everyone (decision 93)
+                         "sessions": pp.activity.for_person(pid) if pp.activity.ready() else None},
             None if activity else remembered(f"person:{number}:debates", lambda: pp.recent_debates(pid))))
         page_url = f"{base}/people/{info['number']}/{info['slug']}"
         current = info.get("current") or {}
@@ -2247,7 +2300,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         spoke = remembered(f"last-spoke:{state.latest_record_date()}", lambda: get_people().last_spoke(),
                            ttl=12 * 3600)
         people = get_people().search(current_only=False, limit=20_000)
-        return sitemap([(f"{base}/people", None), (f"{base}/people/former", None)]
+        sessions = get_people().activity.sessions
+        lords = [(f"{base}/people/lords", None)] + [
+            (base + session_path(x.name), None) for x in sessions[:-1] if x.to_day >= date(1999, 11, 1)]
+        return sitemap([(f"{base}/people", None), (f"{base}/people/former", None), *lords]
                        + [(f"{base}/people/{p['number']}/{p['slug']}", spoke.get(p["number"])) for p in people],
                        "people")
 

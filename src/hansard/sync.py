@@ -488,6 +488,14 @@ def _run_sync(settings: Settings, *, fetch: bool = True, embed_minutes: float | 
                     log.warning("directorships not updated: %s", exc)
                     stats["directorships"] = {"error": str(exc)[:200]}
         if fetch:
+            try:  # Parliament's sessions, by which members' votes, speeches and questions are counted (one request)
+                from hansard.sources.sessions import refresh as refresh_sessions
+
+                stats["sessions"] = refresh_sessions(settings.data_dir / "sessions.json")
+            except Exception as exc:  # never let an outside service stop the sync; the last good copy stays
+                log.warning("Parliament's sessions not updated: %s", exc)
+                stats["sessions"] = {"error": str(exc)[:200]}
+        if fetch:
             try:  # the councils Where Councils Stand has pages for, linked from MPs' pages (keeps the last good copy)
                 from hansard.sisters import refresh_councils
 

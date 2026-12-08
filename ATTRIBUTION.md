@@ -53,6 +53,12 @@ methodology page and here. A letter asking mySociety to confirm the terms (`outr
 and no reply has come. The owner is not chasing it: mySociety has been told how the descriptions are used, and they
 stay unless mySociety objects. If it does, they will be removed; the site's own labels for kinds of vote are not affected.
 
+## Sessions of Parliament
+
+The dates of each session, by which members' votes, speeches and written questions are counted, come from the UK
+Parliament's [What's On](https://whatson.parliament.uk/) calendar (`whatson-api.parliament.uk`), under the Open
+Parliament Licence v3.0, read again at each update; a copy is kept with the code (`data_static/sessions.json`).
+
 ## Registers of interests
 
 The Register of Members' Financial Interests and the registers of the Scottish Parliament, the Senedd and the
