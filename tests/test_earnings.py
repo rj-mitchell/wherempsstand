@@ -82,11 +82,8 @@ def test_payments_count_when_received_in_the_12_months_and_expected_ones_do_not(
     assert t.exact == Fraction("37246.80") and t.pounds == 37_247 and t.expected == 1 and not t.unread
 
 
-def test_payments_in_kind_shares_and_conflicting_notes_are_named_not_guessed():
+def test_conflicting_notes_and_dates_are_named_not_guessed():
     t = total(earnings(
-        entry("Role, work or services: Speaking engagement\r\nPayer: Boodles, an address",
-              "Payment: Purchase of 72 copies of my recently published book, value £1,440 \r\nReceived on: 14 "
-              "September 2026."),
         entry("Role, work or services: Senior Advisor\r\nFrom: 8 July 2025.",
               "Remuneration: £1,096,544.13 a year This amount … is for services provided for the first 6 months "
               "period of the contract (i.e. July - December 2025)\r\nFrom: 8 July 2025."),
@@ -96,8 +93,58 @@ def test_payments_in_kind_shares_and_conflicting_notes_are_named_not_guessed():
               "Remuneration: £4,556.33 a month \r\nUntil: 19 June 2026.\r\n(Registered 13 July 2026)"),
         entry("Role, work or services: Director", "Remuneration: £100 an hour \r\nFrom: 1 January 2025.")),
         READ_ON)
-    assert t.pounds == 0 and len(t.unread) == 5
-    assert t.unread[0]["role"] == "Speaking engagement" and "72 copies" in t.unread[0]["text"]
+    assert t.pounds == 0 and t.kind_pounds == 0 and len(t.unread) == 4
+
+
+# real entries in kind, as read on 8 December 2026 (payers' addresses left out), worked by hand in
+# docs/research/earnings-check-2026-12.md
+IN_KIND = earnings(
+    entry("Role, work or services: Speaking engagement\r\nFrom: 10 September 2026. Until: 11 September 2026.\r\n"
+          "Payer: Boodles, an address",
+          "Payment: Purchase of 72 copies of my recently published book, value £1,440 \r\nWork or services: Speaking "
+          "engagement \r\nReceived on: 14 September 2026. Hours: 1.5 hrs Speaking engagement at Boodles on "
+          "10/9/26.\r\n(Registered 6 October 2026)", iid=17116),
+    entry("Role, work or services: Strategy Adviser\r\nFrom: 16 June 2025.",
+          "Payment: Return flights (£6,419.87), accommodation (approx. £1,980), transfers (approx. £433) and food "
+          "(approx. £185), value £9,017.87 \r\nReceived on: 14 April 2026. Hours: This registration only relates to "
+          "travel and accommodation expenses paid for attending a conference.\r\n(Registered 8 May 2026)", iid=12767),
+    entry("Role, work or services: Partner\r\n(Registered 1 May 2015)",
+          "Remuneration: The use of a car belonging to the partnership (value as at 29 September 2026), value £14,000 "
+          "a year \r\nHours: 223 hrs a year maximum \r\n(Registered 1 May 2015; updated 19 March 2014 and 18 October "
+          "2026)", iid=4707),
+    entry("Role, work or services: Senior Advisor\r\nFrom: 9 October 2025.",
+          "Remuneration: 3,547 shares in total over the year, based on a vesting schedule. Amount of payment below is "
+          "based on the private market valuation of the Company at commencement of contract. Value calculated in USD "
+          "and converted to GBP at current market rate, value £373,000 a year \r\nFrom: 26 September 2025. Until: 26 "
+          "September 2026.\r\nHours: 70 hrs a year Estimated and approximate hours \r\nDonated to: a charity",
+          iid=13630),
+    entry("Role, work or services: Member of the advisory board\r\nFrom: 1 July 2025.",
+          "Payment: Attending a Sulnox Advisory Board Meeting, value £1,511.51 \r\nReceived on: 17 July 2026. Hours: "
+          "5.5 hrs The payment includes costs of flights (£1,110.15), accommodation (£202.41) and airport transfer "
+          "payment (£198.95) which has yet to be paid, but I have provided payment details and it is expected this "
+          "will also be covered.", iid=12733),
+    entry("Role, work or services: Non executive director\r\nFrom: 18 November 2025.",
+          "Remuneration: Growth shares relating to the business, number still to be determined. This is in lieu of "
+          "payment until such time as the company achieves financial targets that set the threshold for "
+          "remuneration. (The contract was signed on the 18th November, but the terms are backdated to the 22 "
+          "September.), value £0 a year \r\nFrom: 18 November 2025.", iid=13941),
+    entry("Role, work or services: Advisor", "Remuneration: Share options, number to be agreed \r\nFrom: 1 May 2026.",
+          iid=5),
+    entry("Role, work or services: Advisor", "Payment: Hospitality, value £200, value £300 \r\nReceived on: 1 May 2026.",
+          iid=6),
+    entry("Role, work or services: Speaker", "Payment: £1,000 \r\nReceived on: 1 May 2026.", iid=7),
+)
+
+
+def test_payments_in_kind_are_a_separate_figure_at_their_stated_value():
+    t = total(IN_KIND, READ_ON)
+    assert t.pounds == 1_000  # in money: only the £1,000
+    # the books, the flights, the car's 12 months and 9 months and 26 days of the shares' year
+    assert t.kind_exact == 1440 + Fraction("9017.87") + 14000 + Fraction(373000, 12) * (9 + Fraction(26, 30))
+    assert t.kind_pounds == 331_147 and t.entries(True) == 4 and t.entries(False) == 1
+    assert [u["entry"] for u in t.unread] == [1273300, 1394100, 500, 600]
+    assert "not yet paid" in t.unread[0]["why"] and "backdated" in t.unread[1]["why"]
+    assert "no value" in t.unread[2]["why"] and "more than one value" in t.unread[3]["why"]
     assert all("address" not in u["text"] for u in t.unread)  # the payer's address is never shown
 
 
@@ -148,7 +195,7 @@ def site(indexed_settings, tmp_path):
     data = {"read_on": READ_ON.isoformat(), "fetched": "2026-12-08T06:00:00+00:00",
             "source": "UK Parliament Members API",
             "members": {BENN: {"name": "Hilary Benn", "mnis": "413", "categories": FREEMAN},
-                        CAMERON: {"name": "David Cameron", "mnis": "8", "categories": []}}}
+                        CAMERON: {"name": "David Cameron", "mnis": "8", "categories": earnings(IN_KIND[0]["interests"][0])}}}
     path.write_text(json.dumps(data))
     app, _, _ = make_app(indexed_settings, tmp_path, auth=False, pages=True)
     yield TestClient(app)
@@ -160,22 +207,27 @@ def test_the_member_page_and_the_interests_page(site):
     mine = client.get("/api/people/10669?part=interests").json()["earnings"]
     assert mine["total"] == 131_000 and mine["from"] == "2025-12-01" and mine["to"] == "2026-11-30"
     assert mine["definition"] == DEFINITION and len(mine["unread"]) == 1
+    assert mine["in_kind"] == 0 and mine["in_kind_entries"] == 0
     assert mine["official"] == "https://members.parliament.uk/member/413/registeredinterests"
     person = client.get("/people/10669/hilary-benn").text
     assert "Outside earnings in the last 12 months" in person and "£131,000" in person
     assert "Payments have yet to start" in person  # the entry not read, named in the register's words
     d = client.get("/api/interests/earnings").json()
-    assert d["all"] == {"mps": 2, "declaring": 1, "total": 131_000, "average": 65_500}
+    assert d["all"] == {"mps": 2, "declaring": 1, "total": 131_000, "average": 65_500,
+                        "in_kind_declaring": 1, "in_kind": 1_440, "in_kind_average": 720}
     assert sum(p["mps"] for p in d["parties"]) == 2
     page = client.get("/interests")
     assert page.status_code == 200 and "data-sortable" in page.text
     text = page.text
     for expected in ("£131,000", "£65,500", "1 of 2 MPs", "Entries not read", "1 December 2025 to 30 November 2026",
-                     "not a finding of wrongdoing", "Members API"):
+                     "not a finding of wrongdoing", "Members API", "£1,440 for 1 MP", "Payments in kind are shown "
+                     "separately"):
         assert expected in text, expected
     for word in ("top earner", "highest", "richest", "influence", "ranked", "ranking"):
         assert not re.search(rf"\b{word}", text.lower()), word  # a sortable table, nothing more
     assert "/interests</loc>" in client.get("/sitemap-people.xml").text
+    cameron = client.get("/api/people/10777?part=interests").json()["earnings"]
+    assert cameron["total"] == 0 and cameron["in_kind"] == 1_440 and cameron["in_kind_entries"] == 1
 
 
 def test_when_the_setting_is_off_nothing_is_shown(indexed_settings, tmp_path):

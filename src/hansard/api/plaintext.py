@@ -897,7 +897,8 @@ def _window_text(d: dict[str, Any]) -> str:
 
 def earnings_notes_text(d: dict[str, Any]) -> str:
     return (f'<p class="small">{e(d["definition"])}</p>'
-            f'<p class="small muted">Read from the register on {e(fmt_date(d["read_on"]))}. {e(d["source"])} A '
+            + (f'<p class="small">{e(d["in_kind_definition"])}</p>' if d.get("in_kind_definition") else "")
+            + f'<p class="small muted">Read from the register on {e(fmt_date(d["read_on"]))}. {e(d["source"])} A '
             "registered interest is a declaration, not a finding of wrongdoing.</p>")
 
 
@@ -916,10 +917,15 @@ def earnings_text(d: dict[str, Any] | None) -> str:
              f"outside Parliament from {e(_window_text(d))}"
              + (f", from {d['payments']:,} payment{'s' if d['payments'] != 1 else ''} or ongoing "
                 f"arrangement{'s' if d['payments'] != 1 else ''}" if d.get("payments") else "") + ".</p>"]
+    if d.get("in_kind_entries"):
+        n = d["in_kind_entries"]
+        parts.append(f"<p>Payments in kind, at the value registered: <strong>{e(_pounds(d['in_kind']))}</strong>, from "
+                     f"{n:,} entr{'ies' if n != 1 else 'y'}. They are shown separately and are not in the total "
+                     "above.</p>")
     if d.get("unread"):
         n = len(d["unread"])
         parts.append(f"<p>{n} entr{'ies' if n != 1 else 'y'} could not be read, so {'are' if n != 1 else 'is'} "
-                     "not in the total:</p>" + _unread_list(d["unread"]))
+                     "not counted:</p>" + _unread_list(d["unread"]))
     if d.get("expected"):
         n = d["expected"]
         parts.append(f'<p class="small">{n} payment{"s" if n != 1 else ""} listed as expected but not yet received '
@@ -944,7 +950,13 @@ def interests_text(d: dict[str, Any]) -> str:
     a = d["all"]
     parts.append(f"<p>{a['declaring']:,} of {a['mps']:,} MPs registered outside earnings in those months, "
                  f"{e(_pounds(a['total']))} in all: {e(_pounds(a['average']))} per MP across all {a['mps']:,}.</p>")
-    parts.append('<h2>By party</h2><div class="table-wrap"><table class="admin-table earnings-table" data-sortable>'
+    if a.get("in_kind_declaring"):
+        parts.append(f"<p>Payments in kind, at the values registered, are shown separately and are not in those "
+                     f"totals: {e(_pounds(a['in_kind']))} for {a['in_kind_declaring']:,} "
+                     f"MP{'s' if a['in_kind_declaring'] != 1 else ''}.</p>")
+    parts.append('<h2 id="h-by-party">By party</h2>'
+                 '<div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-by-party">'
+                 '<table class="admin-table earnings-table" data-sortable>'
                  '<caption class="muted small">Each party’s MPs, how many registered any outside earnings, their total '
                  "and the average per MP (the total divided among all the party’s MPs).</caption><thead><tr>"
                  '<th scope="col" aria-sort="ascending" data-sort-type="text">Party</th>'
@@ -960,13 +972,36 @@ def interests_text(d: dict[str, Any]) -> str:
                      f'<td data-sort="{p["average"]}">{e(_pounds(p["average"]))}</td></tr>')
     parts.append(f'</tbody><tfoot><tr><th scope="row">All MPs</th><td>{a["mps"]:,}</td><td>{a["declaring"]:,}</td>'
                  f"<td>{e(_pounds(a['total']))}</td><td>{e(_pounds(a['average']))}</td></tr></tfoot></table></div>")
-    parts.append("<h2>Each MP</h2>"
-                 '<div class="table-wrap"><table class="admin-table earnings-table" data-sortable>'
-                 '<caption class="muted small">Each MP, by name; a heading sorts the table by that column.</caption>'
+    if a.get("in_kind_declaring"):
+        # a separate figure (decision 95), so a table of its own
+        parts.append('<h2 id="h-in-kind">Payments in kind by party</h2>'
+                     '<div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-in-kind">'
+                     '<table class="admin-table earnings-table" data-sortable>'
+                     '<caption class="muted small">Not in the totals above: each party’s MPs with any payment in kind, '
+                     "their value as registered and the average per MP (divided among all the party’s MPs)."
+                     "</caption><thead><tr>"
+                     '<th scope="col" aria-sort="ascending" data-sort-type="text">Party</th>'
+                     '<th scope="col" data-sort-type="number">MPs with any</th>'
+                     '<th scope="col" data-sort-type="number">In kind</th>'
+                     '<th scope="col" data-sort-type="number">Average per MP</th></tr></thead><tbody>')
+        for p in d["parties"]:
+            parts.append(f'<tr><th scope="row" data-sort="{e(p["party"])}">{e(p["party"])}</th>'
+                         f'<td data-sort="{p["in_kind_declaring"]}">{p["in_kind_declaring"]:,}</td>'
+                         f'<td data-sort="{p["in_kind"]}">{e(_pounds(p["in_kind"]))}</td>'
+                         f'<td data-sort="{p["in_kind_average"]}">{e(_pounds(p["in_kind_average"]))}</td></tr>')
+        parts.append(f'</tbody><tfoot><tr><th scope="row">All MPs</th><td>{a["in_kind_declaring"]:,}</td>'
+                     f"<td>{e(_pounds(a['in_kind']))}</td><td>{e(_pounds(a['in_kind_average']))}</td></tr></tfoot>"
+                     "</table></div>")
+    parts.append('<h2 id="h-each-mp">Each MP</h2>'
+                 '<div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-each-mp">'
+                 '<table class="admin-table earnings-table" data-sortable>'
+                 '<caption class="muted small">Each MP, by name; a heading sorts the table by that column. Payments in '
+                 "kind are not in outside earnings.</caption>"
                  "<thead><tr>"
                  '<th scope="col" aria-sort="ascending" data-sort-type="text">MP</th>'
                  '<th scope="col" data-sort-type="text" class="party-cell">Party</th>'
                  '<th scope="col" data-sort-type="number">Outside earnings</th>'
+                 '<th scope="col" data-sort-type="number">In kind</th>'
                  '<th scope="col" data-sort-type="number">Entries not read</th></tr></thead><tbody>')
     for m in d["mps"]:
         party = e(m.get("party") or "")
@@ -974,6 +1009,7 @@ def interests_text(d: dict[str, Any]) -> str:
                      f'<span class="party-inline muted small">{party}</span></th>'
                      f'<td class="party-cell">{party}</td>'
                      f'<td data-sort="{m["total"]}">{e(_pounds(m["total"]))}</td>'
+                     f'<td data-sort="{m["in_kind"]}">{e(_pounds(m["in_kind"])) if m["in_kind"] else ""}</td>'
                      f'<td data-sort="{len(m["unread"])}">{len(m["unread"]) or ""}</td></tr>')
     parts.append("</tbody></table></div>")
     unread = [m for m in d["mps"] if m["unread"]]
@@ -981,7 +1017,7 @@ def interests_text(d: dict[str, Any]) -> str:
     if unread:
         n = sum(len(m["unread"]) for m in unread)
         parts.append(f"<p>{n:,} entr{'ies' if n != 1 else 'y'} for {len(unread):,} MP{'s' if len(unread) != 1 else ''} "
-                     "could not be read, so they are not in the totals. In the register’s words:</p><ul>")
+                     "could not be read, so they are not counted. In the register’s words:</p><ul>")
         for m in unread:
             parts.append(f"<li>{_link(person_path(m), m['name'])}{_unread_list(m['unread'])}</li>")
         parts.append("</ul>")

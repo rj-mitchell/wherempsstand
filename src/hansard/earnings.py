@@ -16,11 +16,17 @@ The definition, in the words the pages use (``DEFINITION``):
   "Until" (or its role's "Until", or else the end of the 12 months).
 * Amounts are as the register states them, including payments the member says went to a company of theirs, to a
   charity or to their office budget. Hours are not used.
-* An entry this code cannot read (an amount that is not a sum in pounds, a payment with no date, a payment in kind,
-  an ongoing payment by the hour or the day, an ongoing payment whose note says its sum was backdated, has changed,
-  is for some other number of months or has not been paid yet, one that ends before it starts, or a line in another
-  form) is not guessed: it is counted as unread and
-  named on the member's page and on /interests, with the register's own words.
+* Payments in kind are a separate figure beside the total, never added to it (decision 95, the owner's answer of
+  8 December 2026): an entry with no sum of money at its start that describes what was given and states its
+  "value £…" ("Payment: Return flights …, value £9,017.87"; "Remuneration: The use of a car …, value £14,000 a
+  year"), as the register asks for a payment in kind. Its value, as the member stated it, is counted by the same
+  rules of dates as a payment in money. It includes travel and accommodation paid for, goods bought, the use of a
+  car or a property, and shares or share options at the value the member gave them.
+* An entry this code cannot read (an amount that is not a sum in pounds, a payment with no date, a payment in kind
+  with no value or more than one, shares with no value, an ongoing payment by the hour or the day, an ongoing
+  payment or a payment in kind whose note says its sum was backdated, has changed, is for some other number of
+  months or has not been paid yet, one that ends before it starts, or a line in another form) is not guessed: it
+  is counted as unread and named on the member's page and on /interests, with the register's own words.
 
 The total is rounded to the nearest pound only at the end. No AI.
 """
@@ -45,8 +51,15 @@ DEFINITION = (
     "counts for the months it covered in them, a month covered in part in proportion to its days. Amounts are as "
     "registered, including payments a member says went to their own company, to a charity or to their office. "
     "Payments the register lists as expected but not yet received, donations and other support (category 2), "
-    "gifts, visits, property and shareholdings are not counted. Entries the site cannot read are not guessed: they "
-    "are listed as not read."
+    "gifts, visits, property and shareholdings are not counted, nor are payments in kind, which are a separate "
+    "figure. Entries the site cannot read are not guessed: they are listed as not read."
+)
+IN_KIND = (
+    "Payments in kind are shown separately and are not in the total: entries in the same category that describe "
+    "what was given instead of a sum of money, such as travel and accommodation paid for, books bought, the use of "
+    "a car or a property, or shares, with the value the member registered for it. The value is the member’s own "
+    "figure, which may be an estimate or a valuation of shares. They are counted by the same rules of dates: a "
+    "one-off payment if it was received in the 12 months, an ongoing one for the months it covered in them."
 )
 SOURCE = ("The Register of Members’ Financial Interests, as the UK Parliament Members API gives it, under the Open "
           "Parliament Licence v3.0.")
@@ -54,6 +67,9 @@ SOURCE = ("The Register of Members’ Financial Interests, as the UK Parliament 
 MONTHS = {m: i for i, m in enumerate(calendar.month_name) if m}
 _DATE = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(" + "|".join(MONTHS) + r")\s+(\d{4})\b")
 _AMOUNT = re.compile(r"^£\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?![\d,])")
+# a payment in kind's stated value, as the register lays it out: "…, value £1,440" ("valued at" and "value as at" are
+# not it)
+_VALUE = re.compile(r"(?<![\w-])value (?=£)")
 _PERIOD = re.compile(r"^\s*(?:a|an|per)\s+(month|year|annum|quarter|week)\b", re.I)
 # an ongoing payment's note that says its sum is not simply so much for each period from "From" to "Until"
 _CONFLICT = re.compile(r"\bbackdated\b|\b(?:increased|decreased|reduced|changed|rose|fell) from\b|"
@@ -134,9 +150,11 @@ class Counted:
     until: date | None = None
     months: Fraction = Fraction(0)
     counted: Fraction = Fraction(0)
+    in_kind: bool = False  # a payment in kind, at its stated value: a separate figure
 
     def to_dict(self) -> dict[str, Any]:
-        return {"entry": self.entry, "role": self.role, "kind": self.kind, "amount": float(self.amount),
+        return {"entry": self.entry, "role": self.role, "kind": self.kind, "in_kind": self.in_kind,
+                "amount": float(self.amount),
                 "period": self.period, "received": self.received.isoformat() if self.received else None,
                 "from": self.start.isoformat() if self.start else None,
                 "until": self.until.isoformat() if self.until else None,
@@ -151,13 +169,30 @@ class Total:
 
     @property
     def exact(self) -> Fraction:
-        return sum((c.counted for c in self.counted), Fraction(0))
+        """The total in money."""
+        return sum((c.counted for c in self.counted if not c.in_kind), Fraction(0))
 
     @property
     def pounds(self) -> int:
         """Rounded to the nearest pound, a half pound up."""
-        x = self.exact
-        return int(x + Fraction(1, 2)) if x >= 0 else -int(-x + Fraction(1, 2))
+        return _round(self.exact)
+
+    @property
+    def kind_exact(self) -> Fraction:
+        """Payments in kind, at their stated values: never added to the total."""
+        return sum((c.counted for c in self.counted if c.in_kind), Fraction(0))
+
+    @property
+    def kind_pounds(self) -> int:
+        return _round(self.kind_exact)
+
+    def entries(self, in_kind: bool) -> int:
+        """How many payments or ongoing arrangements count something in the 12 months."""
+        return sum(1 for c in self.counted if c.counted and c.in_kind == in_kind)
+
+
+def _round(x: Fraction) -> int:
+    return int(x + Fraction(1, 2)) if x >= 0 else -int(-x + Fraction(1, 2))
 
 
 def is_earnings(category: str) -> bool:
@@ -206,23 +241,30 @@ def _one(out: Total, what: str, kid: dict[str, Any], w: tuple[date, date], paren
         return
     if text.startswith("Payment:"):
         found = _amount(text[len("Payment:"):])
-        if found is None:
-            return unread("no sum in pounds at the start of the entry, as for a payment in kind")
+        in_kind = found is None
+        if in_kind:
+            found = _in_kind(text, "Payment:")
+            if isinstance(found, str):
+                return unread(found)
         received = _date(_field(text, "Received on"))
         if received is None:
             return unread("no date received")
         counted = found[0] if w[0] <= received <= w[1] else Fraction(0)
-        out.counted.append(Counted(eid, what, "payment", found[0], None, received=received, counted=counted))
+        out.counted.append(Counted(eid, what, "payment", found[0], None, received=received, counted=counted,
+                                   in_kind=in_kind))
         return
     if text.startswith("Remuneration:"):
         found = _amount(text[len("Remuneration:"):])
-        if found is None:
-            return unread("no sum in pounds at the start of the entry, as for a payment in kind")
+        in_kind = found is None
+        if in_kind:
+            found = _in_kind(text, "Remuneration:")
+            if isinstance(found, str):
+                return unread(found)
         period = _PERIOD.match(found[1])
         if period is None:
             return unread("not so much a month, a year, a quarter or a week")
         unit = period.group(1).lower()
-        if _CONFLICT.search(re.split(r"[\r\n|]", found[1][period.end():])[0]):
+        if not in_kind and _CONFLICT.search(re.split(r"[\r\n|]", found[1][period.end():])[0]):
             return unread("its note says the sum was backdated, has changed, is for another period or is not yet paid")
         # its own dates; else its role's ("Role …: X / From: … Until: …"); else, for the start, when it was registered
         start = _date(_field(text, "From")) or _date(_field(parent, "From")) or _date(_registered(text))
@@ -237,9 +279,26 @@ def _one(out: Total, what: str, kid: dict[str, Any], w: tuple[date, date], paren
         months = months_covered(start, until, w)
         out.counted.append(Counted(eid, what, "ongoing", found[0], "year" if unit == "annum" else unit,
                                    start=start, until=until if until_text else None, months=months,
-                                   counted=found[0] * PER_MONTH[unit] * months))
+                                   counted=found[0] * PER_MONTH[unit] * months, in_kind=in_kind))
         return
     unread("not in a form the site reads")
+
+
+def _in_kind(text: str, label: str) -> tuple[Fraction, str] | str:
+    """A payment in kind's stated value and what follows it ("…, value £1,440"), or why it cannot be read. Its
+    words and notes (all but the date it was registered) are read for the same warnings as an ongoing payment's."""
+    body = text[len(label):]
+    values = list(_VALUE.finditer(body))
+    if not values:
+        return "no sum of money and no value stated, as for shares or a payment in kind not yet valued"
+    if len(values) > 1:
+        return "more than one value stated, so which was received cannot be told"
+    found = _amount(body[values[0].end():])
+    if found is None:
+        return "a value that is not a sum in pounds"
+    if _CONFLICT.search(re.sub(r"\(Registered [^)]*\)", "", body)):
+        return "its note says the value was backdated, has changed, is for another period or is not yet paid"
+    return found
 
 
 def _registered(text: str) -> str | None:
@@ -290,7 +349,7 @@ class Earnings:
         read_on = date.fromisoformat(self._data["read_on"])
         start, end = window(read_on)
         return {"read_on": read_on.isoformat(), "from": start.isoformat(), "to": end.isoformat(),
-                "definition": DEFINITION, "source": SOURCE}
+                "definition": DEFINITION, "in_kind_definition": IN_KIND, "source": SOURCE}
 
     def for_person(self, person_id: str) -> dict[str, Any] | None:
         if not self.ready():
@@ -299,16 +358,18 @@ class Earnings:
         if t is None:
             return None
         mnis = (self._data["members"].get(person_id) or {}).get("mnis")
-        return {**self.about(), "total": t.pounds, "payments": sum(1 for c in t.counted if c.counted),
+        return {**self.about(), "total": t.pounds, "payments": t.entries(False),
+                "in_kind": t.kind_pounds, "in_kind_entries": t.entries(True),
                 "expected": t.expected, "unread": t.unread,
                 "official": f"https://members.parliament.uk/member/{mnis}/registeredinterests" if mnis else None}
 
     def worked(self, person_id: str) -> dict[str, Any] | None:
-        """Each entry as counted, for checking (``scripts/earnings_workings.py``)."""
+        """Each entry as counted, for checking (docs/research/earnings-check-2026-12.md)."""
         if not self.ready() or person_id not in self._totals:
             return None
         t = self._totals[person_id]
-        return {"total": t.pounds, "exact": str(t.exact), "counted": [c.to_dict() for c in t.counted],
+        return {"total": t.pounds, "exact": str(t.exact), "in_kind": t.kind_pounds, "in_kind_exact": str(t.kind_exact),
+                "counted": [c.to_dict() for c in t.counted],
                 "unread": t.unread, "expected": t.expected}
 
     def everyone(self) -> list[tuple[str, int, int]]:
@@ -334,16 +395,19 @@ class Earnings:
             if not name:
                 continue
             mps.append({"number": number, "name": name, "slug": slug(name), "sort_name": name,
-                        "party": party or "No party recorded", "total": t.pounds, "unread": t.unread})
+                        "party": party or "No party recorded", "total": t.pounds, "in_kind": t.kind_pounds,
+                        "unread": t.unread})
         mps.sort(key=lambda m: m["name"])
         by_party: dict[str, list[dict[str, Any]]] = {}
         for m in mps:
             by_party.setdefault(m["party"], []).append(m)
 
         def summary(group: list[dict[str, Any]]) -> dict[str, Any]:
-            money = sum(m["total"] for m in group)
+            money, kind = sum(m["total"] for m in group), sum(m["in_kind"] for m in group)
             return {"mps": len(group), "declaring": sum(1 for m in group if m["total"] > 0), "total": money,
-                    "average": int(Fraction(money, len(group)) + Fraction(1, 2)) if group else 0}
+                    "average": _round(Fraction(money, len(group))) if group else 0,
+                    "in_kind_declaring": sum(1 for m in group if m["in_kind"] > 0), "in_kind": kind,
+                    "in_kind_average": _round(Fraction(kind, len(group))) if group else 0}
 
         parties = [{"party": p, **summary(g)} for p, g in sorted(by_party.items())]
         return {**self.about(), "mps": mps, "parties": parties, "all": summary(mps)}
