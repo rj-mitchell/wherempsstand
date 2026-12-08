@@ -7,6 +7,7 @@ import { Timeline } from "./components/Timeline";
 import { EdmList, type EdmRow } from "./components/EdmList";
 import { DirectorshipsSection, type MemberDirectorships } from "./components/Directorships";
 import { DonationsSection, type MemberDonations } from "./components/Donations";
+import { EarningsSection, type MemberEarnings } from "./components/Earnings";
 import { GroupsSection, type MemberGroup } from "./components/Groups";
 import { GROUPS_CAVEAT, PartyGroupList } from "./components/PartyGroups";
 import { ELSEWHERE, Elsewhere, type Link } from "./elsewhere";
@@ -86,6 +87,7 @@ interface PersonData {
   } | null;
   edms?: { tabled: number; signed: number; recent: EdmRow[] } | null;
   interests?: Interests | null;
+  earnings?: MemberEarnings | null; // outside earnings in the last 12 months (decision 95)
   donations?: MemberDonations | null;
   directorships?: MemberDirectorships | null;
   registers?: Interests[];
@@ -462,6 +464,7 @@ function Person({ number }: { number: string }) {
       {p.interests && (
         <InterestsSection interests={p.interests} name={p.name} isMP={p.current?.house === "commons"} />
       )}
+      {p.earnings && <EarningsSection e={p.earnings} />}
       {p.registers?.map((r) => (
         <InterestsSection key={r.register} interests={r} name={p.name} isMP={false} />
       ))}

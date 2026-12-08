@@ -133,6 +133,7 @@ export default defineConfig({
         debate: here("./debate.html"),
         division: here("./division.html"),
         lords: here("./lords.html"),
+        interests: here("./interests.html"),
         statutory: here("./statutory.html"),
         week: here("./week.html"),
         edms: here("./edms.html"),

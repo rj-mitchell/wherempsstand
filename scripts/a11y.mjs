@@ -24,7 +24,9 @@ const pages = ["/", "/about", "/methodology", "/glossary", "/developers", "/use-
   // peers' counts by session, a sortable table (docs/DECISIONS.md, 93)
   "/people/lords",
   // statutory instruments (docs/DECISIONS.md, 94): empty in the sample data, which has none
-  "/statutory-instruments"];
+  "/statutory-instruments",
+  // MPs' outside earnings, two sortable tables (docs/DECISIONS.md, 95): not found in the sample data, which has none
+  "/interests"];
 
 const repo = process.argv[3] ?? process.env.GITHUB_WORKSPACE ?? join(new URL(".", import.meta.url).pathname, "..");
 const fixtures = join(repo, "web", "src", "__tests__", "fixtures", "briefings");

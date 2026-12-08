@@ -29,8 +29,9 @@ ADDED_SETTINGS: dict[str, dict[str, Any]] = {
     "embedding": {"theme_similarity": 0.8},
 }
 # whole sections that came with the record of each briefing and the evaluation runs (wts-core docs/adr/0012)
-# and whether MP summaries are shown (decision 51), and how many statutory instruments an update reads (decision 94)
-ADDED_SECTIONS = ("logs", "alerts", "eval", "summaries", "statutory_instruments")
+# and whether MP summaries are shown (decision 51), how many statutory instruments an update reads (decision 94) and
+# whether MPs' outside earnings are shown (decision 95)
+ADDED_SECTIONS = ("logs", "alerts", "eval", "summaries", "statutory_instruments", "earnings")
 # and a table of prices for the larger model the base prices are for, so that every model the settings may name
 # has prices of its own (the site now refuses to start with a model it has none for)
 ADDED_MODELS = {"claude-opus-5-5": {"price_input_per_mtok": 4.0, "price_output_per_mtok": 20.0,

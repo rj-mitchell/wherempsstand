@@ -85,6 +85,7 @@ from hansard.api.plaintext import (
     group_text,
     groups_list_text,
     inquiry_text,
+    interests_text,
     lords_text,
     people_list_text,
     person_text,
@@ -387,7 +388,7 @@ EMPTY_PAGE = "<!doctype html><html><head></head><body></body></html>"
 # the built pages that are only frames for one item, filled in from their address (/people/<number>/<name> uses
 # person.html): at their own address (/person, /bill.html) they are empty, so they answer 404, not an empty page
 TEMPLATES = {"person", "bill", "debate", "committee", "inquiry", "evidence", "edm", "group", "devolvedday", "week",
-             "division", "lords", "statutory"}
+             "division", "lords", "statutory", "interests"}
 CLOSED = ("resolved", "dismissed")  # how a report may be closed
 WITHDRAWN_BY_AUTHOR = "Withdrawn by the author."  # the note of a withdrawal, when the owner gives none
 WITHDRAWN = "This briefing has been withdrawn."  # what a withdrawn briefing's address says
@@ -2056,7 +2057,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         if not pid:
             raise HTTPException(404, "There is no member with that number.")
         interests, registers = get_register().for_person(pid), get_registers().for_person(pid)
-        return {"interests": interests, "registers": registers,
+        return {"interests": interests, "registers": registers, "earnings": get_earnings().for_person(pid),
                 "donations": get_donations().for_person(pid), "groups": get_groups().for_person(pid),
                 "directorships": _mark_declared(get_directorships().for_person(pid),
                                                json.dumps([interests, registers], default=str))}
@@ -2145,6 +2146,46 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         if d is None:
             raise HTTPException(404, "There is no session of that name.")
         return d
+
+    # outside earnings in the last 12 months, from the register (docs/DECISIONS.md, 95)
+    def get_earnings():
+        from hansard.earnings import Earnings
+
+        with lock:
+            if "earnings" not in holder:
+                holder["earnings"] = Earnings(settings.data_dir,
+                                              enabled=bool(settings.section("earnings").get("shown", True)))
+        return holder["earnings"]
+
+    def earnings_table() -> dict[str, Any] | None:
+        e = get_earnings()
+        if not e.ready():
+            return None
+        return e.table(get_people().commons_names(e.ids()))
+
+    @app.get("/api/interests/earnings")
+    def earnings_api():
+        """Every MP's outside earnings in the last 12 months, as registered (the register's category 1), with each
+        party's total and average per MP and the entries not read. Free: no AI."""
+        d = remembered(f"earnings:{get_earnings().version}", earnings_table, ttl=3600)
+        if d is None:
+            raise HTTPException(404, "Outside earnings are not shown.")
+        return d
+
+    @app.get("/interests", include_in_schema=False)
+    def interests_page(request: Request):
+        base = str(request.base_url).rstrip("/")
+        d = remembered(f"earnings:{get_earnings().version}", earnings_table, ttl=3600)
+        if d is None:
+            return not_found("interests", f"{base}/interests")
+        page = page_with_meta(
+            template("interests"), title="MPs’ outside earnings | Where MPs Stand",
+            description=f"Payments MPs registered as received for work outside Parliament from {fmt_date(d['from'])} "
+                        f"to {fmt_date(d['to'])}: each MP’s total, each party’s total and average per MP, and what is "
+                        "counted.",
+            url=base + "/interests", image=None, noindex=False,
+            data=structured(breadcrumbs(base, [("MPs and peers", "/people"), ("Outside earnings", "/interests")])))
+        return html(with_text(page, readable(lambda: interests_text(d))))
 
     def lords_page(request: Request, session: str | None):
         d = lords_activity(session)
@@ -2311,7 +2352,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             activity or {"voting": remembered(f"person:{number}:voting", lambda: pp.voting(pid)),
                          # the counts by session, once worked out for everyone (decision 93)
                          "sessions": pp.activity.for_person(pid) if pp.activity.ready() else None},
-            None if activity else remembered(f"person:{number}:debates", lambda: pp.recent_debates(pid))))
+            None if activity else remembered(f"person:{number}:debates", lambda: pp.recent_debates(pid)),
+            earnings=get_earnings().for_person(pid)))
         page_url = f"{base}/people/{info['number']}/{info['slug']}"
         current = info.get("current") or {}
         office = next((o["title"] for o in info.get("offices") or [] if not o.get("end")), None)
@@ -2379,7 +2421,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         sessions = get_people().activity.sessions
         lords = [(f"{base}/people/lords", None)] + [
             (base + session_path(x.name), None) for x in sessions[:-1] if x.to_day >= date(1999, 11, 1)]
-        return sitemap([(f"{base}/people", None), (f"{base}/people/former", None), *lords]
+        earnings = [(f"{base}/interests", None)] if get_earnings().ready() else []  # decision 95
+        return sitemap([(f"{base}/people", None), (f"{base}/people/former", None), *lords, *earnings]
                        + [(f"{base}/people/{p['number']}/{p['slug']}", spoke.get(p["number"])) for p in people],
                        "people")
 

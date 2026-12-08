@@ -135,7 +135,7 @@ MINISTERS_NOTE = "Ministers vote with the government under collective responsibi
 
 
 def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
-                recent: list[dict[str, Any]] | None = None) -> str:
+                recent: list[dict[str, Any]] | None = None, earnings: dict[str, Any] | None = None) -> str:
     """A member's page. Their latest contributions when they are at hand; otherwise the debates they last spoke in
     (``recent``), which are quick to find."""
     parts = [f"<h1>{e(core['name'])}</h1>", f"<p>{e(core.get('status') or '')}.</p>",
@@ -189,6 +189,7 @@ def person_text(core: dict[str, Any], activity: dict[str, Any] | None,
             parts.append(f"<p>{MINISTERS_NOTE}</p>")
     if (activity or {}).get("sessions"):
         parts.append(sessions_text(activity["sessions"]))  # type: ignore[index]
+    parts.append(earnings_text(earnings))
     return "".join(parts)
 
 
@@ -883,3 +884,110 @@ def statutory_list_text(rows: list[dict[str, Any]], years: list[str], year: str 
         parts.append("<p class=\"muted\">No statutory instruments have been read from Parliament’s data yet.</p>")
     return "".join(parts)
 
+
+# Outside earnings (docs/DECISIONS.md, 95): plain totals from the register, with what they count
+
+def _pounds(n: int | float) -> str:
+    return f"£{n:,.0f}"
+
+
+def _window_text(d: dict[str, Any]) -> str:
+    return f"{fmt_date(d['from'])} to {fmt_date(d['to'])}"
+
+
+def earnings_notes_text(d: dict[str, Any]) -> str:
+    return (f'<p class="small">{e(d["definition"])}</p>'
+            f'<p class="small muted">Read from the register on {e(fmt_date(d["read_on"]))}. {e(d["source"])} A '
+            "registered interest is a declaration, not a finding of wrongdoing.</p>")
+
+
+def _unread_list(unread: list[dict[str, Any]]) -> str:
+    return "<ul>" + "".join(
+        f"<li>{e(u['role'])}: “{e(u['text'])}” <span class=\"muted small\">({e(u['why'])})</span></li>"
+        for u in unread) + "</ul>"
+
+
+def earnings_text(d: dict[str, Any] | None) -> str:
+    """An MP's outside earnings in the last 12 months, with what the total counts."""
+    if not d:
+        return ""
+    parts = ['<h2 id="h-earnings">Outside earnings in the last 12 months</h2>',
+             f"<p><strong>{e(_pounds(d['total']))}</strong> registered as received for employment and earnings "
+             f"outside Parliament from {e(_window_text(d))}"
+             + (f", from {d['payments']:,} payment{'s' if d['payments'] != 1 else ''} or ongoing "
+                f"arrangement{'s' if d['payments'] != 1 else ''}" if d.get("payments") else "") + ".</p>"]
+    if d.get("unread"):
+        n = len(d["unread"])
+        parts.append(f"<p>{n} entr{'ies' if n != 1 else 'y'} could not be read, so {'are' if n != 1 else 'is'} "
+                     "not in the total:</p>" + _unread_list(d["unread"]))
+    if d.get("expected"):
+        n = d["expected"]
+        parts.append(f'<p class="small">{n} payment{"s" if n != 1 else ""} listed as expected but not yet received '
+                     f'{"are" if n != 1 else "is"} not counted.</p>')
+    parts.append(earnings_notes_text(d))
+    if d.get("official"):
+        parts.append(f'<p class="small">{_link(d["official"], "The entries on the UK Parliament website")}. '
+                     f'{_link("/interests", "Every MP’s total, and by party")}.</p>')
+    return "".join(parts)
+
+
+def interests_text(d: dict[str, Any]) -> str:
+    """Every MP's outside earnings in the last 12 months, by party and one by one, in tables the page's script can
+    sort (``data-sortable``); without scripts, by name."""
+    w = _window_text(d)
+    parts = ['<p class="page-context">Registered interests</p>', "<h1>MPs’ outside earnings</h1>",
+             f'<p class="wts-lede">Payments MPs registered as received for employment and earnings outside '
+             f"Parliament from {e(w)}, from the Register of Members’ Financial Interests.</p>"]
+    if not d.get("mps"):
+        parts.append('<p class="muted">The register has not been read yet.</p>')
+        return "".join(parts)
+    a = d["all"]
+    parts.append(f"<p>{a['declaring']:,} of {a['mps']:,} MPs registered outside earnings in those months, "
+                 f"{e(_pounds(a['total']))} in all: {e(_pounds(a['average']))} per MP across all {a['mps']:,}.</p>")
+    parts.append('<h2>By party</h2><div class="table-wrap"><table class="admin-table earnings-table" data-sortable>'
+                 '<caption class="muted small">Each party’s MPs, how many registered any outside earnings, their total '
+                 "and the average per MP (the total divided among all the party’s MPs).</caption><thead><tr>"
+                 '<th scope="col" aria-sort="ascending" data-sort-type="text">Party</th>'
+                 '<th scope="col" data-sort-type="number">MPs</th>'
+                 '<th scope="col" data-sort-type="number">MPs with any</th>'
+                 '<th scope="col" data-sort-type="number">Total</th>'
+                 '<th scope="col" data-sort-type="number">Average per MP</th></tr></thead><tbody>')
+    for p in d["parties"]:
+        parts.append(f'<tr><th scope="row" data-sort="{e(p["party"])}">{e(p["party"])}</th>'
+                     f'<td data-sort="{p["mps"]}">{p["mps"]:,}</td>'
+                     f'<td data-sort="{p["declaring"]}">{p["declaring"]:,}</td>'
+                     f'<td data-sort="{p["total"]}">{e(_pounds(p["total"]))}</td>'
+                     f'<td data-sort="{p["average"]}">{e(_pounds(p["average"]))}</td></tr>')
+    parts.append(f'</tbody><tfoot><tr><th scope="row">All MPs</th><td>{a["mps"]:,}</td><td>{a["declaring"]:,}</td>'
+                 f"<td>{e(_pounds(a['total']))}</td><td>{e(_pounds(a['average']))}</td></tr></tfoot></table></div>")
+    parts.append("<h2>Each MP</h2>"
+                 '<div class="table-wrap"><table class="admin-table earnings-table" data-sortable>'
+                 '<caption class="muted small">Each MP, by name; a heading sorts the table by that column.</caption>'
+                 "<thead><tr>"
+                 '<th scope="col" aria-sort="ascending" data-sort-type="text">MP</th>'
+                 '<th scope="col" data-sort-type="text" class="party-cell">Party</th>'
+                 '<th scope="col" data-sort-type="number">Outside earnings</th>'
+                 '<th scope="col" data-sort-type="number">Entries not read</th></tr></thead><tbody>')
+    for m in d["mps"]:
+        party = e(m.get("party") or "")
+        parts.append(f'<tr><th scope="row" data-sort="{e(m["sort_name"])}">{_link(person_path(m), m["name"])}'
+                     f'<span class="party-inline muted small">{party}</span></th>'
+                     f'<td class="party-cell">{party}</td>'
+                     f'<td data-sort="{m["total"]}">{e(_pounds(m["total"]))}</td>'
+                     f'<td data-sort="{len(m["unread"])}">{len(m["unread"]) or ""}</td></tr>')
+    parts.append("</tbody></table></div>")
+    unread = [m for m in d["mps"] if m["unread"]]
+    parts.append("<h2>Entries not read</h2>")
+    if unread:
+        n = sum(len(m["unread"]) for m in unread)
+        parts.append(f"<p>{n:,} entr{'ies' if n != 1 else 'y'} for {len(unread):,} MP{'s' if len(unread) != 1 else ''} "
+                     "could not be read, so they are not in the totals. In the register’s words:</p><ul>")
+        for m in unread:
+            parts.append(f"<li>{_link(person_path(m), m['name'])}{_unread_list(m['unread'])}</li>")
+        parts.append("</ul>")
+    else:
+        parts.append("<p>None: every entry was read.</p>")
+    parts.append("<h2>What is counted</h2>" + earnings_notes_text(d))
+    parts.append('<p class="small">See also <a href="/methodology#earnings">how the totals are worked out</a> and '
+                 'each MP’s page, which lists their registered interests in full.</p>')
+    return "".join(parts)

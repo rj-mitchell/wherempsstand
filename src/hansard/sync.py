@@ -365,6 +365,18 @@ def _run_sync(settings: Settings, *, fetch: bool = True, embed_minutes: float | 
                 except Exception as exc:
                     log.warning("Lords interests not updated: %s", exc)
                     stats["interests"]["lords"] = {"error": str(exc)[:200]}
+                # each sitting MP's entries as the Members API gives them, weekly: the outside earnings totals
+                # (docs/DECISIONS.md, 95)
+                from hansard.sources.earnings import FILE as EARNINGS_FILE
+                from hansard.sources.earnings import refresh as refresh_earnings
+                from hansard.sources.earnings import sitting_mps
+
+                try:
+                    stats["interests"]["earnings"] = refresh_earnings(settings.data_dir / EARNINGS_FILE,
+                                                                      sitting_mps(con))
+                except Exception as exc:
+                    log.warning("MPs' register entries (Members API) not updated: %s", exc)
+                    stats["interests"]["earnings"] = {"error": str(exc)[:200]}
                 stats["interests"]["devolved"] = refresh_devolved(settings.data_dir)
                 stats["interests"]["seconds"] = round(time.time() - t, 1)
             except Exception as exc:  # never let an outside service stop the sync

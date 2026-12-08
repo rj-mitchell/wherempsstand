@@ -207,6 +207,11 @@ donate_url = "https://wheretheystand.uk/donate"
 measurement = false
 tag = ""
 
+[earnings]
+# MPs' outside earnings in the last 12 months, from the register as the Members API gives it (docs/DECISIONS.md, 95):
+# whether each MP's page and /interests show the totals. The entries are read weekly either way.
+shown = true
+
 [statutory_instruments]
 # A page for each statutory instrument (docs/DECISIONS.md, 94), from Parliament's statutory instruments data. Each
 # update reads the list and then the details of up to per_run instruments, one request a second (two each): those

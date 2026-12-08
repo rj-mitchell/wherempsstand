@@ -3615,23 +3615,29 @@ th[aria-sort="descending"] .sort-button::after {
 .session-links {
   columns: 12rem;
 }
-/* on a phone the Lords' list keeps to the screen: the party goes under the name, and the cells are closer */
+/* on a phone the Lords' list and the list of MPs' earnings keep to the screen: the party goes under the name, and
+   the cells are closer */
 .party-inline {
   display: none;
 }
 @media (width < 40rem) {
-  .lords-table .party-cell {
+  .lords-table .party-cell,
+  .earnings-table .party-cell {
     display: none;
   }
-  .lords-table .party-inline {
+  .lords-table .party-inline,
+  .earnings-table .party-inline {
     display: block;
     font-weight: normal;
   }
   .lords-table th,
-  .lords-table td {
+  .lords-table td,
+  .earnings-table th,
+  .earnings-table td {
     padding-inline: 0.25rem;
   }
-  .lords-table thead th {
+  .lords-table thead th,
+  .earnings-table thead th {
     hyphens: auto;
   }
 }

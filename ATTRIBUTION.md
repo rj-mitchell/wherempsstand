@@ -76,6 +76,12 @@ Northern Ireland Assembly come from the copies published by [TheyWorkForYou](htt
 [Members API](https://members-api.parliament.uk/), under the Open Parliament Licence v3.0 and the equivalent
 licences of the devolved parliaments.
 
+## Outside earnings
+
+Each sitting MP's entries in the Register of Members' Financial Interests, from which the totals of outside earnings
+are worked out, come from the UK Parliament [Members API](https://members-api.parliament.uk/) (`RegisteredInterests`),
+under the Open Parliament Licence v3.0, read weekly for each sitting MP, one request at a time.
+
 ## Political donations
 
 Donations to MPs and to their local parties come from the
