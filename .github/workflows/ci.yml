@@ -37,7 +37,7 @@ jobs:
   kit:
     uses: rj-mitchell/wts-core/.github/workflows/kit.yml@v0.4.2
     with:
-      version: "2.11.0"
+      version: "2.11.1"
       site: mps
       path: web/public/family
 
