@@ -344,5 +344,15 @@ def without_public_office(flags: list[dict[str, Any]] | None) -> list[dict[str, 
     return out
 
 
+def cited_only(flags: list[dict[str, Any]] | None, answer: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The flags a reader is shown with a briefing: only those on a source the briefing cites, in a passage whose
+    citation passed the check, and none on a "No records found." answer or on one with no answer. A flag on a
+    source that was retrieved but not cited named a member the briefing never mentions (docs/DECISIONS.md, 86)."""
+    if not flags or not answer or answer.get("no_records"):
+        return []
+    cited = {n for seg in answer.get("segments") or [] if seg.get("status") == "cited" for n in seg.get("sources") or []}
+    return [f for f in flags if f.get("source") in cited]
+
+
 def pid_of(people: dict[str, Any], source: int) -> str | None:
     return next((pid for pid, p in people.items() for c in p["contributions"] if c["source"] == source), None)

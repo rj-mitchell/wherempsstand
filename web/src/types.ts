@@ -349,10 +349,17 @@ export interface InterestFlag {
   }[];
 }
 
-/** The sources with each one's interest flag attached. */
-export function withInterests(sources: SourceCard[], flags: InterestFlag[] | null | undefined): SourceCard[] {
-  if (!flags?.length) return sources;
-  const by = new Map(flags.map((f) => [f.source, f]));
+/** The sources with each one's interest flag attached: only on a source the briefing cites (in a passage whose
+ * citation passed the check), and none on a "No records found." answer or where there is no answer
+ * (docs/DECISIONS.md, 86). The server sends only those; this keeps the page to the same rule. */
+export function withInterests(
+  sources: SourceCard[],
+  flags: InterestFlag[] | null | undefined,
+  answer: Answer | null | undefined,
+): SourceCard[] {
+  if (!flags?.length || !answer || answer.no_records) return sources;
+  const cited = new Set(answer.segments.filter((s) => s.status === "cited").flatMap((s) => s.sources));
+  const by = new Map(flags.filter((f) => cited.has(f.source)).map((f) => [f.source, f]));
   return sources.map((s) => (by.has(s.n) ? { ...s, interest: by.get(s.n) } : s));
 }
 

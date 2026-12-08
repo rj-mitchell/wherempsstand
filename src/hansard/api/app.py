@@ -113,7 +113,7 @@ from hansard.devolution import notes_for
 from hansard.engine import Engine, Scope
 from hansard.rag import prompts
 from hansard.rag.checks import as_shown
-from hansard.rag.interests import without_public_office
+from hansard.rag.interests import cited_only, without_public_office
 from hansard.rag.pipeline import AskRequest, Pipeline
 from hansard.rag.query_parse import ITL1_REGIONS, QueryPlan, parse_model
 from hansard.rag.query_parse import system_prompt as query_parse_instructions
@@ -463,8 +463,10 @@ class SiteHooks(Hooks):
             self.parts.cache.delete_briefing(taken_down[0])
             return [*(e for e in hit if e.get("type") in ("plan", "sources")),
                     {"type": "final", "answer": None, "usage": None, "note": taken_down[1]}]
-        if hit and hit[-1].get("interests"):  # saved before posts in government were left out
-            hit[-1] = {**hit[-1], "interests": without_public_office(hit[-1]["interests"])}
+        if hit and hit[-1].get("interests"):  # saved before posts in government, or uncited sources, were left out
+            hit[-1] = {**hit[-1], "interests": cited_only(without_public_office(hit[-1]["interests"]),
+                                                          hit[-1].get("answer"))}
+        hit = [e for e in hit if e.get("type") != "interests"]  # cached before flags waited for the final event
         final = hit[-1]
         if final.get("answer") and not final["answer"].get("no_records") and not final.get("briefing_id"):
             # cached before shareable links existed: give it an address now, and remember it

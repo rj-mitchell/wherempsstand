@@ -34,6 +34,7 @@ from hansard.groups import group_names
 from hansard.messages import MESSAGES, NO_MODEL
 from hansard.rag.answer import briefing_request
 from hansard.rag.checks import checked
+from hansard.rag.interests import cited_only
 from hansard.rag.prompts import NO_RECORDS
 from hansard.rag.query_parse import (
     QueryPlan,
@@ -766,10 +767,6 @@ class Pipeline:
                         final = ev
                     else:
                         yield to_reader(ev)  # text and citations, as they are written
-                    if interests is not None and flags is None and interests.done():
-                        flags = interests.result()
-                        if flags[0]:
-                            yield {"type": "interests", "interests": flags[0]}
             finally:
                 stream.close()  # if the reader has gone, this stops the model: nothing more is written or paid for
             current_stages().mark("written")  # for the record of this briefing: when the model finished
@@ -777,10 +774,8 @@ class Pipeline:
                 yield {"type": "error", "message": MESSAGES.model_declined}
                 return
             yield {"type": "progress", "step": "checking"}
-            if interests is not None and flags is None:
+            if interests is not None:
                 flags = interests.result()
-                if flags[0]:
-                    yield {"type": "interests", "interests": flags[0]}
         finally:
             pool.shutdown(wait=False)
         # Every check, in the family's one order (rag/checks.py): each citation looked up in its source; "Across the
@@ -789,8 +784,10 @@ class Pipeline:
         if keep is not None:
             keep(request.documents, final.blocks, tuple(str(s.meta.get("heading") or "") for s in sources))
         answer = checked(blocks_as_today(final), sources)
+        # flags only on the sources the briefing cites, and none on "No records found." (the check ran on every
+        # source found, while the briefing was written, so it is sent with the final event, not before)
         yield {"type": "final", "answer": answer, "usage": final.usage.as_stored(), "model": final.model,
-               "stop_reason": final.stop_reason, "interests": (flags or ([], None))[0],
+               "stop_reason": final.stop_reason, "interests": cited_only((flags or ([], None))[0], answer),
                "interests_usage": flags[1].as_stored() if flags and flags[1] is not None else None}
 
 

@@ -20,7 +20,7 @@ from wts_core.ports import SYSTEM_RANDOM, Random
 from wts_core.usage import BriefingArchive, SavedBriefing, SavedBriefings, alphabet_id
 
 from hansard.rag.checks import shown_again
-from hansard.rag.interests import without_public_office
+from hansard.rag.interests import cited_only, without_public_office
 from hansard.store.state import StateDB, utcnow
 
 # no 0/o or 1/l, so an address read aloud or retyped is not misread; 10 characters is about 50 bits
@@ -146,8 +146,9 @@ def public_view(b: dict[str, Any]) -> dict[str, Any]:
         "candidates": sources.get("candidates"),
         "semantic": sources.get("semantic"),
         "evidence": sources.get("evidence"),
-        "answer": shown_again(final.get("answer")),
-        "interests": without_public_office(final.get("interests")),
+        "answer": (answer := shown_again(final.get("answer"))),
+        # a briefing saved before 8 December 2026 may hold flags on sources it does not cite (decision 86)
+        "interests": cited_only(without_public_office(final.get("interests")), answer),
     }
 
 
