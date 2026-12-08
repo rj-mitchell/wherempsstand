@@ -138,7 +138,8 @@ function BySession({ a }: { a: SessionActivity }) {
   return (
     <section aria-labelledby="h-sessions">
       <h2 id="h-sessions">By session</h2>
-      <div className="table-wrap">
+      {/* on the narrowest screens the table scrolls sideways: a region the keyboard can reach and scroll */}
+      <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-sessions">
         <table className="admin-table activity-table">
           <caption className="muted small">
             Votes, spoken contributions and written questions in each session they sat in, newest first.

@@ -715,7 +715,8 @@ def sessions_text(activity: dict[str, Any]) -> str:
     if not rows:
         return ""
     parts = ['<h2 id="h-sessions">By session</h2>',
-             '<div class="table-wrap"><table class="admin-table activity-table"><caption class="muted small">'
+             '<div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-sessions">'
+             '<table class="admin-table activity-table"><caption class="muted small">'
              "Votes, spoken contributions and written questions in each session they sat in, newest first."
              '</caption><thead><tr><th scope="col">Session</th>'
              + "".join(f'<th scope="col">{e(label)}</th>' for _, label in ACTIVITY_COLUMNS) + "</tr></thead><tbody>"]
