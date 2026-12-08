@@ -513,7 +513,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "typer", specifier = ">=0.12" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
-    { name = "wts-core", extras = ["cli", "offsite", "duckdb", "ai", "cards"], url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.1/wts_core-0.4.1-py3-none-any.whl" },
+    { name = "wts-core", extras = ["cli", "offsite", "duckdb", "ai", "cards"], url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.2/wts_core-0.4.2-py3-none-any.whl" },
 ]
 provides-extras = ["embed"]
 
@@ -2097,10 +2097,10 @@ wheels = [
 
 [[package]]
 name = "wts-core"
-version = "0.4.1"
-source = { url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.1/wts_core-0.4.1-py3-none-any.whl" }
+version = "0.4.2"
+source = { url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.2/wts_core-0.4.2-py3-none-any.whl" }
 wheels = [
-    { url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.1/wts_core-0.4.1-py3-none-any.whl", hash = "sha256:082150cd1a34498a4f7687251dc2d0c59fd2604c53a1bf3cbe39e7288f480a59" },
+    { url = "https://github.com/rj-mitchell/wts-core/releases/download/v0.4.2/wts_core-0.4.2-py3-none-any.whl", hash = "sha256:2350554aa18d333228269b069989ecb9230407b11258d5ec481c0a814a6963ea" },
 ]
 
 [package.optional-dependencies]

@@ -280,6 +280,28 @@ CLAIMS_NOW = (
 )
 
 
+# wts-core 0.4.2 (checks version 4): the British-spelling pass keeps, in a cited passage, every word the record's
+# cited text spells as it is, so that a quotation whose marks are missing or unmatched keeps the record's spelling.
+# In the one recorded briefing this changes, the site's own "organization" is spelt as the cited record spells it,
+# and is kept; "criticized", which the record does not have, is still respelt. Each pair is the passage's words as
+# they are now, then as they were recorded.
+SPELT_AS_THE_RECORD = {
+    "American spelling in the site's words, and in a quotation": (
+        "Mr Benn criticised the organization of the courts,", "Mr Benn criticised the organisation of the courts,"),
+}
+
+
+def spelt_then(answer: dict[str, Any], name: str) -> dict[str, Any]:
+    """A checked answer as the spelling pass wrote it before wts-core 0.4.2: the words of ``SPELT_AS_THE_RECORD``
+    for this briefing put back as they were recorded, in its passages and its markdown. Each must be there."""
+    if name not in SPELT_AS_THE_RECORD:
+        return answer
+    now, then = SPELT_AS_THE_RECORD[name]
+    assert sum(s["text"].count(now) for s in answer["segments"]) == answer["markdown"].count(now) == 1, name
+    return {**answer, "markdown": answer["markdown"].replace(now, then),
+            "segments": [{**s, "text": s["text"].replace(now, then)} for s in answer["segments"]]}
+
+
 def judged_then(answer: dict[str, Any], moved: list[str] | None = None) -> dict[str, Any]:
     """A checked answer as version 1 of the rules judged it: each passage of ``CLAIMS_NOW`` that is a point to
     check now put back as a join, and the counts of the answer worked out again as the package does when it judges
@@ -388,10 +410,11 @@ def test_the_local_settings_file_is_written_byte_for_byte_as_before(tmp_path):
 
 
 def test_the_checks_report_each_briefing_as_before():
-    """Twelve briefings as the model might write them, through every check. Two differences, on purpose: each
+    """Twelve briefings as the model might write them, through every check. Three differences, on purpose: each
     answer now carries ``rules``, the version of the checking rules that wrote it (wts-core's
-    to_dict() writes today's keys and then rules); and under version 2 of the rules the uncited claim of one
-    (``CLAIMS_NOW``) is a point to check, where version 1 took it for a join."""
+    to_dict() writes today's keys and then rules); under version 2 of the rules the uncited claim of one
+    (``CLAIMS_NOW``) is a point to check, where version 1 took it for a join; and since wts-core 0.4.2 a word of a
+    cited passage spelt as its record spells it keeps that spelling (``SPELT_AS_THE_RECORD``)."""
     from wts_core.checks import RULES_VERSION
 
     from hansard.rag.checks import checked
@@ -402,9 +425,9 @@ def test_the_checks_report_each_briefing_as_before():
     assert [c["name"] for c in golden] == [c["name"] for c in shared.CHECK_CASES]
     for was, case in zip(golden, shared.CHECK_CASES, strict=True):
         answer = dict(checked(case["blocks"], sources))
-        assert list(answer)[-1] == "rules" and answer.pop("rules") == RULES_VERSION == 3, case["name"]
+        assert list(answer)[-1] == "rules" and answer.pop("rules") == RULES_VERSION == 4, case["name"]
         moved: list[str] = []
-        assert judged_then(answer, moved) == was["answer"], case["name"]
+        assert spelt_then(judged_then(answer, moved), case["name"]) == was["answer"], case["name"]
         assert moved == (list(CLAIMS_NOW[:1]) if case["name"] == "a cited claim, a lead-in and an uncited claim"
                          else []), case["name"]
 
@@ -446,13 +469,14 @@ def test_a_saved_briefing_is_shown_as_before_with_its_flags_judged_again():
 def test_a_briefing_written_under_todays_rules_is_shown_as_it_was_saved():
     """A briefing stamped with today's rules is left alone when it is shown again:
     judging it again could only repeat, less well informed, what the verifier did when it was written. Today's
-    rules are version 3 (wts-core 0.4.1, which no longer ends a sentence at a single initial); one stamped with an
-    earlier version is judged again, as one with no stamp is."""
+    rules are version 4 (wts-core 0.4.2: an empty cited block cites the sentence before it, the venue and date after
+    a citation is a join, and a "no records" answer has no quotation checked); one stamped with an earlier version is
+    judged again, as one with no stamp is."""
     from wts_core.checks import RULES_VERSION
 
     from hansard.rag.checks import shown_again
 
-    assert RULES_VERSION == 3
+    assert RULES_VERSION == 4
     stamped = shown_again({**shared.an_answer(), "rules": RULES_VERSION})
     assert [s["status"] for s in stamped["segments"]] == ["cited", "unsupported", "cited", "unsupported"]
     assert stamped["unsupported_segments"] == 2 and stamped["grounded_ratio"] == 0.5
