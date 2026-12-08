@@ -1,0 +1,50 @@
+# Everyday words for what the record calls something else (the research plan of 8 December 2026, M3;
+# docs/DECISIONS.md, 91). Read before a question is parsed (src/hansard/rag/everyday.py): each phrase found is told
+# to the model that reads the question, which still reads the question itself, and applied by the built-in rules
+# when no model is used.
+#
+#   phrases   what a reader may type, lower case; matched as whole words, with or without a final "s" or "'s"
+#   means     what it means in the record, as the model is told it
+#   search    words added to what is searched for (optional)
+#   votes     true for a question about how members voted (optional)
+#   see       the site's own page that answers it, with see_text, shown under the reading of the question
+
+[[words]]
+phrases = ["second job", "outside earnings", "outside income", "outside work", "side hustle", "side gig",
+           "moonlighting", "paid work outside parliament"]
+means = "members' paid work and other interests outside Parliament, as declared in the Register of Members' Financial Interests"
+search = "outside interests paid employment register of members' financial interests"
+see = "/people"
+see_text = "Each member's registered interests, including outside earnings, are on their page."
+
+[[words]]
+phrases = ["freebie", "free ticket", "gifts and hospitality", "corporate hospitality", "perk"]
+means = "gifts, benefits and hospitality declared in the Register of Members' Financial Interests"
+search = "gifts hospitality register of interests"
+see = "/people"
+see_text = "Each member's registered gifts and hospitality are on their page."
+
+[[words]]
+phrases = ["who funds", "who bankrolls", "bankrolled", "donations to mps", "donors to mps"]
+means = "donations to members for their work as MPs, as reported to the Electoral Commission"
+search = "donations donors"
+see = "/donations"
+see_text = "Donations to MPs, by donor, are on the donations page."
+
+[[words]]
+phrases = ["how did my mp vote", "how has my mp voted", "how does my mp vote", "my mp's votes", "my mp's voting record",
+           "how my mp voted"]
+means = "how the reader's own MP voted; the reader has not said who their MP is"
+votes = true
+see = "/people#your-mp"
+see_text = "Find your MP by postcode: every vote they cast is on their page."
+
+[[words]]
+phrases = ["voting record", "how they voted", "what they voted for"]
+means = "how members voted in divisions"
+votes = true
+
+[[words]]
+phrases = ["lobbying", "lobbyist", "cash for questions", "paid advocacy"]
+means = "lobbying of members and the rules on paid advocacy"
+search = "lobbying paid advocacy"

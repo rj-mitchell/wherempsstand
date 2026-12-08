@@ -32,6 +32,7 @@ from hansard.config import Settings
 from hansard.engine import Engine, Filters, Scope
 from hansard.groups import group_names
 from hansard.messages import MESSAGES, NO_MODEL
+from hansard.rag import everyday
 from hansard.rag.answer import briefing_request
 from hansard.rag.checks import checked
 from hansard.rag.interests import cited_only
@@ -257,7 +258,9 @@ class Pipeline:
 
     def make_plan(self, req: AskRequest) -> tuple[QueryPlan, dict[str, int] | None]:
         if req.plan:
-            return QueryPlan.from_dict({"question": req.question, **req.plan}), None
+            plan = QueryPlan.from_dict({"question": req.question, **req.plan})
+            plan.see = everyday.pointers(req.question, everyday.everyday_file(self.settings))
+            return plan, None
         usage = None
         if self.has_model():
             try:
@@ -277,6 +280,8 @@ class Pipeline:
                     usage = exc.usage.as_stored()
         else:
             plan = parse_offline(req.question, self.settings.regions, self.today, self.group_aliases())
+        # everyday words ("second jobs"): searched for by the built-in rules, and pointed to the site's own pages
+        everyday.apply(plan, req.question, everyday.everyday_file(self.settings))
         if plan.unresolved_speakers:
             plan.speakers, plan.unresolved_speakers = resolve_speakers(
                 self.engine.resolver.con, plan.unresolved_speakers, plan.filters)

@@ -3551,6 +3551,13 @@ main:focus {
   }
 }
 
+/* the site's own pages for everyday words in a question (config/everyday.toml) */
+.plan-see {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+}
+
 /* a division's page (/divisions/…, docs/DECISIONS.md, 88) */
 .division-parties caption {
   text-align: start;

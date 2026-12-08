@@ -199,6 +199,8 @@ export interface Plan {
   group_by?: "role" | "gender" | "age" | "tenure" | "majority" | "runner_up" | "group";
   /** sides compared, each searched separately */
   compare?: CompareSide[];
+  /** the site's own pages that answer everyday words in the question ("second jobs"; config/everyday.toml) */
+  see?: { path: string; text: string }[];
 }
 
 export interface CompareSide {

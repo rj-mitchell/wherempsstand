@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from wts_core.ports import ModelClient, ModelRequest, Usage
 
 from hansard.engine import Filters
+from hansard.rag import everyday
 from hansard.reference.portfolios import PORTFOLIOS, portfolios_for_query
 from hansard.sources.demographics import AGE_BANDS
 from hansard.sources.elections import RUNNER_UP_NAME
@@ -89,6 +90,8 @@ class QueryPlan:
     # nothing is searched and no briefing is written (pipeline.run). Never false from the built-in rules or an
     # edited plan: a reader who edits the plan has asked for that search.
     research_question: bool = True
+    # the site's own pages that answer the everyday words in the question (rag/everyday.py): {"path", "text"}
+    see: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +108,7 @@ class QueryPlan:
             "compare": self.compare,
             # only when the reading found it is not a research question, so every other plan is as it always was
             **({} if self.research_question else {"research_question": False}),
+            **({"see": self.see} if self.see else {}),
         }
 
     @classmethod
@@ -533,7 +537,7 @@ def parse_with_model(client: ModelClient, settings, question: str, history: list
     request = ModelRequest(
         model=parse_model(settings), max_tokens=2000,
         instructions=system_prompt(settings.regions, parties, today, settings.archive_start, party_groups),
-        question=f"{convo}Question: {question}", effort=settings.answer.get("query_parse_effort", "low"),
+        question=f"{convo}{everyday.hint(question, everyday.everyday_file(settings))}Question: {question}", effort=settings.answer.get("query_parse_effort", "low"),
         cache_instructions=settings.answer.get("cache_instructions", "short"))
     p, usage = client.structured(request, ParsedQuery)
     known_ports = set(PORTFOLIOS)
