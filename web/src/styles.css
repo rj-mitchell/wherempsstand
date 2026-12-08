@@ -3558,6 +3558,11 @@ main:focus {
   padding: 0;
 }
 
+/* "Who is my MP?" under the home page's question box (the research plan of 8 December 2026, M4) */
+.home-mp {
+  margin: 0.5rem 0 0;
+}
+
 /* a division's page (/divisions/…, docs/DECISIONS.md, 88) */
 .division-parties caption {
   text-align: start;

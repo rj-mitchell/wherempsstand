@@ -734,7 +734,13 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             </p>
             {/* the question box, with the latest week's most discussed debates beside it (the kit's wts-ask-live) */}
             <div className="wts-ask-live home-ask">
-              <div className="home-ask__box">{composer("composer composer-inline")}</div>
+              <div className="home-ask__box">
+                {composer("composer composer-inline")}
+                {/* the research plan of 8 December 2026, M4: the postcode box on /people, in one line */}
+                <p className="home-mp small">
+                  <a href="/people#your-mp">Who is my MP?</a> Find them by postcode.
+                </p>
+              </div>
               <div className="home-live" dangerouslySetInnerHTML={{ __html: LIVE }} />
             </div>
             <Proof />
