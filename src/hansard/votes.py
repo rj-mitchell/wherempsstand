@@ -143,6 +143,19 @@ def free_parties(vt: dict[str, Any] | None) -> set[str]:
     return {party_key(w["party"]) for w in (vt or {}).get("whips") or [] if w.get("direction") == "free"}
 
 
+def side_meanings(vt: dict[str, Any] | None) -> str:
+    """What voting aye and voting no meant, in the record's words: TheyWorkForYou Votes' description where there is
+    one ("voting aye: against requiring improved sewerage …; voting no: …"), else the question put ("voting aye: for
+    the question put, That the amendment be made; voting no: against it"); empty when neither is recorded."""
+    vt = vt or {}
+    aye, no = (vt.get("aye_means") or "").strip().rstrip("."), (vt.get("no_means") or "").strip().rstrip(".")
+    if aye:
+        return f"voting aye: {aye}" + (f"; voting no: {no}" if no else "")
+    if vt.get("question") and vt.get("kind") != "other":
+        return f"voting aye: for the question put, {vt['question']}; voting no: against it"
+    return ""
+
+
 def division_text(d: dict[str, Any]) -> list[str]:
     """Plain-text blocks describing a division, used as a citable source."""
     title = " — ".join(x for x in (d["major_heading"], d["minor_heading"]) if x)
@@ -163,9 +176,12 @@ def division_text(d: dict[str, Any]) -> list[str]:
     if vt and vt.get("whips"):
         blocks.append(f"How the parties whipped, as reported by TheyWorkForYou Votes: {vt['whip_text']}. A member "
                       "voting differently from their party in a free vote breaks no whip.")
+    # each side's meaning, repeated on the lines that count by side, so that a line read on its own (or quoted)
+    # still says what an aye or a no was for (the research plan of 8 December 2026, B2)
+    sides = side_meanings(vt)
     pv = "; ".join(f"{p}: {c['aye']} aye, {c['no']} no" for p, c in sorted(d["party_votes"].items()))
     if pv:
-        blocks.append(f"Votes by party ({d['scope_note']}): {pv}.")
+        blocks.append(f"Votes by party ({d['scope_note']}{'; ' + sides if sides else ''}): {pv}.")
     if d["rebels"]:
         free = free_parties(vt)
         names = "; ".join(f"{r['name']} ({r['party']}, {r['constituency'] or 'Lords'}) voted {r['vote']} "
@@ -173,7 +189,8 @@ def division_text(d: dict[str, Any]) -> list[str]:
                              if party_key(r["party"]) in free else
                              f"against the {r['party']} majority ({r['majority']})") for r in d["rebels"][:40])
         more = f" and {len(d['rebels']) - 40} more" if len(d["rebels"]) > 40 else ""
-        blocks.append(f"Members voting against their own party's majority ({d['scope_note']}): {names}{more}.")
+        blocks.append(f"Members voting against their own party's majority ({d['scope_note']}"
+                      f"{'; ' + sides if sides else ''}): {names}{more}.")
     else:
         blocks.append(f"No members ({d['scope_note']}) voted against their own party's majority.")
     return blocks

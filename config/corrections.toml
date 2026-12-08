@@ -33,3 +33,11 @@ note = """Members' pages and the sources given to briefings wrote a majority tha
 [[correction]]
 date = 2026-12-07
 note = """Members' pages listed some subjects as what a peer "speaks most about" that were only steps in a bill's passage through the Lords, such as "Amendment 12" or "Motion to Regret". The subject is now the bill or motion the step belongs to, as Hansard's main heading names it, on members' pages and in the summaries and briefings that use them."""
+
+[[correction]]
+date = 2026-12-08
+note = """The sources given to briefings, and the source panel, said what voting aye and voting no meant in a division, but not on the counts by party or on the list of members who voted against their party's majority, so a briefing could put members on the wrong side of a vote, as one did for 22 Conservative MPs in the vote on sewage discharges in the Environment Bill on 20 October 2021 (Commons division 91). Both now say what each side meant. That division, and others like it, was also labelled a vote on a Lords amendment, when it was on the Government's amendment to Lords amendment 45; such votes are now labelled "Amendment to a Lords amendment", with the member who moved it."""
+
+[[correction]]
+date = 2026-12-08
+note = """A briefing could show a "Registered interests" note naming a member whose words it did not cite, including on an answer of "No records found.", because members' registered interests were checked on every source found rather than on those the briefing cites. The note is now shown only for members the briefing cites, and never on "No records found."."""

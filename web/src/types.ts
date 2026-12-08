@@ -161,6 +161,7 @@ export interface VoteType {
   title?: string;
   aye_means?: string;
   no_means?: string;
+  mover?: string; // an amendment to a Lords amendment: who moved it, as the record names them
   whips?: { party: string; direction: string | null; priority: string | null }[];
   whip_text?: string;
 }

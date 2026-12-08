@@ -25,7 +25,7 @@ from hansard.config import Settings
 from hansard.store.parquet import attach_store
 
 log = logging.getLogger(__name__)
-RULES = 2  # raise when classify() changes, so the cached labels are rebuilt
+RULES = 3  # raise when classify() changes, so the cached labels are rebuilt (3: amendments to Lords amendments)
 
 # kind: (label, note on what a vote of this kind usually means)
 KINDS: dict[str, tuple[str, str]] = {
@@ -43,6 +43,10 @@ KINDS: dict[str, tuple[str, str]] = {
     "stand_part": ("Whether a clause stays in the bill", "A vote on keeping a section of the bill as it stands."),
     "lords_amendment": ("Lords amendment", "Whether the Commons accepts a change made by the House of Lords. "
                         "Bills pass back and forth until both Houses agree."),
+    "lords_amendment_amendment": ("Amendment to a Lords amendment", "A proposal to change an amendment made by the "
+                                  "House of Lords, rather than accept or reject it as it stands. Voting for it "
+                                  "changes the Lords amendment; voting against it leaves the Lords amendment as the "
+                                  "Lords wrote it, for the Commons to decide on."),
     "commons_amendment": ("Commons amendment or reason", "Whether the Lords accepts, or insists on its own position "
                           "against, a change made by the Commons."),
     "programme": ("Programme motion", "Sets the timetable for the bill’s later stages. A vote against may object to "
@@ -74,6 +78,12 @@ _CONSEQUENCE = re.compile(r"(Bill (?:accordingly )?read (?:a|the) (?:Second|Thir
                           r"[\w ]*\.?)", re.I)
 
 
+# "Amendment (a) proposed to Lords amendment 45.—(Rebecca Pow.)": an amendment to a Lords amendment, and its mover
+_TO_LORDS_AMENDMENT = re.compile(r"Amendment\s+\(?([a-z0-9]{1,3})\)?\s+proposed\s+to\s+(?:the\s+)?Lords\s+amendment\s+"
+                                 r"(\d+[A-Z]?)\b[^\n(]{0,40}?(?:\(([^()\n]{2,80}?)\.?\))?(?=\s*(?:\n|$|Question))",
+                                 re.I | re.M)
+
+
 def _key(record_id: str) -> tuple[str, int, int]:
     prefix, col, n = record_id.rsplit(".", 2)
     return prefix, int(col) if col.isdigit() else 0, int(n) if n.isdigit() else 0
@@ -98,6 +108,16 @@ def classify(before: str, after: str, major: str, minor: str, house: str) -> dic
     outcome = " ".join(x for x in ((out_m.group(1) if out_m else ""), (cons.group(1) if cons else "")) if x)
 
     after_l = after.lower()
+    # the last amendment to a Lords amendment proposed before this division, when it is the question put
+    to_lords = list(_TO_LORDS_AMENDMENT.finditer(before))
+    proposed = to_lords[-1] if to_lords and house == "commons" and "amendment be made" in q else None
+    if proposed is not None:
+        mover = (proposed.group(3) or "").strip()
+        label, note = KINDS["lords_amendment_amendment"]
+        return {"kind": "lords_amendment_amendment", "label": label, "note": note,
+                "question": f"Amendment ({proposed.group(1)}) to Lords amendment {proposed.group(2)}"
+                            + (f", moved by {mover}" if mover else "") + f": {question}",
+                "outcome": outcome, "mover": mover}
     lords_amendment_head = house == "lords" and (re.search(r"\bamendments? \d", head) or
                                                  re.search(r"division on [^.\n]{0,80}amendment", ctx))
     # the outcome recorded for this division, before any next question is put
@@ -115,10 +135,9 @@ def classify(before: str, after: str, major: str, minor: str, house: str) -> dic
         kind = "amendment"
     elif "question be now put" in q and "main question" not in ctx:
         kind = "closure"
-    elif "be now read a second time" in q or re.search(r"\bbill be read a second time", q):  # (older wording)
-        kind = "second_reading"
-    elif "be now read the third time" in q or "be now read a third time" in q \
-            or re.search(r"\bbill be read (?:the|a) third time", q) \
+    elif re.search(r"\b(?:be now|now be|be) read a second time", q) and "clause" not in q:
+        kind = "second_reading"  # "be now read" as usual, "be read" (older), "now be read" (as on 11 September 2026)
+    elif re.search(r"\b(?:be now|now be|be) read (?:the|a) third time", q) \
             or (not question and "read the third time and passed" in after_l):
         kind = "third_reading"
     elif "leave be given to bring in a bill" in q or "leave be given to bring in a bill" in ctx \
@@ -161,6 +180,11 @@ def classify(before: str, after: str, major: str, minor: str, house: str) -> dic
         kind = "motion"
     else:
         kind = "other"
+    if kind in ("motion", "other") and re.search(r"\bbill (?:accordingly )?read a second time", settled) \
+            and not re.search(r"amendment|clause", q):
+        # the question's wording was not recognised, but the outcome recorded straight after the division is the
+        # bill's second reading (Commons division 51 of 29 November 2024 was "unclear")
+        kind = "second_reading"
     label, note = KINDS[kind]
     return {"kind": kind, "label": label, "note": note, "question": question, "outcome": outcome}
 
