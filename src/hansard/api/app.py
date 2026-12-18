@@ -1121,6 +1121,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         else:
             description = (f"{d['title']}: the debate in the {d['chamber_name']} on {fmt_date(d['date'])}, as "
                            f"recorded in Hansard, with {d['contributions']} contributions from {d['speakers']} members.")
+        from hansard.debates import indexed
         from hansard.week import monday
 
         week = monday(date.fromisoformat(d["date"])).isoformat()
@@ -1128,7 +1129,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             (f"Week of {fmt_date(week)}", f"/weeks/{week}"),
             (f"{d['title']}, {fmt_date(d['date'])}", f"/debates/{day}/{chamber}/{slug}")])
         return Response(with_text(page_with_meta(page, title=f"{d['title']}, {fmt_date(d['date'])} | Where MPs Stand",
-                                                 description=description, url=url, image=None, noindex=False,
+                                                 description=description, url=url, image=None,
+                                                 noindex=not indexed(d),  # decision 97
                                                  data=structured(trail)),
                                   readable(lambda: debate_text(d))), media_type="text/html")
 
@@ -2382,8 +2384,15 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     # them all. Debates and early day motions have a sitemap a year, which keeps each well under the 50,000
     # addresses a sitemap may hold. A date is given only where the record has a true one (when a debate was held,
     # when a motion was last signed), never the time the sitemap was made.
+    # The sitemaps name the pages that add to the record, not every page the site has (decision 97, after Search
+    # Console found most of the 210,000 addresses they listed unknown to Google): debates in which a division was
+    # held, the motions of the present Parliament, and of committees and the devolved parliaments their lists, not
+    # each transcript. The other pages stay on the site, reached by its links.
     SITEMAPS = ("pages", "people", "briefings", "bills", "weeks", "committees", "groups", "devolved",
                 "statutory-instruments")
+    from hansard.member_summaries import SINCE
+
+    EDMS_FROM = str(SINCE.year)  # the year the present Parliament was elected: motions tabled from it are listed
 
     def xml(body: str) -> Response:
         return Response('<?xml version="1.0" encoding="UTF-8"?>' + body, media_type="application/xml")
@@ -2394,8 +2403,10 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         except Exception:  # noqa: BLE001 - the motions not set up on this server: none listed
             log.warning("no early day motions for the sitemap", exc_info=True)
             edm_years = []
-        return [*SITEMAPS, *(f"debates-{y}" for y in get_debates().years()),
-                *(f"divisions-{y}" for y in get_divisions().years()), *(f"edms-{y}" for y in edm_years)]
+        division_years = get_divisions().years()
+        return [*SITEMAPS, *(f"debates-{y}" for y in get_debates().years() if y in division_years),
+                *(f"divisions-{y}" for y in division_years),
+                *(f"edms-{y}" for y in edm_years if y != "undated" and y >= EDMS_FROM)]
 
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_index(request: Request):
@@ -2455,7 +2466,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         base = str(request.base_url).rstrip("/")
         if not _YEAR.match(year) or int(year) not in get_debates().years():
             raise HTTPException(404, "There is no sitemap at this address.")
-        found = get_debates().listing(int(year), state.latest_record_date())
+        found = get_debates().listing(int(year), state.latest_record_date())  # those with a division (decision 97)
         return sitemap([(base + path, day) for path, day in found], f"debates-{year}")
 
     @app.get("/sitemap-divisions-{year}.xml", include_in_schema=False)
@@ -2470,17 +2481,12 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     @app.get("/sitemap-committees.xml", include_in_schema=False)
     def sitemap_committees(request: Request):
         base = str(request.base_url).rstrip("/")
-        try:
+        try:  # committees and their inquiries; the evidence transcripts are reached from them (decision 97)
             cs, iq = get_committees().sitemap_ids()
         except HTTPException:
             cs, iq = [], []
-        try:  # transcripts collected so far, dated by their session
-            ev = sorted(get_evidence().available(), reverse=True)
-            days = get_committees().session_dates(set(ev)) if ev else {}
-        except Exception:  # noqa: BLE001 - evidence not collected on this server: none listed
-            ev, days = [], {}
-        return sitemap([(f"{base}/committees/{c}", d) for c, d in cs] + [(f"{base}/inquiries/{i}", d) for i, d in iq]
-                       + [(f"{base}/evidence/{e}", days.get(e)) for e in ev], "committees")
+        return sitemap([(f"{base}/committees/{c}", d) for c, d in cs] + [(f"{base}/inquiries/{i}", d) for i, d in iq],
+                       "committees")
 
     @app.get("/sitemap-groups.xml", include_in_schema=False)
     def sitemap_groups(request: Request):
@@ -2518,8 +2524,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         base = str(request.base_url).rstrip("/")
         days = [(leg, key, day) for leg, key, day in get_devolved()[0].calendar() if leg in LEGISLATURES]
         years = sorted({(leg, day[:4]) for leg, _, day in days}, reverse=True)
-        return sitemap([(f"{base}/devolved/{leg}/year/{y}", None) for leg, y in years]
-                       + [(f"{base}/devolved/{leg}/{key}", day) for leg, key, day in days], "devolved")
+        # each parliament's years, which link to its sitting days; the days are not listed (decision 97)
+        return sitemap([(f"{base}/devolved/{leg}/year/{y}", None) for leg, y in years], "devolved")
 
     # RSS feeds
     def feed(request: Request, path: str, title: str, link: str, description: str, items: list) -> Response:

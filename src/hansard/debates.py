@@ -30,11 +30,16 @@ CHAMBER_NAMES = {"commons": "House of Commons", "lords": "House of Lords", "west
                  "public-bill-committee": "Public Bill Committee",
                  "commons-written-statements": "House of Commons", "lords-written-statements": "House of Lords"}
 _IN_THE_CHAIR = re.compile(r"\s*[—-]\s*\[[^\]]*in the chair\]\s*$", re.I)
-LISTED = 3  # a debate is listed (in a sitemap, in the week) once members spoke in it this many times
-_LISTING_SQL = """
-SELECT date, source, major_heading, minor_heading, bill, count(*) FILTER (WHERE xml_person_id IS NOT NULL) AS said
-FROM records WHERE year = ? AND source IN ('debates', 'lordspages', 'westminhall', 'standing', 'wms', 'lordswms')
-GROUP BY ALL
+# The debates offered to search engines (docs/DECISIONS.md, 97): those in which a division was held. Such a page adds
+# to the record: each vote where it happened, its kind and a link to how each member voted. A debate without one, and
+# a written statement, gives Hansard's own words; its page stays on the site and in its links but asks search engines
+# not to index it, and it is in no sitemap.
+_DIVIDED_SQL = """
+SELECT DISTINCT date, house, major_heading, minor_heading FROM divisions WHERE year = ?
+"""
+_HEADINGS_SQL = """
+SELECT DISTINCT date, source, major_heading, minor_heading FROM records
+WHERE year = ? AND source IN ('debates', 'lordspages')
 """
 
 
@@ -72,11 +77,6 @@ def debate_path(source: str, on: date | str, major: str | None, minor: str | Non
     return f"/debates/{day}/{SOURCES[source]}/{s}" + (f"#{anchor(record_id)}" if record_id else "")
 
 
-def _source_of(path: str) -> str:
-    """The chamber part of a debate's address (/debates/<day>/<chamber>/<slug>)."""
-    return path.split("/")[3]
-
-
 def anchor(record_id: str) -> str:
     col, n = _order(record_id)
     return f"c{col}-{n}"
@@ -91,6 +91,11 @@ def _order(record_id: str) -> tuple[int, int]:
 
 def _paragraphs(text: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
+
+
+def indexed(debate: dict[str, Any]) -> bool:
+    """Whether a debate's page is offered to search engines: a division was held in it (decision 97)."""
+    return any(i["kind"] == "division" for i in debate["items"])
 
 
 def division_path(house: str, day: date | str, number: int) -> str:
@@ -132,23 +137,23 @@ class Debates:
         return sorted(found, reverse=True)
 
     def listing(self, year: int, version: Any = None) -> list[tuple[str, str]]:
-        """(address, date) of each debate of ``year`` worth a search engine's while, in date order: those in which
-        members spoke at least ``LISTED`` times, and every written statement. Kept until the record changes."""
+        """(address, date) of each debate of ``year`` offered to search engines, in date order: those in which a
+        division was held (decision 97). Kept until the record changes."""
         key = (str(version), year)
         with self._lock:
             if key in self._listings:
                 return self._listings[key]
-        if "records" not in self.stores:
+        if "records" not in self.stores or "divisions" not in self.stores:
             return []
         with self._lock:
-            rows = self.con.execute(_LISTING_SQL, [year]).fetchall()
-        said: dict[tuple, int] = {}
-        for day, source, major, minor, bill, n in rows:
-            path = debate_path(source, day, major, minor, bill)
-            if path:
-                said[(day, path)] = said.get((day, path), 0) + n
-        out = [(path, day.isoformat()) for (day, path), n in sorted(said.items())
-               if n >= LISTED or (n and CHAMBERS[_source_of(path)] in STATEMENTS)]
+            rows = self.con.execute(_DIVIDED_SQL, [year]).fetchall()
+            held = {(day, debate_path(source, day, major, minor))
+                    for day, source, major, minor in self.con.execute(_HEADINGS_SQL, [year]).fetchall()}
+        # a division belongs to the debate whose heading it carries, as on the debate's page (_add_divisions); a
+        # division whose heading no debate in the record has (a deferred division, say) has no debate page to list
+        found = {(day, debate_path("debates" if house == "commons" else "lordspages", day, major or minor))
+                 for day, house, major, minor in rows if house in ("commons", "lords")}
+        out = [(path, day.isoformat()) for day, path in sorted(f for f in found & held if f[1])]
         with self._lock:
             self._listings = {k: v for k, v in self._listings.items() if k[0] == key[0]}  # an older record's go
             self._listings[key] = out

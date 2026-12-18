@@ -45,15 +45,26 @@ def _links(page: str) -> set[str]:
     return set(re.findall(r'<a href="(/[^"#?]*)', page))
 
 
-def test_debates_and_weeks_have_sitemaps_dated_by_the_day_they_were_held(indexed_settings, tmp_path):
-    client = _client(indexed_settings, tmp_path)
-    debates = _urls(client.get("/sitemap-debates-2026.xml").text)
-    assert debates and all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d or "") for _, d in debates)
-    for url, day in debates:
-        assert f"/debates/{day}/" in url
-    assert any("/commons-written-statements/" in u for u, _ in debates)  # each written statement has a page too
-    first = debates[0][0].removeprefix("http://testserver")
-    assert client.get(first).status_code == 200  # each address is a page
+def test_debates_and_weeks_have_sitemaps_dated_by_the_day_they_were_held(divided_settings, tmp_path):
+    """Only debates in which a division was held are offered to search engines (docs/DECISIONS.md, 97)."""
+    client = _client(divided_settings, tmp_path)
+    debates = _urls(client.get("/sitemap-debates-2025.xml").text)
+    assert debates == [("http://testserver/debates/2025-12-16/commons/finance-no-2-bill", "2025-12-16")]
+    page = client.get("/debates/2025-12-16/commons/finance-no-2-bill")
+    assert page.status_code == 200 and 'name="robots"' not in page.text  # each address is a page, to be indexed
+    # a debate without one, and a written statement, keep their pages, which ask not to be indexed, in no sitemap
+    names = re.findall(r"sitemap-(debates-\d{4})\.xml", client.get("/sitemap.xml").text)
+    listed = {u for n in names for u, _ in _urls(client.get(f"/sitemap-{n}.xml").text)}
+    assert "sitemap-debates-2026" not in client.get("/sitemap.xml").text  # no division was held in 2026 here
+    week = client.get("/api/week?start=2026-09-14").json()
+    statement = week["written_statements"][0]["path"]
+    for path in ("/debates/2026-09-15/commons/justice", statement):
+        assert "http://testserver" + path not in listed
+        page = client.get(path)
+        assert page.status_code == 200 and '<meta name="robots" content="noindex" />' in page.text, path
+    # a division whose heading no debate in the record has (a deferred division) has no debate page to list
+    assert client.get("/api/divisions/commons/2012-03-07/484").json()["debate_path"] is None
+    assert not _urls(client.get("/sitemap-debates-2012.xml").text)
     weeks = _urls(client.get("/sitemap-weeks.xml").text)
     assert ("http://testserver/weeks/2026-09-14", "2026-09-17") in weeks  # Monday's address, its last sitting day
     assert client.get("/weeks/2026-09-14").status_code == 200
@@ -100,11 +111,13 @@ def test_index_pages_link_to_every_page_in_their_html(indexed_settings, tmp_path
     assert client.get("/edms/month/2024-13").status_code == 404
 
 
-def test_week_pages_link_to_the_weeks_either_side_and_debates_to_their_speakers(indexed_settings, tmp_path):
+def test_week_pages_link_to_the_weeks_either_side_and_debates_to_their_speakers(indexed_settings, divided_settings,
+                                                                                   tmp_path):
     client = _client(indexed_settings, tmp_path)
     links = _links(client.get("/weeks/2026-09-14").text)
     assert "/weeks/2012-03-05" in links and "/weeks" in links  # the week before, as the record has it
-    debates = _urls(client.get("/sitemap-debates-2026.xml").text)
+    client = _client(divided_settings, tmp_path / "divided")
+    debates = _urls(client.get("/sitemap-debates-2025.xml").text)
     spoken = [u for u, _ in debates if "/commons/" in u or "/lords/" in u]
     page = client.get(spoken[0].removeprefix("http://testserver")).text
     assert any(re.fullmatch(r"/people/\d+/[a-z0-9-]+", h) for h in _links(page))
@@ -186,7 +199,7 @@ def test_structured_data_names_the_site_and_its_publisher_and_the_trail_above_ea
     assert [i["item"] for i in graph["@graph"][0]["itemListElement"]] == [
         "http://testserver/", "http://testserver/bills", f"http://testserver/bills/{b['slug']}"]
 
-    debate = _urls(client.get("/sitemap-debates-2026.xml").text)[0][0].removeprefix("http://testserver")
+    debate = "/debates/2026-09-15/commons/justice"
     (graph,) = _data(client.get(debate).text)
     names = [i["name"] for i in graph["@graph"][0]["itemListElement"]]
     assert names[1].startswith("Week of ") and graph["@graph"][0]["itemListElement"][1]["item"].startswith(

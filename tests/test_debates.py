@@ -43,7 +43,9 @@ def test_a_debate_from_one_of_its_contributions(indexed_settings, tmp_path):
     order = [tuple(int(x) for x in i["record_id"].rsplit(".", 2)[1:]) for i in d["items"] if "record_id" in i]
     assert order == sorted(order), "in the order of the record"
     page = client.get(page_path)
-    assert page.status_code == 200 and major.split()[0] in page.text and 'name="robots"' not in page.text
+    assert page.status_code == 200 and major.split()[0] in page.text
+    # no division was held in it: its page asks search engines not to index it (docs/DECISIONS.md, 97)
+    assert '<meta name="robots" content="noindex" />' in page.text
     assert client.get(f"/api/debates/{day}/commons/no-such-debate").status_code == 404
     assert client.get(f"/debates/{day}/commons/no-such-debate").status_code == 404
     assert client.get(f"/api/debates/{day}/written-answers/x").status_code == 404
