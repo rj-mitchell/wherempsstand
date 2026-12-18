@@ -74,7 +74,8 @@ def test_sync_search_and_page(indexed_settings, tmp_path):
         assert found["total"] == 1 and found["items"][0]["committees"] == "Transport Committee"
         assert client.get("/api/inquiries/900").json()["sessions"][0]["transcript"] is True
         assert client.get("/evidence/77").status_code == 200 and client.get("/evidence/78").status_code == 404
-        assert "/evidence/77</loc>" in client.get("/sitemap-committees.xml").text
+        committees = client.get("/sitemap-committees.xml").text  # its inquiry is listed; transcripts are not (97)
+        assert "/inquiries/900</loc>" in committees and "/evidence/77" not in committees
     finally:
         for p in (cpath, epath):
             for suffix in ("", "-wal", "-shm"):
