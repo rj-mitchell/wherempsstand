@@ -26,6 +26,14 @@ services:
     # and a sync watched with docker stats, show this site's peak, set about 1.5 times that here and remove the #
     # (docs/HOSTING.md, "Disk space"). An update's one-off container gets the same limit again.
     # mem_limit: <peak x 1.5>g
+    # The record is read from a file for each day's debates, tens of thousands of files, and a scan over them, several
+    # at once, can hold more open than the 1,024 a container is allowed by default: on 18 December 2026 the site
+    # answered pages and the people sitemap with an error, "Too many open files". An update's one-off container gets
+    # the same limit.
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     expose:
       - "8000"
     healthcheck:
