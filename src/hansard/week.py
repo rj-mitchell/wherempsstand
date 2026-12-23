@@ -14,7 +14,7 @@ from wts_core.adapters.duckdb import shared
 
 from hansard.config import Settings
 from hansard.debates import SOURCES, anchor, debate_path, slug, title_of
-from hansard.store.parquet import attach_store
+from hansard.store.parquet import attach_store, records_of
 from hansard.vote_types import vote_types
 
 CHAMBERS = [("debates", "House of Commons"), ("lordspages", "House of Lords"), ("westminhall", "Westminster Hall"),
@@ -26,7 +26,7 @@ SELECT date, source, major_heading, minor_heading, bill,
        count(*) FILTER (WHERE xml_person_id IS NOT NULL) AS said, count(*) FILTER (WHERE speech_type ILIKE '%answer%') AS answers,
        count(*) FILTER (WHERE speech_type = 'Start Statement') AS statements,
        min(try_cast(regexp_extract(record_id, '\\.(\\d+)\\.\\d+$', 1) AS INTEGER)) AS first_col
-FROM records
+FROM {records}
 WHERE date BETWEEN ? AND ? AND source IN ('debates', 'lordspages', 'westminhall', 'standing')
 GROUP BY ALL
 """
@@ -96,18 +96,20 @@ class Weeks:
         with self._lock:
             if key in self._cache:
                 return self._cache[key]
-        with self._lock:  # one connection: build under the lock
-            out = self._build(start)
+        # built outside the lock, so weeks opened together don't queue (each thread has its own cursor: ``shared``)
+        out = self._build(start, version)
+        with self._lock:
             self._cache[key] = out
             while len(self._cache) > 60:
                 self._cache.popitem(last=False)
         return out
 
-    def _build(self, start: date) -> dict[str, Any] | None:
+    def _build(self, start: date, version: Any = None) -> dict[str, Any] | None:
         if "records" not in self.stores:
             return None
         end = start + timedelta(days=6)
-        rows = self.con.execute(_DEBATES_SQL, [start, end]).fetchall()
+        records = records_of(self.settings.parquet_dir, (start.year, end.year))
+        rows = self.con.execute(_DEBATES_SQL.format(records=records), [start, end]).fetchall()
         if not rows:
             return None
         debates: dict[tuple, dict[str, Any]] = {}
@@ -150,19 +152,17 @@ class Weeks:
                                                  for d in items]})
             out_days.append({"date": day.isoformat(), "chambers": chambers, "short_items": short.get(day, 0),
                              "divisions": div_by_day.get(day.isoformat(), [])})
-        written = self.con.execute("""
-            SELECT source, count(DISTINCT record_id) FROM records
+        written = self.con.execute(f"""
+            SELECT source, count(DISTINCT record_id) FROM {records}
             WHERE date BETWEEN ? AND ? AND source IN ('wrans', 'lordswrans', 'wms', 'lordswms') GROUP BY 1""",
                                    [start, end]).fetchall()
         counts = dict(written)
-        statements = self.con.execute("""
+        statements = self.con.execute(f"""
             SELECT DISTINCT date, coalesce(minor_heading, major_heading) AS t, major_heading
-            FROM records WHERE date BETWEEN ? AND ? AND source = 'wms' AND xml_person_id IS NOT NULL
+            FROM {records} WHERE date BETWEEN ? AND ? AND source = 'wms' AND xml_person_id IS NOT NULL
             ORDER BY date, t""", [start, end]).fetchall()
-        prev_row = self.con.execute("SELECT max(date) FROM records WHERE date < ? AND source IN ('debates', "
-                                    "'lordspages')", [start]).fetchone()
-        next_row = self.con.execute("SELECT min(date) FROM records WHERE date > ? AND source IN ('debates', "
-                                    "'lordspages')", [end]).fetchone()
+        this = start.isoformat()
+        weeks = [w["start"] for w in self.all(version)]  # newest first
         return {"start": start.isoformat(), "end": end.isoformat(), "days": out_days,
                 "divisions": len(divisions),
                 # how far the votes have been loaded: a week after it has no votes yet, not "0 votes"
@@ -172,8 +172,8 @@ class Weeks:
                                         "path": debate_path("wms", d, m, t)}
                                        for d, t, m in statements],
                 "lords_written_statements": counts.get("lordswms", 0),
-                "previous": monday(prev_row[0]).isoformat() if prev_row and prev_row[0] else None,
-                "next": monday(next_row[0]).isoformat() if next_row and next_row[0] else None}
+                "previous": next((w for w in weeks if w < this), None),
+                "next": next((w for w in reversed(weeks) if w > this), None)}
 
     def _votes_loaded_to(self) -> str | None:
         if "divisions" not in self.stores:

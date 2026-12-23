@@ -22,6 +22,7 @@ site="$(basename "$(dirname "$PWD")")"
 case "$1 $2" in
   "compose ps") cat "$STUB/ps-$site" 2>/dev/null; exit 0 ;;
   "compose restart") echo "$site" >> "$STUB/restarts"; [[ ! -e "$STUB/fail-$site" ]] ;;
+  "compose kill") echo "$site $*" >> "$STUB/signals"; exit 0 ;;
   inspect*) cat "$STUB/inspect-${@: -1}" ;;
   *) exit 0 ;;
 esac
@@ -52,7 +53,7 @@ def server(tmp_path):
         (opt / site / "deploy" / "docker-compose.yml").write_text("name: x\n")
     env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "STUB": str(stub), "DIR": str(opt / "hansardgpt"),
            "WATCHDOG_OPT": str(opt), "WATCHDOG_STATE": str(state / "watchdog"), "MAIL_STATE": str(state),
-           "UPDATE_LOCK": str(tmp_path / "update.lock")}
+           "UPDATE_LOCK": str(tmp_path / "update.lock"), "WATCHDOG_REPORT_SECONDS": "0"}
     return Server(stub, mps, env, tmp_path / "update.lock", state / "watchdog")
 
 
@@ -99,6 +100,9 @@ def test_where_mps_stand_is_restarted_and_the_alert_emailed_as_before(server):
     assert "SUBJECT: Server alert: wheretheystand-watchdog" in mail
     assert "Where MPs Stand stopped answering its health check, so the watchdog restarted it." in mail
     assert "restarting it" in server.read("log")
+    # first asked to say in its log what it was doing, which the email says how to read
+    assert server.read("signals") == "hansardgpt compose kill -s SIGUSR1 app\n"
+    assert "docker compose logs --since 20" in mail
 
 
 def test_every_site_in_sites_is_watched(server):
@@ -107,6 +111,7 @@ def test_every_site_in_sites_is_watched(server):
     server.app("wherecouncilsstand", "unhealthy")
     server.run()
     assert server.restarts() == ["wherecountriesstand", "wherecouncilsstand"]
+    assert server.read("signals") == "", "only Where MPs Stand knows the signal"
     mail = server.read("mail")
     # each site's alert is its own, so one site's does not hold back another's for six hours
     assert "wherecountriesstand.com stopped answering" in mail and "wherecouncilsstand.com stopped answering" in mail

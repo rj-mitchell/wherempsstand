@@ -67,6 +67,7 @@ from hansard.api.briefings import (
     unfeature,
 )
 from hansard.api.cards import card_alt, card_paths, card_png, counts_of, topic_card_png
+from hansard.api.crowd import Crowd, Places
 from hansard.api.feeds import FEED_TYPE, rss
 from hansard.api.plaintext import (
     bill_text,
@@ -759,8 +760,14 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
             mark_supporter(state, visitor)
         return {"ok": True}
 
+    crowd = Crowd()  # how many requests are worked on at once (hansard/api/crowd.py)
+
     @app.get("/api/health")
-    def health():
+    async def health():
+        """Asked every 30 seconds by Docker. Async, so it needs none of the threads the pages are built on: a site
+        that is only busy still answers, and one that is stuck says so (docs/DECISIONS.md, 98)."""
+        if crowd.stuck():
+            return JSONResponse({"ok": False}, status_code=503)
         return {"ok": True}
 
     # questions
@@ -2871,6 +2878,8 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
         # it waits for as many bytes of body as Content-Length says, which a HEAD answer never has.
         request.scope["method"] = "HEAD"
         return Response(status_code=resp.status_code, headers=dict(resp.headers))
+
+    app.add_middleware(Places, crowd=crowd)  # last, so outermost: a request waits before anything is done for it
 
     if dist.exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
