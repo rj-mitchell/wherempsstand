@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import faulthandler
 import json
 import logging
 import os
 import shutil
+import signal
 import sys
 import time
 from collections.abc import Iterator
@@ -820,6 +822,9 @@ def serve(host: str = "127.0.0.1", port: int = 8000, reload: bool = False,
 
     _setup_logging()
     start_logging(_settings())  # the structured log of briefings: stages and milliseconds, never a reader's words
+    # asked with SIGUSR1, as the watchdog does before it restarts the site, the log says what every thread is doing, by
+    # function and line (deploy/watchdog.sh)
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     os.environ.setdefault("HANSARD_WARM_UP", "1")  # load the search models at start, not on the first question
     uvicorn.run("hansard.api.app:create_app", host=host, port=port, factory=True, reload=reload,
                 proxy_headers=behind_proxy, forwarded_allow_ips="*" if behind_proxy else None,

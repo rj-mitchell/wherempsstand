@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import duckdb
 from fastapi.testclient import TestClient
 
@@ -132,3 +134,50 @@ def test_this_week_says_when_parliament_is_not_sitting(indexed_settings):
     assert later["recess"] is False, "nothing at all for a month: the record may be stale, not a recess"
     if newest > last_debate + timedelta(days=7):  # written answers after the last sitting: a recess
         assert weeks.pause(newest + timedelta(days=1))["recess"]
+
+
+def test_a_week_leads_to_the_weeks_before_and_after_it(indexed_settings):
+    from hansard.week import Weeks
+
+    weeks = Weeks(indexed_settings)
+    starts = [w["start"] for w in weeks.all()][::-1]  # oldest first
+    assert len(starts) > 1
+    for i, start in enumerate(starts):
+        w = weeks.get(date.fromisoformat(start))
+        assert w["previous"] == (starts[i - 1] if i else None)
+        assert w["next"] == (starts[i + 1] if i + 1 < len(starts) else None)
+
+
+def test_weeks_opened_together_are_built_together(indexed_settings, monkeypatch):
+    """One at a time, a crawler opening many weeks queued them all behind one lock (docs/DECISIONS.md, 98)."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from hansard.week import Weeks
+
+    weeks = Weeks(indexed_settings)
+    both = threading.Barrier(2, timeout=20)
+    monkeypatch.setattr(weeks, "_build", lambda start, version=None: both.wait() >= 0 and {"start": start.isoformat()})
+    with ThreadPoolExecutor(2) as pool:
+        found = list(pool.map(weeks.get, (date(2024, 1, 1), date(2024, 1, 8))))
+    assert [w["start"] for w in found] == ["2024-01-01", "2024-01-08"]
+
+
+def test_only_the_weeks_own_years_are_read_and_an_old_file_may_lack_columns(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from hansard.store.parquet import records_of
+
+    for year, columns in ((2001, {}), (2002, {"speech_type": ["Speech"]})):
+        d = tmp_path / "records" / "source=debates" / f"year={year}"
+        d.mkdir(parents=True)
+        pq.write_table(pa.table({"record_id": [str(year)], "date": [date(year, 1, 1)], **columns}), d / "x.parquet")
+
+    def read(*years):
+        return duckdb.connect().execute(
+            f"SELECT record_id, source, speech_type, bill FROM {records_of(tmp_path, years)} ORDER BY 1").fetchall()
+
+    assert read(2001, 2001) == [("2001", "debates", None, None)]
+    assert read(2001, 2002) == [("2001", "debates", None, None), ("2002", "debates", "Speech", None)]
+    assert read(1990) == []

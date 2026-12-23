@@ -273,3 +273,19 @@ def attach_store(con: duckdb.DuckDBPyConnection, root: Path) -> list[str]:
                 "hive_partitioning = true, union_by_name = true)")
             created.append(name)
     return created
+
+
+_NO_RECORDS = "SELECT {} WHERE false".format(
+    ", ".join(f'NULL::{"DATE" if f.type == pa.date32() else "VARCHAR"} AS {f.name}' for f in RECORD_SCHEMA))
+
+
+def records_of(root: Path, years: Iterable[int]) -> str:
+    """The records of these years, to stand after FROM: only those years' files are opened. The ``records`` view opens
+    every file of the record for each query (over 200), which is most of a short query's time, and queries that do so
+    at once hold each other up. As in the view, a column that these files are too old to have is NULL."""
+    found = [f"'{d.as_posix()}/*.parquet'" for year in sorted(set(years))
+             for d in sorted((Path(root) / "records").glob(f"source=*/year={int(year)}")) if any(d.glob("*.parquet"))]
+    if not found:
+        return f"({_NO_RECORDS})"
+    return (f"(SELECT * FROM read_parquet([{', '.join(found)}], hive_partitioning = true, union_by_name = true) "
+            f"UNION ALL BY NAME {_NO_RECORDS})")

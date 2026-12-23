@@ -320,6 +320,10 @@ three failures in a row, but does not restart it. `deploy/watchdog.sh` does, eve
 (`wheretheystand-watchdog.timer`), for Where MPs Stand and each site in `SITES`, in its folder `/opt/<container>`. A
 site listed but not installed yet is skipped. `update.sh` and `provision.sh` install it.
 
+Where MPs Stand answers its health check while it is only busy, and fails it when it is stuck: 24 requests in progress
+and none finished for a minute ([DECISIONS.md](DECISIONS.md), 98). Before the watchdog restarts it, it writes what each
+of its threads is doing to its log (`docker compose logs app`, in `/opt/hansardgpt/deploy`), which a restart keeps.
+
 When a site is unhealthy, the watchdog restarts its app (`docker compose restart app` in its `deploy` folder) and
 emails the alerts address. It is careful not to make things worse:
 

@@ -102,8 +102,16 @@ To look on the server: cd $dir && docker compose ps && docker compose logs --tai
 
   say "$name stopped answering its health check; restarting it"
   printf '%s\n' "${recent[@]}" "$now" > "$hist"
+  # Where MPs Stand writes what each of its threads is doing to its log when sent this signal (hansard serve), so that
+  # the log, which a restart keeps, shows why it stopped answering. The other sites have no such report.
+  if [[ "$dir" == "$DIR/deploy" ]]; then
+    (cd "$dir" && docker compose kill -s SIGUSR1 app) || true
+    sleep "${WATCHDOG_REPORT_SECONDS:-2}"
+  fi
   if (cd "$dir" && docker compose restart app); then
-    alert "$key" "$name stopped answering its health check, so the watchdog restarted it."
+    alert "$key" "$name stopped answering its health check, so the watchdog restarted it.
+
+What it was doing: cd $dir && docker compose logs --since $(date -u -d '30 minutes ago' +%FT%TZ) app"
   else
     say "$name could not be restarted"
     alert "$key-failed" "$name stopped answering its health check, and the watchdog could not restart it.
