@@ -105,6 +105,30 @@ def test_where_mps_stand_is_restarted_and_the_alert_emailed_as_before(server):
     assert "docker compose logs --since 20" in mail
 
 
+def test_an_alert_says_how_the_run_that_failed_ended_not_the_run_there_is_now(server):
+    """On 25 December 2026 a security update stopped two sites' updates and started them again at once, and both alerts
+    said "Result: success, exit status 0": the state of the run that had just begun (decision 99)."""
+    systemctl = server.mps.parents[2] / "bin" / "systemctl"
+    systemctl.write_text('#!/usr/bin/env bash\ncase "$*" in *Result*) echo success ;; *ExecMainStatus*) echo 0 ;; '
+                         'is-active*) cat "$STUB/active" ;; esac\n')
+
+    def alert(unit: str, active: str, **monitor: str) -> str:
+        (server.stub / "active").write_text(active + "\n")
+        (server.stub / "mail").unlink(missing_ok=True)
+        subprocess.run(["bash", str(server.mps / "alert.sh"), unit], env={**server.env, **monitor}, check=True)
+        return server.read("mail")
+
+    stopped = {"MONITOR_SERVICE_RESULT": "signal", "MONITOR_EXIT_CODE": "killed", "MONITOR_EXIT_STATUS": "TERM"}
+    mail = alert("councils-update.service", "activating", **stopped)
+    assert "Result: signal, killed with status TERM" in mail and "success" not in mail
+    assert "It has started again since, and is running now." in mail
+    failed = {"MONITOR_SERVICE_RESULT": "exit-code", "MONITOR_EXIT_CODE": "exited", "MONITOR_EXIT_STATUS": "1"}
+    mail = alert("councils-topics.service", "failed", **failed)
+    assert "Result: exit-code, exited with status 1" in mail and "started again" not in mail
+    # run by hand, with nothing handed over, it asks systemd as before
+    assert "Result: success, exit status 0" in alert("wcs-update.service", "inactive")
+
+
 def test_every_site_in_sites_is_watched(server):
     server.app("hansardgpt", "healthy")
     server.app("wherecountriesstand", "unhealthy")

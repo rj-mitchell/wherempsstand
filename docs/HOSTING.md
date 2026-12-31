@@ -363,6 +363,11 @@ server](#email-from-the-server)):
 report at any time. `update.sh` caps the system log at 500 MB and has apt delete out-of-date downloads weekly
 (`deploy/housekeeping.sh`).
 
+Ubuntu installs security updates by itself, each morning between 06:00 and 07:00 server time, then restarts the
+programs still using the old copy of what was updated (`needrestart`). The same script tells it never to restart a
+site's scheduled job, which would stop the job part-way
+(`/etc/needrestart/conf.d/90-wheretheystand.conf`; decision 99): the job's next run has the update anyway.
+
 If the disk is filling, these are safe at any time and free space at once:
 
 ```bash

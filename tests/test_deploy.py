@@ -234,6 +234,46 @@ def test_the_servers_scripts_are_valid_bash():
     assert callable(adapters.has_model) and callable(adapters.model_client)
 
 
+def test_a_security_update_never_restarts_a_sites_job_part_way(tmp_path):
+    """On 25 December 2026 needrestart, which restarts whatever still uses the old copy of a library after a security
+    update, stopped two sites' updates part-way (decision 99). housekeeping.sh tells it to leave their jobs alone; the
+    file is read here as needrestart reads it."""
+    etc, bin_ = tmp_path / "etc", tmp_path / "bin"
+    for d in (bin_, etc / "needrestart", etc / "apt" / "apt.conf.d"):
+        d.mkdir(parents=True)
+    for name in ("systemctl", "journalctl"):
+        (bin_ / name).write_text("#!/usr/bin/env bash\nexit 0\n")
+        (bin_ / name).chmod(0o755)
+    env = {**os.environ, "ETC": str(etc), "PATH": f"{bin_}:{os.environ['PATH']}"}
+
+    def housekeeping() -> str:
+        return subprocess.run(["bash", str(DEPLOY / "housekeeping.sh")], env=env, capture_output=True, text=True,
+                              check=True).stdout
+
+    assert "security updates no longer restart a site's job" in housekeeping()
+    assert housekeeping() == ""                                      # nothing more to do the second time
+    conf = etc / "needrestart" / "conf.d" / "90-wheretheystand.conf"
+    perl = """my %nrconf = (override_rc => {qr(^docker) => 0}); my $fn = shift;
+              eval do { local(@ARGV, $/) = $fn; <> }; die $@ if $@;
+              for my $rc (@ARGV) { my $restart = 1;
+                foreach my $re (keys %{$nrconf{override_rc}}) { next unless $rc =~ /$re/;
+                  $restart = $nrconf{override_rc}->{$re}; last }
+                print "$rc\\n" if $restart }"""
+    jobs = [p.name for p in DEPLOY.glob("*.service") if "@" not in p.name]
+    others = ["councils-update.service", "councils-topics.service", "wcs-update.service", "wcs-topics.service",
+              "landlords-update.service"]
+    system = ["containerd.service", "fail2ban.service", "chrony.service", "ssh.service"]
+    out = subprocess.run(["perl", "-we", perl, str(conf), *jobs, *others, "docker.service", *system],
+                         capture_output=True, text=True)
+    assert len(jobs) > 5 and out.returncode == 0 and out.stderr == ""
+    assert out.stdout.split() == system                              # everything else is restarted as before
+    # a server without needrestart is given nothing
+    conf.unlink()
+    conf.parent.rmdir()
+    conf.parent.parent.rmdir()
+    assert housekeeping() == "" and not conf.exists()
+
+
 def test_the_housekeeping_after_the_backup_has_its_own_time_limit_and_every_timer_has_its_unit():
     unit = (DEPLOY / "hansard-backup.service").read_text(encoding="utf-8")
     service = dict(line.split("=", 1) for line in unit.split("[Service]")[1].splitlines()
