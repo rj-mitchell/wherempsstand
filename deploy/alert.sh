@@ -27,7 +27,16 @@ touch "$stamp"
     echo "$unit did not finish properly."
     echo
     echo "What it says it is: $(systemctl show "$unit" -p Description --value 2>/dev/null)"
-    echo "Result: $(systemctl show "$unit" -p Result --value 2>/dev/null), exit status $(systemctl show "$unit" -p ExecMainStatus --value 2>/dev/null)"
+    # systemd hands over how the run that failed ended (MONITOR_*). Asking about the unit instead tells of the run
+    # there is now: on 25 December 2026 a job stopped and started again at once was reported as a success.
+    if [[ -n "${MONITOR_SERVICE_RESULT:-}" ]]; then
+      echo "Result: $MONITOR_SERVICE_RESULT, ${MONITOR_EXIT_CODE:-exited} with status ${MONITOR_EXIT_STATUS:-unknown}"
+    else
+      echo "Result: $(systemctl show "$unit" -p Result --value 2>/dev/null), exit status $(systemctl show "$unit" -p ExecMainStatus --value 2>/dev/null)"
+    fi
+    case "$(systemctl is-active "$unit" 2>/dev/null)" in
+      active|activating) echo "It has started again since, and is running now." ;;
+    esac
   fi
   echo
   echo "Its last lines in the system log (journalctl -u $unit):"
