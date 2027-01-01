@@ -36,7 +36,7 @@ def briefing_request(settings: Settings, question: str, sources: list[Source], m
             "\n".join(f"Q: {h['question']}" + (f"\nA (summary): {h['answer'][:600]}" if h.get("answer") else "")
                       for h in history[-3:])
     return ModelRequest(
-        model=cfg.get("model", "claude-sonnet-5-5"),
+        model=cfg.get("model", "claude-sonnet-5-6"),
         instructions=system_prompt(today or date.today()),
         question=user_instruction(question, mode, plan_note, history_note, group_by, compare, note),
         documents=tuple(s.document() for s in sources),

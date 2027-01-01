@@ -290,15 +290,16 @@ the model that reads questions, stays as it is. The run is filed under its own c
 compare` sets it beside a run with the site as it stands. The model must have a price table in
 `config/settings.toml` (`[usage.models."<name>"]`) first: a test run is not refused without one, but costs the
 model at the file's base prices, so with a dearer model its limit would count too little.
-With the larger model, `claude-opus-5-5`, a run of the whole set costs about $12, twice the briefing model's $6:
+With the larger model, `claude-opus-5-6`, a run of the whole set costs about $12, twice the briefing model's $6:
 
 ```bash
 cd /opt/hansardgpt/deploy
-docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^model = \"claude-sonnet-5-5\"/model = \"claude-opus-5-5\"/" /tmp/trial/settings.toml && grep -q "^model = \"claude-opus-5-5\"" /tmp/trial/settings.toml && HANSARD_CONFIG=/tmp/trial/settings.toml hansard eval run --max-cost 14'
+docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^model = \"claude-sonnet-5-6\"/model = \"claude-opus-5-6\"/" /tmp/trial/settings.toml && grep -q "^model = \"claude-opus-5-6\"" /tmp/trial/settings.toml && HANSARD_CONFIG=/tmp/trial/settings.toml hansard eval run --max-cost 14'
 ```
 
 The copy goes when the container does. Nothing the site serves changes: moving the site to another model is a
-change to `config/settings.toml`, made only after the comparison.
+change to `config/settings.toml`, made only after the comparison. (Opus 5.6, unlike the
+Sonnet models, needs an account whose data the provider may keep for 30 days.)
 
 ## The runs of 30 November 2026
 

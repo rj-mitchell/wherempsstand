@@ -25,7 +25,7 @@ version for readers is the site's [methodology page](https://wherempsstand.com/m
                                                            │
  question ─► filter plan (Claude, shown as editable chips) ─► deterministic retrieval & ranking
                                                            │
-                                       Claude (Sonnet 5.5) answers only from the sources,
+                                       Claude (Sonnet 5.6) answers only from the sources,
                                        with native search-result citations ─► verification ─► UI
 ```
 
@@ -164,7 +164,7 @@ The authority multiplier `m` depends on the speaker's role on the date of the re
    cited record spells the same way, so that a quotation whose marks are missing keeps Hansard's spelling (wts-core
    0.4.2; decision 96).
 5. Deterministic retrieval. The same plan and sliders always give the same sources.
-6. Sources only. Claude (Sonnet 5.5) receives only those sources, as search-result blocks with citations
+6. Sources only. Claude (Sonnet 5.6) receives only those sources, as search-result blocks with citations
    enabled, under rules that forbid outside knowledge. When the sources don't answer the question, it must say
    "No records found."
 7. Verification. Every citation is re-checked against the site's copy of the source text. Any uncited
