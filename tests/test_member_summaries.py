@@ -292,6 +292,7 @@ def test_the_note_gives_the_sites_own_count_and_each_subject_is_searched(site, m
     assert searched == found and len(found) == 2
     asked = fake.calls[0]["messages"][0]["content"][-1]["text"]
     assert f"Since the election: {found[0]} (1 day)" in asked and "In the last twelve months: " in asked
+    assert "never open with a role they no longer hold" in asked  # the latest role comes before the count
     sources = [b for b in fake.calls[0]["messages"][0]["content"] if b["type"] == "search_result"]
     assert len({b["source"] for b in sources}) == len(sources)  # found under two subjects, sent once
 

@@ -92,7 +92,8 @@ NOTE = (
     "main, largest, most frequent or most persistent one, or that their record is mostly or almost entirely about "
     "something. Do not give the count itself, or say that subjects were counted.\n"
     "- Where the result titles show that their role changed (a minister who later chairs a committee or sits on the "
-    "backbenches), say what they raised in each role, the most recent first.\n"
+    "backbenches), say what they raised in each role, the most recent first, in the opening points as well as in what "
+    "follows. This comes before the count: never open with a role they no longer hold.\n"
     "- Every sentence outside the \"About the evidence:\" paragraph carries a citation on all its words, its opening "
     "words included. Write each sentence once: never write one without a citation and then the same point or "
     "quotation again with one. If a point cannot be cited, leave it out.")
