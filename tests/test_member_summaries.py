@@ -349,3 +349,29 @@ def test_a_summarys_own_page_says_the_question_is_the_sites(site, monkeypatch):
 
     text = briefing_text(client.get(f"/api/briefings/{bid}").json())
     assert "Question set by this site, the same for every MP" in text and "asked by a reader" not in text
+
+
+def test_subjects_that_tie_come_in_the_same_order_every_time(site):
+    """Two subjects raised on as many days, last on the same one, came in whichever order the database gave them."""
+    from hansard.people import People
+
+    real = site[4].con
+
+    class Ordered:
+        """The record, its rows handed over in the order asked for."""
+        def __init__(self, backwards):
+            self.backwards = backwards
+
+        def execute(self, sql, *a):
+            out = real.execute(sql, *a)
+            if "SELECT DISTINCT subject, date" not in sql:
+                return out
+            rows = sorted(out.fetchall(), reverse=self.backwards)
+            return type("Rows", (), {"fetchall": lambda self: rows})()
+
+    def found(backwards):
+        people = People.__new__(People)
+        people.__dict__.update(site[4].__dict__, con=Ordered(backwards))
+        return ms.subjects(people, "uk.org.publicwhip/person/25067")
+
+    assert len(found(False)) == 2 and found(True) == found(False)
