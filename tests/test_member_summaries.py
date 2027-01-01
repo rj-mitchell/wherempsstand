@@ -121,7 +121,7 @@ def test_only_sitting_mps_and_the_question_in_the_sites_words():
     assert ms.SINCE.isoformat() == "2024-07-04"
 
 
-def test_the_command_writes_with_sixteen_sources_at_low_effort_unless_told(monkeypatch, tmp_path):
+def test_the_command_writes_with_24_sources_at_low_effort_unless_told(monkeypatch, tmp_path):
     """What `hansard summaries write` hands the run: its own settings, never the site's as they stand."""
     from typer.testing import CliRunner
 
@@ -145,10 +145,10 @@ def test_the_command_writes_with_sixteen_sources_at_low_effort_unless_told(monke
     monkeypatch.setattr("hansard.people.People", Nothing)
     out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2"])
     assert out.exit_code == 0, out.output
-    assert seen["answer"]["summary_effort"] == "low" and seen["answer"]["summary_sources"] == 16
+    assert seen["answer"]["summary_effort"] == "low" and seen["answer"]["summary_sources"] == 24
     assert seen["max_cost"] == 2.0
-    out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "medium", "--sources", "24"])
-    assert out.exit_code == 0 and seen["answer"]["summary_effort"] == "medium" and seen["answer"]["summary_sources"] == 24
+    out = CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "medium", "--sources", "16"])
+    assert out.exit_code == 0 and seen["answer"]["summary_effort"] == "medium" and seen["answer"]["summary_sources"] == 16
     assert CliRunner().invoke(cli.app, ["summaries", "write", "--max-cost", "2", "--effort", "max"]).exit_code != 0
 
 
@@ -229,3 +229,123 @@ def test_a_question_about_a_member_and_no_subject_searches_the_subjects_they_rai
     after = pipe.engine.search(by_name.search_text, by_name.filters, limit=24, diversify=True)
     assert (len(before.records), len(after.records)) == (1, 4)
     assert {r["speaker"]["person_id"] for r in after.records} == {jardine}
+
+
+# decision 100: the sample of 1 January 2027
+
+
+def seg(text, status="cited"):
+    return {"text": text, "status": status}
+
+
+def answer_of(*segments):
+    return {"segments": list(segments), "markdown": "".join(s["text"] for s in segments)}
+
+
+def test_a_summary_is_held_back_for_what_it_says_with_no_source():
+    """The faults of the first ten, in their own shapes."""
+    note = seg("About the evidence: the records are all Adam Jogee's own.", "unsupported")
+    assert ms.fault(answer_of(seg('He said "roads are poor".'), note), [], "Adam Jogee") is None
+    why, passages = ms.fault(answer_of(seg("- Jogee was critical of the council, as when he said ", "unsupported"),
+                                       seg('"the failure to grit our roads"')), [], "Adam Jogee")
+    assert why == "a sentence with no source names the member" and passages[0].startswith("- Jogee was critical")
+    line = ('- He has pressed for support, as when he said energy costs are "pushing companies to the brink". He said '
+            'energy costs are "pushing companies to the brink".')
+    assert ms.fault(answer_of(seg(line)), [], "Adam Jogee")[0] == "a quotation is given twice"
+    twice = '- He asked for "a fair funding deal".\n- On 3 June he again asked for "a fair funding deal".'
+    assert ms.fault(answer_of(seg(twice)), [], "Adam Jogee") is None  # two points, each with its words
+    clause = [seg(f", clause {n}", "unsupported") for n in range(4)]
+    assert ms.fault(answer_of(*clause[:2]), [], "Adam Jogee") is None
+    assert ms.fault(answer_of(*clause[:3]), [], "Adam Jogee")[0] == "3 passages have no source"
+    assert ms.fault(answer_of(seg("It fell by 30 votes to 12", "unsupported")), [], "Adam Jogee")[0] == \
+        "a sentence with no source gives a vote's tally"
+
+
+def test_a_summary_at_fault_is_written_once_more_then_held_back(site, monkeypatch):
+    s, pipe, state, client, people, fake = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    answers = iter([("it was at fault", ["- Jarvis said so"]), None])
+    monkeypatch.setattr(ms, "fault", lambda *a: next(answers))
+    out = write(site, only=[JARVIS])
+    assert out["written"] == 1 and len(fake.calls) == 2
+    first, second = (c["messages"][0]["content"][-1]["text"] for c in fake.calls)
+    assert "An earlier version was not used" not in first
+    assert "An earlier version was not used, because it was at fault" in second and "- Jarvis said so" in second
+    once = out["spent_usd"] / 2
+
+    monkeypatch.setattr(ms, "fault", lambda *a: ("it was at fault", ["x"]))
+    before = ms.current(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067")
+    out = write(site, only=[JARVIS], force=True)
+    assert out["written"] == 0 and out["results"][0]["outcome"] == "held back: it was at fault"
+    assert out["spent_usd"] == pytest.approx(once * 2, abs=1e-3)  # both attempts are paid for and counted
+    assert ms.current(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067") == before
+
+
+def test_the_note_gives_the_sites_own_count_and_each_subject_is_searched(site, monkeypatch):
+    s, pipe, state, client, people, fake = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    searched = []
+    real = pipe.engine.search
+    monkeypatch.setattr(pipe.engine, "search", lambda text, *a, **k: searched.append(text) or real(text, *a, **k))
+    write(site, only=[JARVIS])
+    found = ms.subjects(people, "uk.org.publicwhip/person/25067")
+    assert searched == found and len(found) == 2
+    asked = fake.calls[0]["messages"][0]["content"][-1]["text"]
+    assert f"Since the election: {found[0]} (1 day)" in asked and "In the last twelve months: " in asked
+    sources = [b for b in fake.calls[0]["messages"][0]["content"] if b["type"] == "search_result"]
+    assert len({b["source"] for b in sources}) == len(sources)  # found under two subjects, sent once
+
+
+def test_no_subject_fills_the_sources(site, monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from hansard.engine import Filters
+    from hansard.rag.pipeline import AskRequest, QueryPlan
+
+    pipe = site[1]
+    real = pipe.engine.search("poisons", limit=2)
+
+    def search(text, *a, **k):
+        own = [{"record_id": f"{text}{n}", "minor_heading": text if n % 2 else "Other", "date": "2026-01-01"}
+               for n in range(20 if text == "A" else 2)]
+        return dataclasses.replace(real, records=own, scored=[], candidates=len(own), no_records=False)
+
+    monkeypatch.setattr(pipe.engine, "search", search)
+    monkeypatch.setattr("hansard.rank.evidence.evidence_summary", lambda records, *a: NS(n=len(records)))
+    res = pipe._subject_search(QueryPlan("q", "A; B; C", Filters()), AskRequest("q", subjects=["A", "B", "C"]), 9)
+    ids = [r["record_id"] for r in res.records]
+    assert len(ids) == 9 and {"B0", "B1", "C0", "C1"} <= set(ids)
+    assert ids[:3] == ["A1", "B1", "C1"]  # what was said under the subject's own heading comes first
+
+
+def test_recent_subjects_count_beside_those_since_the_election():
+    """A minister who now chairs a committee was summed up by their old department's answers alone."""
+    def days(*names):
+        return [{"subject": n, "days": 3} for n in names]
+    found = ms.in_turn(days(*[f"Old {n}" for n in range(8)]), days("Leasehold", "Old 0", "Fireworks"))
+    assert found[:4] == ["Old 0", "Leasehold", "Old 1", "Old 2"] and "Fireworks" in found
+    assert len(found) == ms.SUBJECTS == len(set(found))
+
+
+def test_one_failure_does_not_end_a_long_run_but_three_in_a_row_do(site, monkeypatch):
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 0)
+    tried = []
+
+    def failing(pipeline, req):
+        tried.append(req.question)
+        return [], None, "the service is busy"
+
+    monkeypatch.setattr(ms, "_written", failing)
+    out = write(site)
+    assert out["members"] > ms.FAILURES == len(tried) and out["written"] == 0
+
+
+def test_a_summarys_own_page_says_the_question_is_the_sites(site, monkeypatch):
+    s, pipe, state, client, people, _ = site
+    monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
+    write(site, only=[JARVIS])
+    bid = ms.current(state, client.app.state.parts.archive, "uk.org.publicwhip/person/25067")["briefing_id"]
+    from hansard.api.plaintext import briefing_text
+
+    text = briefing_text(client.get(f"/api/briefings/{bid}").json())
+    assert "Question set by this site, the same for every MP" in text and "asked by a reader" not in text

@@ -11,7 +11,7 @@ from typing import Any
 
 from wts_core.adapters.cards import card_count_lines
 
-from hansard.api.briefings import ASKED_BY_READER, briefing_title, fmt_date
+from hansard.api.briefings import asked_by, briefing_title, fmt_date
 from hansard.api.cards import counts_of
 from hansard.sisters import COUNCILS_NAME, spine
 from hansard.sources.elections import share_text
@@ -105,7 +105,7 @@ def briefing_text(view: dict[str, Any], heading: str | None = None) -> str:
         parts = [f"<h1>{e(heading)}</h1>", f"<p><em>{e(view['question'])}</em></p>"]
     else:
         parts = [f"<h1>{e(briefing_title(view.get('created_at')))}</h1>",
-                 f"<p>{ASKED_BY_READER}: <em>{e(view['question'])}</em></p>"]
+                 f"<p>{asked_by(view.get('settings'))}: <em>{e(view['question'])}</em></p>"]
     parts.append(f"<p>A briefing written by AI (Claude) from the Hansard records cited below, prepared "
                  f"{e(fmt_date(view['created_at'][:10]))}"
                  + (f" from records up to {e(fmt_date(view['records_up_to']))}" if view.get("records_up_to") else "")

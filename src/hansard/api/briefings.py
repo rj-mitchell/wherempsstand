@@ -195,6 +195,12 @@ def fmt_date(iso: str | None) -> str:
 # (either can repeat an allegation): they are the site's own words, worked out when the page is shown, so briefings
 # saved before this rule have them too (docs/DECISIONS.md). The question is on the page, labelled as a reader's.
 ASKED_BY_READER = "Question asked by a reader"
+ASKED_BY_SITE = "Question set by this site, the same for every MP"  # an MP's summary (hansard.member_summaries)
+
+
+def asked_by(options: dict[str, Any] | None) -> str:
+    """Whose question a saved briefing answers, as its page says."""
+    return ASKED_BY_SITE if (options or {}).get("kind") == "member_summary" else ASKED_BY_READER
 
 
 def briefing_title(created_at: str | None) -> str:

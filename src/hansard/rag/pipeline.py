@@ -66,6 +66,8 @@ class AskRequest:
     plan: dict[str, Any] | None = None        # edited plan from the UI (skips re-parsing)
     history: list[dict[str, str]] = field(default_factory=list)
     compare: list[dict[str, Any]] = field(default_factory=list)  # sides to compare, from the Compare page
+    subjects: list[str] = field(default_factory=list)  # searched one by one, each with a share of the sources
+    note: str = ""                            # what the site asks besides the question (never a reader's words)
 
 
 def plan_note(plan: QueryPlan, scope: Scope) -> str:
@@ -361,6 +363,8 @@ class Pipeline:
         pending = self.start_side({k: lookups[k] for k, wanted in side.items() if wanted})
         if plan.compare:
             result = self._compare_search(plan, req, limit, rq)
+        elif req.subjects:
+            result = self._subject_search(plan, req, limit)
         else:
             result = self.engine.search(plan.search_text, plan.filters, req.scope, plan.portfolios,
                                         req.recency, req.role_weight, limit, diversify=True,
@@ -680,6 +684,36 @@ class Pipeline:
                        no_records=all(res.no_records for res in results),
                        candidates=sum(res.candidates for res in results), evidence=evidence_summary(records))
 
+    def _subject_search(self, plan: QueryPlan, req: AskRequest, limit: int):
+        """One search per subject, the sources shared between them in turn, so that one subject does not fill a
+        member's summary. Searched for together, 8 of Abena Oppong-Asare's subjects gave 12 sources of 16 on one of
+        them (1 January 2027). What was said under the subject's own heading comes before what only resembles it."""
+        from dataclasses import replace
+
+        from hansard.rank.evidence import evidence_summary
+
+        share = -(-limit // len(req.subjects))
+        results, queues = [], []
+        for subject in req.subjects:
+            res = self.engine.search(subject, plan.filters, req.scope, plan.portfolios, req.recency, req.role_weight,
+                                     share * 2, diversify=True, group_by=plan.group_by, rerank_query=subject,
+                                     local_question=True)
+            results.append(res)
+            own = [subject.lower() in " ".join(str(r.get(k) or "") for k in (
+                "major_heading", "minor_heading", "heading", "bill")).lower() for r in res.records]
+            queues.append([r for r, o in zip(res.records, own, strict=True) if o]
+                          + [r for r, o in zip(res.records, own, strict=True) if not o])
+        records: list[dict[str, Any]] = []
+        seen: set[Any] = set()
+        for row in zip_longest(*queues):
+            for r in row:
+                if r is not None and r["record_id"] not in seen and len(records) < limit:
+                    seen.add(r["record_id"])
+                    records.append(r)
+        return replace(results[0], records=records, scored=[x for res in results for x in res.scored],
+                       no_records=all(res.no_records for res in results),
+                       candidates=sum(res.candidates for res in results), evidence=evidence_summary(records))
+
     def checks_interests(self) -> bool:
         return bool(self.settings.answer.get("interests_check", True)) and self.has_model()
 
@@ -762,7 +796,8 @@ class Pipeline:
         interests = pool.submit(self.find_interests, req.question, sources) if self.checks_interests() else None
         flags: tuple[list[dict[str, Any]], Any] | None = None
         request = briefing_request(self.settings, req.question, sources, req.mode, plan_note(plan, req.scope),
-                                   req.history, self.today, group_by=plan.group_by, compare=plan.compare)
+                                   req.history, self.today, group_by=plan.group_by, compare=plan.compare,
+                                   note=req.note)
         final: Completed | None = None
         try:
             stream = self.client.stream(request)

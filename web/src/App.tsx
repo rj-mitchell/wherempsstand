@@ -315,6 +315,7 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             preparedAt: b.created_at,
             recordsUpTo: b.records_up_to,
             shared: true,
+            setBySite: b.settings?.kind === "member_summary",
             follows: b.settings?.follows ?? undefined,
           },
         ]),
@@ -815,7 +816,11 @@ export default function App({ typed = "", typing = false }: { typed?: string; ty
             {t.follows && t.follows !== t.question && (
               <p className="page-context follows">Follow-up to &ldquo;{t.follows}&rdquo;</p>
             )}
-            {t.shared && <p className="page-context asked-by">Question asked by a reader</p>}
+            {t.shared && (
+              <p className="page-context asked-by">
+                {t.setBySite ? "Question set by this site, the same for every MP" : "Question asked by a reader"}
+              </p>
+            )}
             {/* the question is the page's one h1 (the owner, 6 December 2026; decision 76), still labelled "Question
                 asked by a reader" on a saved briefing (decision 36); a topic's own title is its h1, and a follow-up's
                 question is an h2 */}

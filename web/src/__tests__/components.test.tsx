@@ -304,6 +304,27 @@ describe("shared briefings", () => {
     expect(screen.getByRole("button", { name: /Copy link|Share/ })).toBeInTheDocument();
   });
 
+  it("says an MP's summary answers the site's own question, not a reader's", async () => {
+    window.history.pushState(null, "", "/b/abcdefghjm");
+    const replies: Record<string, unknown> = {
+      "/api/me": { email: null, is_admin: false, auth_required: false },
+      "/api/briefings/abcdefghjm": {
+        id: "abcdefghjm", question: "What has A Member raised?", created_at: "2026-10-10T09:00:00+00:00",
+        records_up_to: "2026-10-08", settings: { kind: "member_summary" }, plan: null, sources: [], answer,
+      },
+    };
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const body = replies[String(url)];
+      return new Response(JSON.stringify(body ?? {}), { status: body ? 200 : 404 });
+    });
+    const { default: App } = await import("../App");
+    render(<App />);
+    expect(await screen.findByText("Question set by this site, the same for every MP")).toBeInTheDocument();
+    expect(screen.queryByText("Question asked by a reader")).toBeNull();
+    spy.mockRestore();
+    window.history.pushState(null, "", "/");
+  });
+
   it("opens the briefing at a shared address", async () => {
     window.history.pushState(null, "", "/b/abcdefghjk");
     const replies: Record<string, unknown> = {
