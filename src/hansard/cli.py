@@ -1084,12 +1084,12 @@ def summaries_write(max_cost: float = typer.Option(..., help="stop before the ru
                     sample: int = typer.Option(None, help="only the first so many MPs, to measure the price first"),
                     only: list[int] = typer.Option(None, help="just these members (their numbers, as in /people/<n>)"),
                     force: bool = typer.Option(False, help="write again for MPs who have a summary already"),
-                    sources: int = typer.Option(16, help="sources for each summary (a reader's briefing has 24)"),
+                    sources: int = typer.Option(24, help="sources for each summary, shared between its subjects"),
                     effort: str = typer.Option("low", help="how much the model thinks before writing: low, medium or "
                                                            "high (low: test runs of 30 November 2026)")):
     """Write a checked summary for each sitting MP who has none (src/hansard/member_summaries.py). What it spends
     counts towards neither cap, so it cannot pause readers' briefings; it stops at --max-cost and says what it
-    spent. About 6 to 9 US cents a summary."""
+    spent. About 5 to 10 US cents a summary (docs/COSTS.md)."""
     from hansard.api.usage import desk
     from hansard.member_summaries import write_summaries
     from hansard.people import People

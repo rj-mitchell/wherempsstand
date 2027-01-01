@@ -218,7 +218,7 @@ GROUP_BY_INSTRUCTIONS = {
 
 
 def user_instruction(question: str, mode: str, plan_note: str, history_note: str, group_by: str = "role",
-                     compare: list[dict[str, str]] | None = None) -> str:
+                     compare: list[dict[str, str]] | None = None, note: str = "") -> str:
     parts = []
     if history_note:
         parts.append(history_note)
@@ -232,4 +232,6 @@ def user_instruction(question: str, mode: str, plan_note: str, history_note: str
         parts.append(instruction(compare))
     elif group_by in GROUP_BY_INSTRUCTIONS:
         parts.append(GROUP_BY_INSTRUCTIONS[group_by])
+    if note:
+        parts.append(note)
     return "\n\n".join(parts)

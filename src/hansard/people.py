@@ -335,7 +335,7 @@ class People:
             head, _, tail = subject.rpartition(": ")
             days.setdefault(head if head and tail.lower() in seats else subject, set()).add(day)
         ranked = sorted(((s, len(d), max(d)) for s, d in days.items() if len(d) >= min_days),
-                        key=lambda x: (-x[1], -x[2].toordinal()))
+                        key=lambda x: (-x[1], -x[2].toordinal(), x[0]))  # a tie in the same order every time
         return {"topics": [{"subject": s, "days": n} for s, n, _ in ranked[:limit]],
                 "since": since.isoformat(), "until": until.isoformat()}
 

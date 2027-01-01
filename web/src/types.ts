@@ -300,6 +300,7 @@ export interface Turn {
   recordsUpTo?: string | null;
   /** loaded from a shared address (/b/<id>) rather than asked in this visit */
   shared?: boolean;
+  setBySite?: boolean; // the question is the site's own (an MP's summary), not a reader's
   /** shown as a topic briefing (/topics/<slug>) */
   topic?: TopicInfo;
   /** a follow-up: the question it followed */
@@ -377,7 +378,7 @@ export interface SavedBriefing {
   semantic?: boolean;
   evidence?: Evidence;
   answer: Answer | null;
-  settings?: { follows?: string | null } | null;
+  settings?: { follows?: string | null; kind?: string | null } | null;
   interests?: InterestFlag[];
 }
 
