@@ -4,6 +4,7 @@ compared with what the old code's recordings hold (tests/test_parity.py and its 
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import shutil
 import sqlite3
@@ -18,16 +19,44 @@ from fastapi.testclient import TestClient
 from wts_core.adapters.hashing import HashingEmbedder
 from wts_core.testing import FixedClock
 
-from hansard import topics
+from hansard import config, topics
 from hansard.api import app as web
 from hansard.api import auth
 from hansard.api import usage as use
-from hansard.config import Settings, load_settings
+from hansard.config import Settings
 from hansard.engine import Engine
 from hansard.rag.pipeline import Pipeline
 from hansard.store import state as store
 
 from .conftest import model_of
+
+# The writing model has been Claude Sonnet 5.6 since 2 January 2027 (docs/DECISIONS.md, 101). The recordings were made
+# with Sonnet 5.5, when its cached reading was entered at $0.20 a million tokens, not the $0.10 it costs. They stay as
+# they were recorded: the scenarios and tests/test_parity.py read the settings through ``load_settings`` below, which
+# checks what the file says now and gives the model and the price of then, so that nothing else can have changed
+# unseen.
+MODEL_NOW, MODEL_THEN = "claude-sonnet-5-6", "claude-sonnet-5-5"
+PRICES_NOW = {"price_input_per_mtok": 2.0, "price_output_per_mtok": 10.0, "price_cache_read_per_mtok": 0.1}
+
+
+def models_then(raw: dict) -> dict:
+    """A settings file's contents with the writing model, and the prices of its tables, as they were recorded."""
+    raw = copy.deepcopy(raw)
+    if raw.get("answer", {}).get("model") == MODEL_NOW:
+        raw["answer"]["model"] = MODEL_THEN
+    models = raw.get("usage", {}).get("models", {})
+    if MODEL_NOW in models:
+        assert models.pop(MODEL_NOW) == PRICES_NOW == models[MODEL_THEN]
+        models[MODEL_THEN] = {**PRICES_NOW, "price_cache_read_per_mtok": 0.2}
+        if "claude-opus-5-6" in models:  # the larger model it could be moved to, now 5.6 at the same prices
+            models["claude-opus-5-5"] = models.pop("claude-opus-5-6")
+    return raw
+
+
+def load_settings(*args, **overrides):
+    now = config.load_settings(*args, **overrides)
+    return dataclasses.replace(now, raw=models_then(now.raw))
+
 
 TESTS = {"embedding.backend": "hashing", "embedding.dim": 64}
 # fewer sources than the site's own settings give, as when the recordings of whole answers were made

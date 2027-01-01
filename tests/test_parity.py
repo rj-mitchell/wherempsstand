@@ -8,6 +8,7 @@ comes from; nothing is skipped.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 from typing import Any
@@ -15,7 +16,20 @@ from typing import Any
 import pytest
 import shared
 
-from hansard.config import REPO_ROOT, load_settings, save_local_settings
+from hansard.config import REPO_ROOT, save_local_settings
+
+from .sides import load_settings, models_then
+
+
+@pytest.fixture
+def settings(settings):
+    return dataclasses.replace(settings, raw=models_then(settings.raw))
+
+
+@pytest.fixture(scope="module")
+def indexed_settings(indexed_settings):
+    return dataclasses.replace(indexed_settings, raw=models_then(indexed_settings.raw))
+
 
 # Keys this move added to config/settings.toml, each with the value the code had as its fallback before or a
 # setting of something new: the recorded settings are the same but for these.
@@ -741,8 +755,6 @@ def test_the_answer_caches_keys_are_what_they_were(tmp_path, monkeypatch):
 def test_the_caps_decide_as_before_over_a_scripted_month(settings):
     """Two visitors, an account and the site's own spending, across the end of a month and of a day: each cost and
     each refusal's words; then the places among the briefings in progress."""
-    import dataclasses
-
     from wts_core.testing import FixedClock
     from wts_core.usage import BriefingsInProgress, busy_refusal
 
@@ -786,8 +798,6 @@ def test_the_caps_decide_as_before_over_a_scripted_month(settings):
 def test_topic_briefings_are_refreshed_as_before(case, tmp_path, monkeypatch):
     """The update's refresh of the standing questions, on the shared spending record, caps, failures and saved
     briefings: what is said of each topic, the rows written, and what the topic pages serve."""
-    import dataclasses
-
     from hansard import topics
 
     from .sides import scripted_side
