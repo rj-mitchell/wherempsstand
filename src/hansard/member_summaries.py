@@ -108,6 +108,11 @@ def note_for(name: str, overall: list[dict[str, Any]], recent: list[dict[str, An
     return NOTE.format(name=name, overall=listed(overall), recent=listed(recent))
 
 
+# markup the model wrote into the text itself: its own citation tags, whose citations are then lost, or HTML
+_MARKUP = re.compile(r"</?[a-z][^<>\n]*>|\bcite index\b", re.I)
+# two capitalised words together, not at the start of a sentence: a person's name, or a body's or a place's. The sources
+# and honorifics a topic page's rule goes by miss someone who is neither a member nor given a title.
+_NAME = re.compile(r"(?<=[a-z,;:(] )[A-Z][\w'’-]+ [A-Z][\w'’-]+")
 _QUOTED = re.compile(r"[\"“]([^\"“”]+)[\"”]")
 
 
@@ -123,11 +128,15 @@ def _repeated(markdown: str) -> list[str]:
 
 
 def fault(answer: dict[str, Any], events: list[dict[str, Any]], name: str) -> tuple[str, list[str]] | None:
-    """Why a summary is not kept, and the passages at fault, or None: a passage with no source that names a person or
-    gives a vote's tally (as a topic page's rule), a quotation given twice in one line, or more than a couple of
-    passages with no source. The closing note on the evidence is the site's and needs none."""
+    """Why a summary is not kept, and the passages at fault, or None: markup left in the text, a passage with no
+    source that names a person or gives a vote's tally (as a topic page's rule) or that may name one (two capitalised
+    words together: wider than it need be, as writing a summary again costs little), a quotation given twice in one
+    line, or more than a couple of passages with no source. The closing note on the evidence needs none."""
     from hansard.topics import held_back
 
+    marked = [line.strip() for line in (answer.get("markdown") or "").splitlines() if _MARKUP.search(line)]
+    if marked:
+        return "markup is left in the text", marked
     bare = [s for s in answer.get("segments") or [] if s.get("status") in ("unsupported", "invalid")
             and "about the evidence" not in (s.get("text") or "").lower()]
     texts = [" ".join((s.get("text") or "").split()) for s in bare]
@@ -138,6 +147,9 @@ def fault(answer: dict[str, Any], events: list[dict[str, Any]], name: str) -> tu
     why = held_back({"segments": bare}, events)
     if why:
         return why, texts
+    perhaps = [t for t in texts if _NAME.search(t)]
+    if perhaps:
+        return "a sentence with no source may name a person", perhaps
     twice = _repeated(answer.get("markdown") or "")
     if twice:
         return "a quotation is given twice", twice

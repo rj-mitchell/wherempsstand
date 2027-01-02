@@ -261,6 +261,24 @@ def test_a_summary_is_held_back_for_what_it_says_with_no_source():
         "a sentence with no source gives a vote's tally"
 
 
+def test_a_summary_is_held_back_for_markup_or_an_unsourced_name():
+    """The faults found in reading the 629 summaries of 2 January 2027."""
+    def answer_of(text: str, status: str = "supported") -> dict:
+        return {"markdown": text, "segments": [{"text": text, "status": status}]}
+
+    def why(text: str, status: str = "supported") -> str | None:
+        found = ms.fault(answer_of(text, status), [], "Adam Jogee")
+        return found[0] if found else None
+
+    assert why('He raised (cite index="24-1">"the number of flights"</cite>.') == "markup is left in the text"
+    assert why("**Housing: critical**<br>") == "markup is left in the text"
+    assert why("Waits fell to < 18 weeks, and costs rose > 5%.") is None
+    unsourced = " and asked for confirmation that Morgan McSweeney had held appropriate clearance."
+    assert why(unsourced, "unsupported") == "a sentence with no source may name a person"
+    assert why(unsourced) is None  # the same words with their source
+    assert why(", in a Work and Pensions question answered in December 2026.", "unsupported") is None
+
+
 def test_a_summary_at_fault_is_written_once_more_then_held_back(site, monkeypatch):
     s, pipe, state, client, people, fake = site
     monkeypatch.setattr(ms, "MIN_SUBJECTS", 1)
