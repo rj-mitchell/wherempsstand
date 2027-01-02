@@ -294,7 +294,7 @@ With the larger model, `claude-opus-5-6`, a run of the whole set costs about $12
 
 ```bash
 cd /opt/hansardgpt/deploy
-docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^model = \"claude-sonnet-5-6\"/model = \"claude-opus-5-6\"/" /tmp/trial/settings.toml && grep -q "^model = \"claude-opus-5-6\"" /tmp/trial/settings.toml && HANSARD_CONFIG=/tmp/trial/settings.toml hansard eval run --max-cost 14'
+docker compose run --rm -T app sh -c 'cp -r config /tmp/trial && sed -i "s/^model = \"claude-sonnet-5-5\"/model = \"claude-opus-5-6\"/" /tmp/trial/settings.toml && grep -q "^model = \"claude-opus-5-6\"" /tmp/trial/settings.toml && HANSARD_CONFIG=/tmp/trial/settings.toml hansard eval run --max-cost 14'
 ```
 
 The copy goes when the container does. Nothing the site serves changes: moving the site to another model is a
@@ -357,6 +357,32 @@ the business of the House rather than none or the Cabinet Office's, `last-parlia
 the Treasury's (a portfolio only weights the ranking), and `tory-labour-ppe` ending "the pandemic" at 30 June 2022,
 between dates the test accepts. The other three of the morning's six were read as expected: a question's reading
 varies a little from run to run.
+
+### Sonnet 5.6 against Sonnet 5.5 (2 January 2027)
+
+Briefings moved to Sonnet 5.6 that morning ([DECISIONS.md](DECISIONS.md), 101), and the whole set (73 questions) was run
+with it and then, two hours later, with Sonnet 5.5 in its place by the command above "The runs of 30 November 2026".
+Everything else was the same: the code, the record, low effort for writing, and Haiku 5.5 reading the questions.
+
+| Figure | Sonnet 5.5 | Sonnet 5.6 |
+|---|---|---|
+| Run (`/data/eval/runs/`) | `20270102-100538-eval-aba9783fe0de.json` | `20270102-075945-eval-107d19a736fd.json` |
+| Grounded ratio (mean) | 0.946 | 0.903 |
+| Sentences with no citation | 67 | 99 |
+| Briefings with such a sentence | 52% | 70% |
+| Citations not found in their source | 0 of 1,125 | 0 of 1,368 |
+| Quotations not found word for word | 5 of 981 | 5 of 1,137 |
+| Loaded words | 4 | 2 |
+| Questions read as expected | 94.5% | 93.2% |
+| Time to the first word | median 4.4 s; 95th percentile 10.8 s | median 12.4 s; 95th percentile 18.5 s |
+| Time to the end | median 14.6 s; 95th percentile 21.3 s | median 22.6 s; 95th percentile 30.0 s |
+| Tokens written | 310,821 | 419,263 |
+| Cost | $5.45, or $0.075 a question | $6.41, or $0.088 a question |
+
+Both take ten seconds from the first word to the end. Sonnet 5.6's extra eight seconds come before it, and it writes a
+third more tokens, its thinking included; the thinking cannot be turned off, and low is already the least effort. The
+site went back to Sonnet 5.5 (104). Each run failed its one threshold, no quotation inexact; some of the five in each
+may be the fault in the check on quotations found that day, which wts-core 0.4.4 mends.
 
 ### Questions about named members: two sources each (fixed 1 December 2026)
 
