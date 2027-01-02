@@ -515,7 +515,7 @@ def _open_end(d: date | None, today: date) -> date | None:
 
 
 def parse_model(settings) -> str:
-    return settings.answer.get("query_parse_model") or settings.answer.get("model", "claude-sonnet-5-6")
+    return settings.answer.get("query_parse_model") or settings.answer.get("model", "claude-sonnet-5-5")
 
 
 def parse_with_model(client: ModelClient, settings, question: str, history: list[dict[str, str]] | None,
